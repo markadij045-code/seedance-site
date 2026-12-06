@@ -244,9 +244,9 @@ function remeasureAll(){
   })).then(function(){ saveTape(); renderTape(); });
 }
 function saveTape(){
-  try{ localStorage.setItem(TAPE_KEY, JSON.stringify(tape.slice(-12))); }
+  try{ localStorage.setItem(TAPE_KEY, JSON.stringify(tape.slice(-60))); }
   catch(e){
-    tape=tape.slice(-8);
+    tape=tape.slice(-40);
     try{ localStorage.setItem(TAPE_KEY, JSON.stringify(tape)); }catch(e2){}
   }
 }
@@ -386,12 +386,14 @@ function loadRefFile(f){
   var reader=new FileReader();
   reader.onload=function(){
     shrink(reader.result,function(d,w,h){
-      var prev=snap();
       var nid=uid();
-      tape.push({id:nid,kind:'src',status:'done',url:d,ratio:(w&&h?w/h:1),measured:true,prompt:'исходник',model:modelKey,aspect:aspect,count:count,parent:null,ts:Date.now()});
-      refData=d; srcId=nid;
-      actSnap(prev);
-      restore(snap());
+      uploadBlob(dataUrlToBlob(d),'src-'+nid+'.jpg').then(function(u){
+        var prev=snap();
+        tape.push({id:nid,kind:'src',status:'done',url:u,ratio:(w&&h?w/h:1),measured:true,prompt:'исходник',model:modelKey,aspect:aspect,count:count,parent:null,ts:Date.now()});
+        refData=u; srcId=nid;
+        actSnap(prev);
+        restore(snap());
+      }).catch(function(e){ showToast(e.message); });
     });
   };
   reader.onerror=function(){ showToast('Не удалось прочитать файл'); };
@@ -423,6 +425,54 @@ function shrink(dataUrl,cb){
     cb(c.toDataURL('image/jpeg',0.85),w,h);
   };
   img.src=dataUrl;
+}
+
+/* --- полка: постоянные ссылки вместо base64 в localStorage --- */
+function dataUrlToBlob(d){
+  var parts=d.split(',');
+  var mime=(parts[0].match(/data:(.*?);/)||[])[1]||'image/png';
+  var bin=atob(parts[1]);
+  var arr=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+function blobToDataUrl(b){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){ res(r.result); };
+    r.onerror=function(){ rej(new Error('Не удалось прочитать файл')); };
+    r.readAsDataURL(b);
+  });
+}
+function fetchAsDataUrl(u){
+  return fetch(u).then(function(r){
+    if(!r.ok) throw new Error('Не удалось прочитать файл с полки');
+    return r.blob();
+  }).then(blobToDataUrl);
+}
+function storeBase64(b64,mime,name){
+  return fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name||'img.png',base64:b64,contentType:mime||'image/png'})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d.error) throw new Error(d.error); return d.url; });
+}
+function uploadBlob(blob,name){
+  return fetch('/api/upload?put=1&name='+encodeURIComponent(name||'file.png')+'&type='+encodeURIComponent(blob.type||'image/png'),{method:'POST',headers:{'Content-Type':blob.type||'image/png'},body:blob})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d.error) throw new Error(d.error); return d.url; });
+}
+function persistUrl(u){
+  if(u && u.indexOf('data:')===0){
+    var mime=(u.match(/data:(.*?);/)||[])[1]||'image/png';
+    return storeBase64(u.split(',')[1],mime,'img.png');
+  }
+  return Promise.resolve(u);
+}
+function migrateLegacy(){
+  var legacy=tape.filter(function(t){ return t.url && t.url.indexOf('data:')===0; });
+  if(!legacy.length) return Promise.resolve();
+  return Promise.all(legacy.map(function(t){
+    return persistUrl(t.url).then(function(u){ t.url=u; }).catch(function(){});
+  })).then(function(){ saveTape(); renderTape(); });
 }
 
 /* --- композер: чипсы и попап рабочей зоны --- */
@@ -585,8 +635,11 @@ function startGeneration(pid){
   var el=tapeGrid.querySelector('[data-id="'+genId+'"]');
   if(el) el.scrollIntoView({block:'center'});
   var payload={service:'text2image',paymentId:pid,prompt:pend.prompt,model:pend.model,count:pend.count,aspect:pend.aspect};
-  if(refUrl) payload.refImage=refUrl;
-  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  var refPromise=refUrl?(refUrl.indexOf('/api/')===0?fetchAsDataUrl(refUrl):Promise.resolve(refUrl)):Promise.resolve(null);
+  refPromise.then(function(refB64){
+    if(refB64) payload.refImage=refB64;
+    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  })
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.error) throw new Error(d.error);
@@ -594,17 +647,19 @@ function startGeneration(pid){
       if(d.image) urls=[d.image]; else if(d.images) urls=d.images;
       if(!urls.length) throw new Error('Модель не вернула картинки');
       urls=urls.map(function(u){ return (u.indexOf('data:')===0||u.indexOf('http')===0)?u:('data:image/png;base64,'+u); });
-      return Promise.all(urls.map(measureRatio)).then(function(ratios){
-        var gt=find(genId);
-        if(gt){ gt.status='done'; gt.url=urls[0]; gt.ratio=ratios[0]; gt.measured=true; }
-        for(var i=1;i<urls.length;i++){
-          tape.push({id:uid(),kind:'img',status:'done',url:urls[i],ratio:ratios[i],measured:true,prompt:pend.prompt,model:pend.model,aspect:pend.aspect,count:1,parent:pend.refId||null,ts:Date.now()});
-        }
-        saveTape(); renderTape();
-        pendingClear(); paymentUsed=false; sendBtn.disabled=false;
-        promptBox.textContent='';
-        saveDraft();
-        if(pend.mode==='edit') openEdit(genId);
+      return Promise.all(urls.map(persistUrl)).then(function(saved){
+        return Promise.all(saved.map(measureRatio)).then(function(ratios){
+          var gt=find(genId);
+          if(gt){ gt.status='done'; gt.url=saved[0]; gt.ratio=ratios[0]; gt.measured=true; }
+          for(var i=1;i<saved.length;i++){
+            tape.push({id:uid(),kind:'img',status:'done',url:saved[i],ratio:ratios[i],measured:true,prompt:pend.prompt,model:pend.model,aspect:pend.aspect,count:1,parent:pend.refId||null,ts:Date.now()});
+          }
+          saveTape(); renderTape();
+          pendingClear(); paymentUsed=false; sendBtn.disabled=false;
+          promptBox.textContent='';
+          saveDraft();
+          if(pend.mode==='edit') openEdit(genId);
+        });
       });
     })
     .catch(function(e){
@@ -677,7 +732,7 @@ document.getElementById('shopBuy').addEventListener('click',function(){ alert('�
     }
   }catch(e){}
   updateChips(); renderChip(); renderTape(); syncUserMenu();
-  remeasureAll();
+  migrateLegacy().then(function(){ return remeasureAll(); });
 })();
 </script>
 <script src="/help-widget.js"></script>
