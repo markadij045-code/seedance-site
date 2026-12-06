@@ -364,7 +364,7 @@ function snap(){ return {m:modelKey,c:count,a:aspect,r:refData,s:srcId}; }
 function actSnap(prev){ undoStack.push(prev); if(undoStack.length>20) undoStack.shift(); redoStack.length=0; }
 function restore(s){
   modelKey=s.m; count=s.c; aspect=s.a; refData=s.r; srcId=s.s;
-  renderChip(); updateChips(); renderTape(); saveDraftDebounced();
+  renderChip(); updateChips(); renderTape(); saveTape(); saveDraftDebounced();
 }
 function doUndo(){
   var e=undoStack.pop(); if(!e) return;
