@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/studio.css">
 <style>
-/* проход 9: видимая липкая панель инструментов правки + живая маска */
+/* проход 10: маска универсальна для всех 7 моделей + инверсия и весь кадр */
 html{scrollbar-color:#3f4a2a #0b0e09;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0b0e09}
@@ -87,6 +87,8 @@ body.editing .etools{display:flex}
 .rng input{width:88px;accent-color:#A3E635}
 .ehint{font-size:11px;color:#6d7560;margin-left:auto}
 .mstat{font-size:11px;color:#A3E635;min-width:74px;text-align:right}
+.mbadge{font-size:11px;color:#0b0e09;background:#A3E635;border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap}
+.mtag{display:inline-block;margin-left:6px;font-size:9px;color:#A3E635;border:1px solid rgba(163,230,53,.4);border-radius:999px;padding:1px 6px;vertical-align:middle}
 .ework{display:flex;gap:14px;align-items:flex-start}
 .ecanvas{position:relative;flex:1;min-height:320px;border-radius:16px;overflow:hidden;
  border:1px solid #232b16;background:#0e1210;display:grid;place-items:center;padding:10px}
@@ -193,6 +195,7 @@ body.editing .etools{display:flex}
       <button type="button" id="edRef">🎬 в референсы</button>
     </div>
     <div class="etools" id="eTools">
+      <span class="mbadge" id="mModel">модель</span>
       <button type="button" data-et="brush" class="on" title="Кисть маски (B)">🖌</button>
       <button type="button" data-et="rect" title="Рамка маски (R)">▭</button>
       <button type="button" data-et="eraser" title="Ластик маски (E)">⌫</button>
@@ -200,13 +203,15 @@ body.editing .etools{display:flex}
       <button type="button" data-et="undo" title="Отменить штрих (Ctrl+Z)">↶</button>
       <button type="button" data-et="redo" title="Вернуть штрих (Ctrl+Y)">↷</button>
       <button type="button" data-et="clear" title="Очистить маску">✕</button>
+      <button type="button" data-et="invert" title="Инвертировать маску (I)">🔄</button>
+      <button type="button" data-et="all" title="Закрасить весь кадр (A)">⬛</button>
       <span class="sep"></span>
       <label class="rng">кисть<input type="range" id="mSize" min="8" max="160" value="56"></label>
       <label class="rng">край<input type="range" id="mFeather" min="0" max="40" value="12"></label>
       <label class="rng">маска<input type="range" id="mOpacity" min="10" max="90" value="55"></label>
       <button type="button" data-et="toggle" class="on" title="Показать или скрыть маску">👁</button>
       <span class="mstat" id="mStat">маска 0%</span>
-      <span class="ehint" id="eHint">Закрась область, которую можно менять</span>
+      <span class="ehint" id="eHint">Маска работает с любой моделью: защита делается в браузере</span>
     </div>
     <div class="ework">
       <div class="ecanvas">
@@ -598,7 +603,7 @@ function migrateLegacy(){
   })).then(function(){ saveTape(); renderTape(); });
 }
 
-/* --- маска правки: кисть / рамка / ластик, undo штрихов, композит --- */
+/* --- маска правки: универсальна для всех моделей, композит в браузере --- */
 var maskCv=document.getElementById('maskCanvas'), maskCtx=maskCv.getContext('2d');
 var brushRing=document.getElementById('brushRing'), edImgEl=document.getElementById('edImg');
 var mTool='brush', mSize=56, mFeather=12, mOpacity=55, mShow=true, mPainting=false, mRectStart=null, mLast=null;
@@ -606,6 +611,10 @@ var mUndo=[], mRedo=[], mHas=false, mMaskFor=null, mCover=0;
 function syncSticky(){
   var eb=document.querySelector('.ebar'), et=document.getElementById('eTools');
   if(eb&&et) et.style.top=(64+eb.offsetHeight+8)+'px';
+}
+function syncModelBadge(){
+  var b=document.getElementById('mModel');
+  if(b) b.textContent=model().name+' · маска ✓';
 }
 function sizeMask(){
   var w=edImgEl.naturalWidth||1024, h=edImgEl.naturalHeight||1024;
@@ -666,6 +675,30 @@ function mRectDraw(a,b){
   maskCtx.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));
   maskCtx.restore();
 }
+function mInvert(){
+  mSnapshot();
+  var tmp=document.createElement('canvas'); tmp.width=maskCv.width; tmp.height=maskCv.height;
+  tmp.getContext('2d').drawImage(maskCv,0,0);
+  maskCtx.save();
+  maskCtx.globalCompositeOperation='source-over';
+  maskCtx.filter='none';
+  maskCtx.fillStyle='rgba(163,230,53,1)';
+  maskCtx.fillRect(0,0,maskCv.width,maskCv.height);
+  maskCtx.globalCompositeOperation='destination-out';
+  maskCtx.drawImage(tmp,0,0);
+  maskCtx.restore();
+  mHas=mComputeHas(); syncMaskButtons();
+}
+function mAll(){
+  mSnapshot();
+  maskCtx.save();
+  maskCtx.globalCompositeOperation='source-over';
+  maskCtx.filter='none';
+  maskCtx.fillStyle='rgba(163,230,53,1)';
+  maskCtx.fillRect(0,0,maskCv.width,maskCv.height);
+  maskCtx.restore();
+  mHas=mComputeHas(); syncMaskButtons();
+}
 maskCv.addEventListener('pointerdown',function(e){
   if(!editId) return;
   e.preventDefault(); maskCv.setPointerCapture(e.pointerId);
@@ -676,10 +709,13 @@ maskCv.addEventListener('pointerdown',function(e){
 });
 maskCv.addEventListener('pointermove',function(e){
   var r=maskCv.getBoundingClientRect();
-  brushRing.style.display='block';
-  brushRing.style.left=(e.clientX-r.left)+'px';
-  brushRing.style.top=(e.clientY-r.top)+'px';
-  brushRing.style.width=mSize+'px'; brushRing.style.height=mSize+'px';
+  var lx=e.clientX-r.left, ly=e.clientY-r.top;
+  if(lx<0||ly<0||lx>r.width||ly>r.height){ brushRing.style.display='none'; }
+  else{
+    brushRing.style.display='block';
+    brushRing.style.left=lx+'px'; brushRing.style.top=ly+'px';
+    brushRing.style.width=mSize+'px'; brushRing.style.height=mSize+'px';
+  }
   if(!mPainting||!editId) return;
   var p=mCoords(e);
   if(mTool==='rect'&&mRectStart){
@@ -712,6 +748,8 @@ document.getElementById('eTools').addEventListener('click',function(e){
   if(k==='undo'&&mUndo.length){ mRedo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mUndo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
   if(k==='redo'&&mRedo.length){ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mRedo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
   if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); mHas=false; mCover=0; syncMaskButtons(); }
+  if(k==='invert'){ mInvert(); document.getElementById('eHint').textContent='Маска инвертирована: меняется то, что было защищено'; }
+  if(k==='all'){ mAll(); document.getElementById('eHint').textContent='Разрешена правка всего кадра'; }
   if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); b.textContent=mShow?'👁':'🙈'; maskCv.style.opacity=mShow?(mOpacity/100):'0'; }
 });
 function loadImg(u){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){rej(new Error('Не удалось прочитать картинку'));}; i.src=u; }); }
@@ -734,6 +772,7 @@ function compositeMasked(origUrl,resUrl){
 function updateChips(){
   sumChip.textContent='⚙ '+model().name+' · '+aspect+' · '+COUNTS[count].label;
   document.getElementById('priceVal').textContent=price();
+  syncModelBadge();
 }
 function closePop(){ pop.classList.remove('open'); }
 function openPop(){
@@ -741,12 +780,12 @@ function openPop(){
   h+=modelKeys().map(function(k){
     var m=IMG_MODELS[k];
     return '<div class="pu-cell'+(modelKey===k?' on':'')+'" data-model="'+k+'" title="'+escAttr(m.desc)+'">'
-      +'<span class="nm">'+m.name+'</span><span class="pp">'+m.price+' 🐭 · пак '+(m.price*3)+' 🐭</span></div>';
+      +'<span class="nm">'+m.name+'<span class="mtag">маска ✓</span></span><span class="pp">'+m.price+' 🐭 · пак '+(m.price*3)+' 🐭</span></div>';
   }).join('');
   h+='</div>';
   h+='<div class="pu-lbl">Пропорции кадра</div><div class="pu-row">'+ASPECTS.map(function(a){ return '<button type="button" data-asp="'+a+'" class="'+(a===aspect?'on':'')+'">'+a+'</button>'; }).join('')+'</div>';
   h+='<div class="pu-lbl">Сколько картинок</div><div class="pu-row">'+Object.keys(COUNTS).map(function(c){ return '<button type="button" data-count="'+c+'" class="'+(String(count)===c?'on':'')+'">'+COUNTS[c].label+'</button>'; }).join('')+'</div>';
-  h+='<div class="pu-cost">Стоимость генерации: '+price()+' 🐭</div>';
+  h+='<div class="pu-cost">Стоимость генерации: '+price()+' 🐭 · маска работает с любой моделью</div>';
   pop.innerHTML=h; pop.classList.add('open');
   pop.querySelectorAll('[data-model]').forEach(function(el){
     el.addEventListener('click',function(){ changeSetting('m',el.getAttribute('data-model')); openPop(); });
@@ -829,6 +868,7 @@ function renderEdit(){
   var on=hist.querySelector('.v.on');
   if(on) on.scrollIntoView({block:'nearest'});
   syncMaskButtons();
+  syncModelBadge();
   syncSticky();
 }
 document.getElementById('edBack').addEventListener('click',closeEdit);
@@ -960,8 +1000,8 @@ document.addEventListener('keydown',function(e){
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); sendClick(); return; }
   if(editId&&!inText&&!e.ctrlKey&&!e.metaKey){
     var k=e.key.toLowerCase();
-    if(k==='b'||k==='r'||k==='e'){
-      var map={b:'brush',r:'rect',e:'eraser'};
+    var map={b:'brush',r:'rect',e:'eraser',i:'invert',a:'all'};
+    if(map[k]){
       var btn=document.querySelector('[data-et="'+map[k]+'"]');
       if(btn) btn.click();
       return;
