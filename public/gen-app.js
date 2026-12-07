@@ -119,7 +119,7 @@ function updateSteps(){
 
 /* --- стена работ: отрисовка --- */
 var resizeT=null;
-window.addEventListener('resize',function(){ clearTimeout(resizeT); resizeT=setTimeout(renderTape,200); });
+window.addEventListener('resize',function(){ clearTimeout(resizeT); resizeT=setTimeout(renderTape,200); closePop(); hideRefPrev(); });
 function toggleExamples(){
   var ex=document.getElementById('exRow');
   if(!ex) return;
@@ -300,11 +300,16 @@ function closePop(){ pop.classList.remove('open'); popKind=null; }
 function openPop(rect,html,kind,mount){
   popKind=kind; pop.innerHTML=html; pop.classList.add('open');
   var s=studio.getBoundingClientRect();
-  var top=rect.bottom-s.top+6, left=rect.left-s.left;
-  pop.style.top=top+'px'; pop.style.left='0px';
-  var w=pop.offsetWidth, sw=s.width;
+  var w=pop.offsetWidth, h=pop.offsetHeight, sw=s.width;
+  var left=rect.left-s.left;
   if(left+w>sw-8) left=Math.max(8,sw-w-8);
-  pop.style.left=left+'px';
+  if(left<8) left=8;
+  var top=rect.top-s.top-h-8;
+  if(rect.top-h-8<8){
+    top=rect.bottom-s.top+8;
+    if(rect.bottom+8+h>window.innerHeight-8){ top=Math.max(8,window.innerHeight-8-h-s.top); }
+  }
+  pop.style.left=left+'px'; pop.style.top=top+'px';
   if(mount)mount();
 }
 function openPopEl(el,html,kind,mount){ openPop(el.getBoundingClientRect(),html,kind,mount); }
