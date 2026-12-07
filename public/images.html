@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/studio.css">
 <style>
-/* проход 8: инструменты правки по маске + законченный слой правки */
+/* проход 9: видимая липкая панель инструментов правки + живая маска */
 html{scrollbar-color:#3f4a2a #0b0e09;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0b0e09}
@@ -64,17 +64,18 @@ main.wrap{position:relative;z-index:1}
 .sumchip:hover,.refchip:hover{border-color:#A3E635}
 /* слой правки */
 body.editing .pagehead,body.editing #tapeSec{display:none}
-#editView{display:none;max-width:1400px;margin:0 auto;padding:0 20px 160px}
+#editView{display:none;max-width:1400px;margin:0 auto;padding:8px 20px 160px}
 body.editing #editView{display:block}
-.ebar{position:sticky;top:64px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
- padding:10px 14px;margin:12px 0;border-radius:14px;background:rgba(17,21,14,.92);
+.ebar{position:sticky;top:64px;z-index:7;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+ padding:10px 14px;margin:0 0 8px;border-radius:14px;background:rgba(17,21,14,.94);
  border:1px solid #232b16;backdrop-filter:blur(12px)}
 .ebar button,.ebar a{padding:8px 12px;border-radius:10px;border:1px solid #232b16;background:#11150e;
  color:#cfd6c0;font-size:13px;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s}
 .ebar button:hover,.ebar a:hover{border-color:#A3E635;color:#A3E635}
 .etitle{flex:1;min-width:120px;font-size:13px;color:#8b937c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.etools{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;
- border-radius:14px;background:rgba(17,21,14,.92);border:1px solid #232b16}
+.etools{position:sticky;top:132px;z-index:6;display:none;flex-wrap:wrap;gap:8px;align-items:center;
+ padding:10px 12px;margin:0 0 12px;border-radius:14px;background:rgba(17,21,14,.94);
+ border:1px solid #232b16;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 body.editing .etools{display:flex}
 .etools button{width:38px;height:38px;border-radius:10px;border:1px solid #232b16;background:#11150e;
  color:#cfd6c0;font-size:16px;cursor:pointer;transition:border-color .15s,color .15s,transform .12s}
@@ -83,8 +84,9 @@ body.editing .etools{display:flex}
 .etools button:disabled{opacity:.35;cursor:default;transform:none}
 .etools .sep{width:1px;height:24px;background:#232b16}
 .rng{display:flex;gap:6px;align-items:center;font-size:11px;color:#8b937c}
-.rng input{width:92px;accent-color:#A3E635}
+.rng input{width:88px;accent-color:#A3E635}
 .ehint{font-size:11px;color:#6d7560;margin-left:auto}
+.mstat{font-size:11px;color:#A3E635;min-width:74px;text-align:right}
 .ework{display:flex;gap:14px;align-items:flex-start}
 .ecanvas{position:relative;flex:1;min-height:320px;border-radius:16px;overflow:hidden;
  border:1px solid #232b16;background:#0e1210;display:grid;place-items:center;padding:10px}
@@ -107,6 +109,7 @@ body.editing .etools{display:flex}
  .ehist{width:100%;flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden}
  .ehist .v{min-width:96px}
  .ehint{display:none}
+ .etools{top:150px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -200,7 +203,9 @@ body.editing .etools{display:flex}
       <span class="sep"></span>
       <label class="rng">кисть<input type="range" id="mSize" min="8" max="160" value="56"></label>
       <label class="rng">край<input type="range" id="mFeather" min="0" max="40" value="12"></label>
+      <label class="rng">маска<input type="range" id="mOpacity" min="10" max="90" value="55"></label>
       <button type="button" data-et="toggle" class="on" title="Показать или скрыть маску">👁</button>
+      <span class="mstat" id="mStat">маска 0%</span>
       <span class="ehint" id="eHint">Закрась область, которую можно менять</span>
     </div>
     <div class="ework">
@@ -391,7 +396,7 @@ function renderTape(){
   });
   toggleExamples();
 }
-window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(!editId) renderTape(); else sizeMask(); },200); });
+window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(!editId) renderTape(); else { sizeMask(); syncSticky(); } },200); });
 
 function toggleExamples(){
   var ex=document.getElementById('exRow');
@@ -596,8 +601,12 @@ function migrateLegacy(){
 /* --- маска правки: кисть / рамка / ластик, undo штрихов, композит --- */
 var maskCv=document.getElementById('maskCanvas'), maskCtx=maskCv.getContext('2d');
 var brushRing=document.getElementById('brushRing'), edImgEl=document.getElementById('edImg');
-var mTool='brush', mSize=56, mFeather=12, mShow=true, mPainting=false, mRectStart=null, mLast=null;
-var mUndo=[], mRedo=[], mHas=false, mMaskFor=null;
+var mTool='brush', mSize=56, mFeather=12, mOpacity=55, mShow=true, mPainting=false, mRectStart=null, mLast=null;
+var mUndo=[], mRedo=[], mHas=false, mMaskFor=null, mCover=0;
+function syncSticky(){
+  var eb=document.querySelector('.ebar'), et=document.getElementById('eTools');
+  if(eb&&et) et.style.top=(64+eb.offsetHeight+8)+'px';
+}
 function sizeMask(){
   var w=edImgEl.naturalWidth||1024, h=edImgEl.naturalHeight||1024;
   var k=Math.min(1,1024/Math.max(w,h));
@@ -609,20 +618,26 @@ function sizeMask(){
     if(old){ var tmp=document.createElement('canvas'); tmp.width=old.width; tmp.height=old.height; tmp.getContext('2d').putImageData(old,0,0); maskCtx.drawImage(tmp,0,0,nw,nh); }
   }
 }
-function resetMask(){ mUndo=[]; mRedo=[]; mHas=false; maskCtx.clearRect(0,0,maskCv.width,maskCv.height); syncMaskButtons(); }
+function resetMask(){ mUndo=[]; mRedo=[]; mHas=false; mCover=0; maskCtx.clearRect(0,0,maskCv.width,maskCv.height); syncMaskButtons(); }
 function mSnapshot(){ try{ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); if(mUndo.length>10) mUndo.shift(); mRedo=[]; }catch(e){} }
 function mComputeHas(){
+  var hit=0, tot=0;
   try{
     var d=maskCtx.getImageData(0,0,maskCv.width,maskCv.height).data;
-    for(var i=3;i<d.length;i+=64){ if(d[i]>8) return true; }
+    for(var i=3;i<d.length;i+=64){ tot++; if(d[i]>8) hit++; }
   }catch(e){}
-  return false;
+  mCover=tot?Math.round(hit/tot*100):0;
+  var st=document.getElementById('mStat');
+  if(st) st.textContent='маска '+mCover+'%';
+  return mCover>0;
 }
 function syncMaskButtons(){
   var u=document.querySelector('[data-et="undo"]'), r=document.querySelector('[data-et="redo"]'), c=document.querySelector('[data-et="clear"]');
   if(u) u.disabled=!mUndo.length;
   if(r) r.disabled=!mRedo.length;
   if(c) c.disabled=!mHas;
+  var st=document.getElementById('mStat');
+  if(st) st.textContent='маска '+mCover+'%';
 }
 function mCoords(e){
   var r=maskCv.getBoundingClientRect();
@@ -643,7 +658,7 @@ function mLine(a,b,rad,erase){
   var d=Math.hypot(b.x-a.x,b.y-a.y), steps=Math.max(1,Math.ceil(d/(rad*0.35)));
   for(var i=0;i<=steps;i++){ mDot(a.x+(b.x-a.x)*i/steps, a.y+(b.y-a.y)*i/steps, rad, erase); }
 }
-function mRectDraw(a,b,preview){
+function mRectDraw(a,b){
   maskCtx.save();
   maskCtx.globalCompositeOperation='source-over';
   maskCtx.filter=mFeather>0?('blur('+Math.round(mFeather*0.6)+'px)'):'none';
@@ -670,7 +685,7 @@ maskCv.addEventListener('pointermove',function(e){
   if(mTool==='rect'&&mRectStart){
     var snap=mUndo[mUndo.length-1];
     if(snap) maskCtx.putImageData(snap,0,0);
-    mRectDraw(mRectStart,p,true);
+    mRectDraw(mRectStart,p);
   } else {
     mLine(mLast,p,(mSize/2)*p.k,mTool==='eraser');
   }
@@ -679,12 +694,13 @@ maskCv.addEventListener('pointermove',function(e){
 maskCv.addEventListener('pointerup',function(e){
   if(!mPainting) return;
   mPainting=false;
-  if(mTool==='rect'&&mRectStart){ var p=mCoords(e); mRectDraw(mRectStart,p,false); mRectStart=null; mHas=true; }
+  if(mTool==='rect'&&mRectStart){ var p=mCoords(e); mRectDraw(mRectStart,p); mRectStart=null; mHas=true; }
   mHas=mComputeHas(); syncMaskButtons();
 });
 maskCv.addEventListener('pointerleave',function(){ brushRing.style.display='none'; });
 document.getElementById('mSize').addEventListener('input',function(){ mSize=parseInt(this.value,10); });
 document.getElementById('mFeather').addEventListener('input',function(){ mFeather=parseInt(this.value,10); });
+document.getElementById('mOpacity').addEventListener('input',function(){ mOpacity=parseInt(this.value,10); maskCv.style.opacity=mShow?(mOpacity/100):'0'; });
 document.getElementById('eTools').addEventListener('click',function(e){
   var b=e.target.closest('[data-et]'); if(!b) return;
   var k=b.getAttribute('data-et');
@@ -695,8 +711,8 @@ document.getElementById('eTools').addEventListener('click',function(e){
   }
   if(k==='undo'&&mUndo.length){ mRedo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mUndo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
   if(k==='redo'&&mRedo.length){ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mRedo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
-  if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); mHas=false; syncMaskButtons(); }
-  if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); maskCv.style.opacity=mShow?'.55':'0'; }
+  if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); mHas=false; mCover=0; syncMaskButtons(); }
+  if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); b.textContent=mShow?'👁':'🙈'; maskCv.style.opacity=mShow?(mOpacity/100):'0'; }
 });
 function loadImg(u){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){rej(new Error('Не удалось прочитать картинку'));}; i.src=u; }); }
 function compositeMasked(origUrl,resUrl){
@@ -782,6 +798,7 @@ function openEdit(id){
   promptBox.textContent='';
   promptBox.setAttribute('data-ph','Что вы хотите изменить?');
   renderEdit();
+  syncSticky();
 }
 function closeEdit(){
   editId=null; mMaskFor=null;
@@ -797,7 +814,7 @@ function renderEdit(){
   var ch=chainOf(editId);
   document.getElementById('edTitle').textContent=t.prompt||'картинка';
   edImgEl.src=t.url;
-  if(edImgEl.complete) sizeMask(); else edImgEl.onload=function(){ sizeMask(); };
+  if(edImgEl.complete) sizeMask(); else edImgEl.onload=function(){ sizeMask(); syncSticky(); };
   document.getElementById('edDl').href=t.url;
   document.getElementById('edDl').setAttribute('download','yoshkin-'+t.id+'.jpg');
   document.getElementById('edVer').textContent='версия '+ch.length+' ·';
@@ -812,6 +829,7 @@ function renderEdit(){
   var on=hist.querySelector('.v.on');
   if(on) on.scrollIntoView({block:'nearest'});
   syncMaskButtons();
+  syncSticky();
 }
 document.getElementById('edBack').addEventListener('click',closeEdit);
 document.getElementById('edRef').addEventListener('click',function(){
