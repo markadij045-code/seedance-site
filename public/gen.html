@@ -113,7 +113,7 @@
 .pu-dur{padding:8px 12px 12px;display:flex;gap:10px;align-items:center}
 .pu-dur span{font-family:'Space Grotesk';font-weight:700;color:var(--lime);white-space:nowrap;min-width:56px;text-align:right}
 input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:999px;background:rgba(255,255,255,.12);outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px solid #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px solid #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
 .rolehint{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:12px}
 .rolehint a{color:var(--lime)}
@@ -172,6 +172,33 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .shop-plate{margin-top:10px;text-align:center;color:#ffb066;font-size:.8rem}
 .shop-legal{margin-top:12px;color:var(--muted);font-size:.74rem;text-align:center}
 .shop-legal a{color:var(--lime)}
+#tapeSec{margin:0 0 18px}
+.tapegrid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid #232b16;background:#11150e;box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile:hover{transform:translateY(-3px) scale(1.02);border-color:#3f4a2a}
+.tile video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.tile .dots{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.65);color:#e5e7eb;cursor:pointer;opacity:0;transition:opacity .15s;font-size:.8rem;line-height:1;z-index:3}
+.tile:hover .dots{opacity:1}
+.tile.gen{border-color:#2c351d}
+.tile.gen .shim{width:100%;height:100%;background:linear-gradient(100deg,#11150e 30%,#1b2219 45%,#11150e 60%);background-size:220% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.tape-empty{padding:40px 20px;text-align:center;color:#8b937c}
+.tape-empty .fl{display:inline-grid;place-items:center;width:64px;height:64px;margin-bottom:12px;border-radius:20px;font-size:30px;background:radial-gradient(circle at 35% 30%,#1b2219,#11150e);border:1px solid #232b16}
+.exrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.exrow button{padding:9px 14px;border-radius:999px;border:1px solid #232b16;background:#11150e;color:#a8b096;font-size:13px;cursor:pointer;transition:border-color .15s,color .15s}
+.exrow button:hover{border-color:#A3E635;color:#e6ecd8}
+.tmenu{position:fixed;z-index:420;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none}
+.tmenu.open{display:block}
+.tmenu .item{position:relative}
+.tmenu .item>button{display:flex;width:100%;gap:8px;align-items:center;padding:9px 10px;border:none;border-radius:8px;background:none;color:var(--text);font:500 .85rem 'Inter';cursor:pointer;text-align:left}
+.tmenu .item>button:hover{background:rgba(163,230,53,.12)}
+.tmenu .item>button.danger{color:#fca5a5}
+.tmenu .ar{margin-left:auto;color:var(--muted)}
+.tmenu .fly{display:none;position:absolute;left:100%;top:0;margin-left:4px;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:6px;min-width:210px;box-shadow:0 12px 32px rgba(0,0,0,.6);z-index:421}
+.tmenu .item.open .fly{display:block}
+.tmenu .fly button{display:flex;width:100%;gap:8px;align-items:center;padding:8px 10px;border:none;border-radius:8px;background:none;color:var(--text);font:500 .82rem 'Inter';cursor:pointer;text-align:left}
+.tmenu .fly button:hover{background:rgba(163,230,53,.12)}
+.tmenu .sn{margin-left:auto;color:#fbbf24;font-size:.68rem}
 #hwFloat{display:none!important}
 @media(max-width:900px){
   .rail{display:none}
@@ -190,7 +217,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <a href="/motion.html" title="Моушен контроль">🕺</a>
   <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
   <span class="rspacer"></span>
-  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
   <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
 </nav>
 <div class="rmenu" id="rmenu">
