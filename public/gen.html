@@ -113,7 +113,7 @@
 .pu-dur{padding:8px 12px 12px;display:flex;gap:10px;align-items:center}
 .pu-dur span{font-family:'Space Grotesk';font-weight:700;color:var(--lime);white-space:nowrap;min-width:56px;text-align:right}
 input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:5px;border-radius:999px;background:rgba(255,255,255,.12);outline:none;cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px solid #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--lime);border:2px solid #050607;box-shadow:0 0 0 1px var(--lime);cursor:pointer}
 .rolehint{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:12px}
 .rolehint a{color:var(--lime)}
@@ -190,7 +190,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <a href="/motion.html" title="Моушен контроль">🕺</a>
   <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
   <span class="rspacer"></span>
-  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
   <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
 </nav>
 <div class="rmenu" id="rmenu">
@@ -224,7 +224,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
-  <a href="/images.html">Картинка и правка</a>
+  <a href="/images.html">Картинки и правка</a>
   <a href="/avatar.html">Аватар</a>
   <a href="/motion.html">Моушен</a>
   <a href="/lipsync.html">Липсинк</a>
@@ -237,6 +237,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <div class="pagehead">
     <h1>Какое видео создадим?</h1>
   </div>
+
+  <section id="tapeSec" style="display:none">
+    <div class="tape-empty" id="tapeEmpty">
+      <span class="fl">🎬</span>
+      Опиши сцену словами или добавь референсы
+      <div class="exrow" id="exRow"></div>
+    </div>
+    <div class="tapegrid" id="tapeGrid"></div>
+  </section>
 
   <section class="result">
     <div id="rzZone"></div>
