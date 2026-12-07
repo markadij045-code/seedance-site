@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/studio.css">
 <style>
-/* проход 10: маска универсальна для всех 7 моделей + инверсия и весь кадр */
+/* проход 11: версии не режутся, маска синхронна, монохромные SVG-глифы, экспорт маски */
 html{scrollbar-color:#3f4a2a #0b0e09;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0b0e09}
@@ -78,10 +78,11 @@ body.editing #editView{display:block}
  border:1px solid #232b16;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 body.editing .etools{display:flex}
 .etools button{width:38px;height:38px;border-radius:10px;border:1px solid #232b16;background:#11150e;
- color:#cfd6c0;font-size:16px;cursor:pointer;transition:border-color .15s,color .15s,transform .12s}
-.etools button:hover{border-color:#3f4a2a;transform:translateY(-1px)}
+ color:#cfd6c0;cursor:pointer;transition:border-color .15s,color .15s,transform .12s;display:grid;place-items:center}
+.etools button svg{width:18px;height:18px;display:block}
+.etools button:hover{border-color:#3f4a2a;transform:translateY(-1px);color:#A3E635}
 .etools button.on{border-color:#A3E635;color:#A3E635;box-shadow:0 0 0 1px rgba(163,230,53,.35)}
-.etools button:disabled{opacity:.35;cursor:default;transform:none}
+.etools button:disabled{opacity:.35;cursor:default;transform:none;color:#cfd6c0}
 .etools .sep{width:1px;height:24px;background:#232b16}
 .rng{display:flex;gap:6px;align-items:center;font-size:11px;color:#8b937c}
 .rng input{width:88px;accent-color:#A3E635}
@@ -97,9 +98,10 @@ body.editing .etools{display:flex}
 #maskCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;touch-action:none;cursor:crosshair;border-radius:8px}
 .brushring{position:absolute;pointer-events:none;border:1.5px solid #A3E635;border-radius:50%;
  transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(163,230,53,.35);display:none}
-.ehist{width:124px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:70vh;padding:2px}
+.ehist{position:sticky;top:200px;width:124px;display:flex;flex-direction:column;gap:10px;
+ overflow-y:auto;padding:2px;align-self:flex-start}
 .ehist .v{border-radius:10px;overflow:hidden;border:1px solid #232b16;cursor:pointer;background:#11150e;
- transition:border-color .15s,transform .15s}
+ transition:border-color .15s,transform .15s;flex:none}
 .ehist .v:hover{transform:translateY(-2px)}
 .ehist .v.on{border-color:#A3E635;box-shadow:0 0 0 1px rgba(163,230,53,.4)}
 .ehist .v img{width:100%;height:72px;object-fit:cover;display:block}
@@ -108,7 +110,7 @@ body.editing .etools{display:flex}
 .emeta .ver{color:#A3E635}
 @media (max-width:900px){
  .ework{flex-direction:column}
- .ehist{width:100%;flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden}
+ .ehist{width:100%;flex-direction:row;overflow-x:auto;overflow-y:hidden;top:170px}
  .ehist .v{min-width:96px}
  .ehint{display:none}
  .etools{top:150px}
@@ -196,20 +198,21 @@ body.editing .etools{display:flex}
     </div>
     <div class="etools" id="eTools">
       <span class="mbadge" id="mModel">модель</span>
-      <button type="button" data-et="brush" class="on" title="Кисть маски (B)">🖌</button>
-      <button type="button" data-et="rect" title="Рамка маски (R)">▭</button>
-      <button type="button" data-et="eraser" title="Ластик маски (E)">⌫</button>
+      <button type="button" data-et="brush" class="on" title="Кисть маски (B)"><svg viewBox="0 0 24 24"><path d="M3 21l3.6-1L18 8.6l-2.6-2.6L4 17.4z" fill="currentColor"/><path d="M16.5 4.5l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" data-et="rect" title="Рамка маски (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button type="button" data-et="eraser" title="Ластик маски (E)"><svg viewBox="0 0 24 24"><path d="M8 15l7-7 4 4-7 7H9z" fill="currentColor"/><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <span class="sep"></span>
-      <button type="button" data-et="undo" title="Отменить штрих (Ctrl+Z)">↶</button>
-      <button type="button" data-et="redo" title="Вернуть штрих (Ctrl+Y)">↷</button>
-      <button type="button" data-et="clear" title="Очистить маску">✕</button>
-      <button type="button" data-et="invert" title="Инвертировать маску (I)">🔄</button>
-      <button type="button" data-et="all" title="Закрасить весь кадр (A)">⬛</button>
+      <button type="button" data-et="undo" title="Отменить штрих (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L3 10l5 5"/><path d="M3 10h11a5 5 0 0 1 0 10h-4"/></svg></button>
+      <button type="button" data-et="redo" title="Вернуть штрих (Ctrl+Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l5 5-5 5"/><path d="M21 10H10a5 5 0 0 0 0 10h4"/></svg></button>
+      <button type="button" data-et="clear" title="Сбросить маску"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" data-et="invert" title="Инвертировать маску (I)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3a9 9 0 0 1 9 9h-9z" fill="currentColor"/><path d="M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" data-et="all" title="Разрешить весь кадр (A)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/></svg></button>
+      <button type="button" data-et="export" title="Скачать маску PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="M8 9l4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></button>
       <span class="sep"></span>
       <label class="rng">кисть<input type="range" id="mSize" min="8" max="160" value="56"></label>
       <label class="rng">край<input type="range" id="mFeather" min="0" max="40" value="12"></label>
       <label class="rng">маска<input type="range" id="mOpacity" min="10" max="90" value="55"></label>
-      <button type="button" data-et="toggle" class="on" title="Показать или скрыть маску">👁</button>
+      <button type="button" data-et="toggle" class="on" title="Показать или скрыть маску"><svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></button>
       <span class="mstat" id="mStat">маска 0%</span>
       <span class="ehint" id="eHint">Маска работает с любой моделью: защита делается в браузере</span>
     </div>
@@ -603,14 +606,23 @@ function migrateLegacy(){
   })).then(function(){ saveTape(); renderTape(); });
 }
 
-/* --- маска правки: универсальна для всех моделей, композит в браузере --- */
-var maskCv=document.getElementById('maskCanvas'), maskCtx=maskCv.getContext('2d');
+/* --- маска правки: состояние из пикселей, синхронный счётчик --- */
+var maskCv=document.getElementById('maskCanvas'), maskCtx=maskCv.getContext('2d',{willReadFrequently:true});
 var brushRing=document.getElementById('brushRing'), edImgEl=document.getElementById('edImg');
 var mTool='brush', mSize=56, mFeather=12, mOpacity=55, mShow=true, mPainting=false, mRectStart=null, mLast=null;
-var mUndo=[], mRedo=[], mHas=false, mMaskFor=null, mCover=0;
+var mUndo=[], mRedo=[], mHas=false, mMaskFor=null, mCover=0, mStatAt=0;
+var EYE_ON='<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>';
+var EYE_OFF='<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function syncSticky(){
-  var eb=document.querySelector('.ebar'), et=document.getElementById('eTools');
-  if(eb&&et) et.style.top=(64+eb.offsetHeight+8)+'px';
+  var eb=document.querySelector('.ebar'), et=document.getElementById('eTools'), eh=document.getElementById('edHist');
+  if(!eb||!et) return;
+  var tTop=64+eb.offsetHeight+8;
+  et.style.top=tTop+'px';
+  if(eh){
+    var hTop=tTop+et.offsetHeight+8;
+    eh.style.top=hTop+'px';
+    eh.style.maxHeight='calc(100vh - '+hTop+'px - 24px)';
+  }
 }
 function syncModelBadge(){
   var b=document.getElementById('mModel');
@@ -625,28 +637,32 @@ function sizeMask(){
     if(mHas){ try{ old=maskCtx.getImageData(0,0,maskCv.width,maskCv.height); }catch(e){} }
     maskCv.width=nw; maskCv.height=nh;
     if(old){ var tmp=document.createElement('canvas'); tmp.width=old.width; tmp.height=old.height; tmp.getContext('2d').putImageData(old,0,0); maskCtx.drawImage(tmp,0,0,nw,nh); }
+    refreshMask();
   }
 }
-function resetMask(){ mUndo=[]; mRedo=[]; mHas=false; mCover=0; maskCtx.clearRect(0,0,maskCv.width,maskCv.height); syncMaskButtons(); }
-function mSnapshot(){ try{ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); if(mUndo.length>10) mUndo.shift(); mRedo=[]; }catch(e){} }
-function mComputeHas(){
+function refreshMask(){
   var hit=0, tot=0;
   try{
     var d=maskCtx.getImageData(0,0,maskCv.width,maskCv.height).data;
-    for(var i=3;i<d.length;i+=64){ tot++; if(d[i]>8) hit++; }
+    for(var i=3;i<d.length;i+=16){ tot++; if(d[i]>8) hit++; }
   }catch(e){}
   mCover=tot?Math.round(hit/tot*100):0;
+  mHas=mCover>0;
   var st=document.getElementById('mStat');
   if(st) st.textContent='маска '+mCover+'%';
-  return mCover>0;
+  syncMaskButtons();
 }
+function resetMask(){ mUndo=[]; mRedo=[]; maskCtx.clearRect(0,0,maskCv.width,maskCv.height); refreshMask(); }
+function mSnapshot(){ try{ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); if(mUndo.length>10) mUndo.shift(); mRedo=[]; }catch(e){} }
 function syncMaskButtons(){
-  var u=document.querySelector('[data-et="undo"]'), r=document.querySelector('[data-et="redo"]'), c=document.querySelector('[data-et="clear"]');
+  var u=document.querySelector('[data-et="undo"]'), r=document.querySelector('[data-et="redo"]'),
+      c=document.querySelector('[data-et="clear"]'), inv=document.querySelector('[data-et="invert"]'),
+      ex=document.querySelector('[data-et="export"]');
   if(u) u.disabled=!mUndo.length;
   if(r) r.disabled=!mRedo.length;
   if(c) c.disabled=!mHas;
-  var st=document.getElementById('mStat');
-  if(st) st.textContent='маска '+mCover+'%';
+  if(inv) inv.disabled=!mHas;
+  if(ex) ex.disabled=!mHas;
 }
 function mCoords(e){
   var r=maskCv.getBoundingClientRect();
@@ -676,6 +692,7 @@ function mRectDraw(a,b){
   maskCtx.restore();
 }
 function mInvert(){
+  if(!mHas) return;
   mSnapshot();
   var tmp=document.createElement('canvas'); tmp.width=maskCv.width; tmp.height=maskCv.height;
   tmp.getContext('2d').drawImage(maskCv,0,0);
@@ -687,7 +704,7 @@ function mInvert(){
   maskCtx.globalCompositeOperation='destination-out';
   maskCtx.drawImage(tmp,0,0);
   maskCtx.restore();
-  mHas=mComputeHas(); syncMaskButtons();
+  refreshMask();
 }
 function mAll(){
   mSnapshot();
@@ -697,15 +714,22 @@ function mAll(){
   maskCtx.fillStyle='rgba(163,230,53,1)';
   maskCtx.fillRect(0,0,maskCv.width,maskCv.height);
   maskCtx.restore();
-  mHas=mComputeHas(); syncMaskButtons();
+  refreshMask();
+}
+function mExport(){
+  if(!mHas) return;
+  var a=document.createElement('a');
+  a.href=maskCv.toDataURL('image/png');
+  a.download='yoshkin-mask-'+(editId||'x')+'.png';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 maskCv.addEventListener('pointerdown',function(e){
   if(!editId) return;
   e.preventDefault(); maskCv.setPointerCapture(e.pointerId);
   var p=mCoords(e); mSnapshot(); mPainting=true; mLast=p;
   if(mTool==='rect'){ mRectStart=p; }
-  else { mDot(p.x,p.y,(mSize/2)*p.k,mTool==='eraser'); mHas=true; }
-  syncMaskButtons();
+  else { mDot(p.x,p.y,(mSize/2)*p.k,mTool==='eraser'); }
+  refreshMask();
 });
 maskCv.addEventListener('pointermove',function(e){
   var r=maskCv.getBoundingClientRect();
@@ -725,32 +749,35 @@ maskCv.addEventListener('pointermove',function(e){
   } else {
     mLine(mLast,p,(mSize/2)*p.k,mTool==='eraser');
   }
-  mLast=p; mHas=true; syncMaskButtons();
+  mLast=p;
+  var now=Date.now();
+  if(now-mStatAt>150){ mStatAt=now; refreshMask(); }
 });
 maskCv.addEventListener('pointerup',function(e){
   if(!mPainting) return;
   mPainting=false;
-  if(mTool==='rect'&&mRectStart){ var p=mCoords(e); mRectDraw(mRectStart,p); mRectStart=null; mHas=true; }
-  mHas=mComputeHas(); syncMaskButtons();
+  if(mTool==='rect'&&mRectStart){ var p=mCoords(e); mRectDraw(mRectStart,p); mRectStart=null; }
+  refreshMask();
 });
 maskCv.addEventListener('pointerleave',function(){ brushRing.style.display='none'; });
 document.getElementById('mSize').addEventListener('input',function(){ mSize=parseInt(this.value,10); });
 document.getElementById('mFeather').addEventListener('input',function(){ mFeather=parseInt(this.value,10); });
 document.getElementById('mOpacity').addEventListener('input',function(){ mOpacity=parseInt(this.value,10); maskCv.style.opacity=mShow?(mOpacity/100):'0'; });
 document.getElementById('eTools').addEventListener('click',function(e){
-  var b=e.target.closest('[data-et]'); if(!b) return;
+  var b=e.target.closest('[data-et]'); if(!b||b.disabled) return;
   var k=b.getAttribute('data-et');
   if(k==='brush'||k==='rect'||k==='eraser'){
     mTool=k;
     document.querySelectorAll('[data-et="brush"],[data-et="rect"],[data-et="eraser"]').forEach(function(x){ x.classList.toggle('on',x===b); });
     document.getElementById('eHint').textContent = k==='rect'?'Растяни рамку вокруг области правки':(k==='eraser'?'Сотри лишнее с маски':'Закрась область, которую можно менять');
   }
-  if(k==='undo'&&mUndo.length){ mRedo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mUndo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
-  if(k==='redo'&&mRedo.length){ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mRedo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
-  if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); mHas=false; mCover=0; syncMaskButtons(); }
+  if(k==='undo'&&mUndo.length){ mRedo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mUndo.pop(),0,0); refreshMask(); }
+  if(k==='redo'&&mRedo.length){ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mRedo.pop(),0,0); refreshMask(); }
+  if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); refreshMask(); }
   if(k==='invert'){ mInvert(); document.getElementById('eHint').textContent='Маска инвертирована: меняется то, что было защищено'; }
   if(k==='all'){ mAll(); document.getElementById('eHint').textContent='Разрешена правка всего кадра'; }
-  if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); b.textContent=mShow?'👁':'🙈'; maskCv.style.opacity=mShow?(mOpacity/100):'0'; }
+  if(k==='export'){ mExport(); }
+  if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); b.innerHTML=mShow?EYE_ON:EYE_OFF; maskCv.style.opacity=mShow?(mOpacity/100):'0'; }
 });
 function loadImg(u){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){rej(new Error('Не удалось прочитать картинку'));}; i.src=u; }); }
 function compositeMasked(origUrl,resUrl){
@@ -867,7 +894,7 @@ function renderEdit(){
   });
   var on=hist.querySelector('.v.on');
   if(on) on.scrollIntoView({block:'nearest'});
-  syncMaskButtons();
+  refreshMask();
   syncModelBadge();
   syncSticky();
 }
@@ -1003,7 +1030,7 @@ document.addEventListener('keydown',function(e){
     var map={b:'brush',r:'rect',e:'eraser',i:'invert',a:'all'};
     if(map[k]){
       var btn=document.querySelector('[data-et="'+map[k]+'"]');
-      if(btn) btn.click();
+      if(btn&&!btn.disabled) btn.click();
       return;
     }
   }
