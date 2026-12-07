@@ -80,6 +80,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .audiochip .an{flex:1;min-width:0;font-size:.82rem;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .audiochip .ad{color:var(--mut);font-size:.72rem}
 .audiochip .rm{border:none;background:none;color:#fca5a5;cursor:pointer;font-size:.8rem;width:auto;height:auto}
+.audiochip .shelf{color:var(--cyan);font-size:.66rem;border:1px solid rgba(34,211,238,.4);border-radius:999px;padding:1px 7px;flex:0 0 auto}
 .microw{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .recbtn{width:56px;height:56px;border-radius:50%;border:2px solid rgba(248,113,113,.6);background:rgba(248,113,113,.12);color:var(--red);font-size:1.3rem;cursor:pointer;transition:transform .15s}
 .recbtn:hover{transform:scale(1.05)}
@@ -255,6 +256,7 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
       <div class="audiochip" id="audioChip" hidden>
         <button type="button" id="audioPlay" title="Прослушать">▶</button>
         <span class="an" id="audioName"></span><span class="ad" id="audioDur"></span>
+        <span class="shelf" id="audioShelf" hidden>на полке · переживёт F5</span>
         <button type="button" class="rm" id="audioRm" title="Убрать">✕</button>
       </div>
     </div>
@@ -268,6 +270,7 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
       <div class="audiochip" id="micChip" hidden style="margin-top:12px">
         <button type="button" id="micPlay" title="Прослушать">▶</button>
         <span class="an">Запись с микрофона</span><span class="ad" id="micDur"></span>
+        <span class="shelf" id="micShelf" hidden>на полке · переживёт F5</span>
         <button type="button" class="rm" id="micRm" title="Убрать">✕</button>
       </div>
     </div>
@@ -343,21 +346,21 @@ var ASPECTS=['9:16','16:9','1:1'];
 var EXAMPLES=['Привет! Я Мурзик, ведущий студии. Сегодня покажу, как оживает фото.','Дорогие друзья! Поздравляю вас с праздником — тепла, света и добрых новостей.','Внимание, новости студии: вышла новая модель видео, и она снимает кино из одной фразы.','Мяу. Я Барсик. Подписывайся на канал, здесь вкусно и полезно.'];
 var MAXAUDSEC=30, MAXAUDMB=5, PRICE=499;
 var presetKey='alina', ownPhoto=null, mode='text', voiceKey='nova', aspect='9:16';
-var audioFile=null, micBlob=null, micSec=0, scriptText='';
+var audioFile=null, micState=null, scriptText='';
 var tape=[], undoStack=[], redoStack=[], restoring=false, stage='setup', paidSeen=false, activePaymentId=null;
 var TAPE_KEY='seedgen_avatar_tape', DRAFT_KEY='seedgen_avatar_draft', PRES_KEY='seedgen_avatar_presenters';
 var token=''; try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
 var $=function(id){return document.getElementById(id);};
 var pop=$('popMenu'), studio=$('stage'), statusEl=$('status'), sendBtn=$('sendBtn');
 var rz=(window.RZ)?RZ.mount('rzZone',{aspect:aspect,doneTitle:'Твой аватар готов',workTitle:'Оживляем лицо... обычно 1–5 минут'}):null;
-var rec=null, recTimer=null, recStart=0, micUrl=null, audioUrl=null, previewAu=null;
+var rec=null, recTimer=null, recStart=0, previewAu=null;
 
 function setStatus(t){statusEl.textContent=t;}
 function showToast(m){var t=$('toast');t.innerHTML=m+' · <a href="/help.html">поддержка</a>';t.style.display='block';setTimeout(function(){t.style.display='none';},7000);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function fmtSec(s){s=Math.round(s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
 function speechSec(){return Math.max(1,Math.ceil(scriptText.length/16));}
-function currentSec(){if(mode==='file'&&audioFile)return audioFile.sec;if(mode==='mic'&&micBlob)return micSec;if(mode==='text')return speechSec();return 1;}
+function currentSec(){if(mode==='file'&&audioFile)return audioFile.sec;if(mode==='mic'&&micState)return micState.sec;if(mode==='text')return speechSec();return 1;}
 function snap(){return {p:presetKey,o:ownPhoto,m:mode,v:voiceKey,a:aspect};}
 function actSnap(prev){undoStack.push(prev);if(undoStack.length>20)undoStack.shift();redoStack.length=0;}
 function restoreSnap(s){presetKey=s.p;ownPhoto=s.o;mode=s.m;voiceKey=s.v;aspect=s.a;renderPresets();renderModes();renderVoices();updateBar();saveDraft();}
@@ -365,7 +368,7 @@ function doUndo(){var e=undoStack.pop();if(!e)return;redoStack.push(snap());rest
 function doRedo(){var e=redoStack.pop();if(!e)return;undoStack.push(snap());restoreSnap(e);}
 
 function renderPresets(){
-  var h='<button class="pcard add'+(ownPhoto?'':' ')+'" id="addPhoto" type="button" title="Загрузить своё фото"><b>+</b>своё фото</button>';
+  var h='<button class="pcard add" id="addPhoto" type="button" title="Загрузить своё фото"><b>+</b>своё фото</button>';
   if(ownPhoto)h+='<span class="pcard on" id="ownCard" title="Своё фото"><img src="'+ownPhoto+'" alt="Своё фото"><button type="button" class="x" id="ownRm" title="Убрать">✕</button><span class="pn">Своё фото</span></span>';
   Object.keys(PRESETS).forEach(function(k){
     h+='<button class="pcard'+(!ownPhoto&&presetKey===k?' on':'')+'" type="button" data-preset="'+k+'" title="'+PRESETS[k].name+'">'+PRESETS[k].svg+'<span class="pn">'+PRESETS[k].name+'</span></button>';
@@ -404,12 +407,16 @@ function updateBar(){
 function renderAudioChip(){
   var has=!!audioFile;
   $('audioDrop').hidden=has;$('audioChip').hidden=!has;
-  if(has){$('audioName').textContent=audioFile.name;$('audioDur').textContent=fmtSec(audioFile.sec);}
+  if(has){
+    $('audioName').textContent=audioFile.name;
+    $('audioDur').textContent=fmtSec(audioFile.sec);
+    $('audioShelf').hidden=!audioFile.url;
+  }
 }
 function renderMicChip(){
-  var has=!!micBlob;
+  var has=!!micState;
   $('micChip').hidden=!has;
-  if(has)$('micDur').textContent=fmtSec(micSec);
+  if(has){$('micDur').textContent=fmtSec(micState.sec);$('micShelf').hidden=!micState.url;$('micTime').textContent=fmtSec(micState.sec);}
 }
 
 function closePop(){pop.classList.remove('open');}
@@ -443,9 +450,9 @@ function presenters(){try{return JSON.parse(localStorage.getItem(PRES_KEY)||'[]'
 function savePresenters(l){try{localStorage.setItem(PRES_KEY,JSON.stringify(l.slice(0,12)));}catch(e){}}
 $('pcSave').onclick=function(){
   var l=presenters();
-  l.unshift({id:'p'+Date.now().toString(36),name:ownPhoto?'Своё фото':PRESETS[presetKey].name,preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,ts:Date.now()});
+  l.unshift({id:'p'+Date.now().toString(36),name:ownPhoto?'Своё фото':PRESETS[presetKey].name,preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,audio:audioFile?{name:audioFile.name,sec:audioFile.sec,url:audioFile.url}:null,mic:micState?{sec:micState.sec,url:micState.url}:null,ts:Date.now()});
   savePresenters(l);
-  showToast('Ведущий сохранён — откроется с любого устройства после входа');
+  showToast('Ведущий сохранён вместе с голосом');
   openPopEl(this,presenterPopHTML(),mountPresenterPop);
 };
 function presenterPopHTML(){
@@ -459,8 +466,11 @@ function mountPresenterPop(){
     el.onclick=function(ev){
       if(ev.target.hasAttribute('data-del'))return;
       var p=presenters().filter(function(x){return x.id===el.getAttribute('data-load');})[0];if(!p)return;
-      var prev=snap();presetKey=p.preset;ownPhoto=p.photo;mode=p.mode;voiceKey=p.voice;aspect=p.aspect;actSnap(prev);
-      renderPresets();renderModes();renderVoices();updateBar();closePop();saveDraft();showToast('Ведущий подставлен в пульт');
+      var prev=snap();presetKey=p.preset;ownPhoto=p.photo;mode=p.mode;voiceKey=p.voice;aspect=p.aspect;
+      audioFile=p.audio&&p.audio.url?{name:p.audio.name,sec:p.audio.sec,url:p.audio.url}:null;
+      micState=p.mic&&p.mic.url?{sec:p.mic.sec,url:p.mic.url}:null;
+      actSnap(prev);
+      renderPresets();renderModes();renderVoices();renderAudioChip();renderMicChip();updateBar();closePop();saveDraft();showToast('Ведущий подставлен в пульт вместе с голосом');
     };
   });
   pop.querySelectorAll('[data-del]').forEach(function(b){
@@ -495,22 +505,37 @@ function probeAudio(f,cb){
   el.onloadedmetadata=function(){var d=el.duration;URL.revokeObjectURL(url);if(d>MAXAUDSEC){showToast('Аудио длиннее 30 секунд — выбери короче');return;}cb(d);};
   el.onerror=function(){URL.revokeObjectURL(url);showToast('Не удалось прочитать аудио');};
 }
+function uploadBlob(blob,name){
+  return fetch('/api/upload?put=1&name='+encodeURIComponent(name)+'&type='+encodeURIComponent(blob.type||'application/octet-stream'),{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob})
+    .then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);return d.url;});
+}
 function loadAudio(f){
   if(!f)return;
   if(f.size>MAXAUDMB*1024*1024){showToast('Аудио больше 5 МБ');return;}
-  probeAudio(f,function(d){var prev=snap();audioFile={name:f.name,sec:Math.ceil(d),blob:f};mode='file';actSnap(prev);renderModes();renderAudioChip();saveDraft();});
+  probeAudio(f,function(d){
+    var sec=Math.ceil(d);
+    setStatus('Кладём звук на полку...');
+    uploadBlob(f,'avatar-audio-'+Date.now()+'-'+(f.name||'voice.mp3')).then(function(url){
+      var prev=snap();audioFile={name:f.name||'аудио',sec:sec,url:url};mode='file';actSnap(prev);
+      setStatus('');renderModes();renderAudioChip();saveDraft();showToast('Звук на полке — переживёт обновление страницы');
+    }).catch(function(){
+      var prev=snap();audioFile={name:f.name||'аудио',sec:sec,blob:f};mode='file';actSnap(prev);
+      setStatus('');renderModes();renderAudioChip();saveDraft();showToast('Полка не ответила: звук живёт до обновления страницы');
+    });
+  });
 }
 $('audioDrop').onclick=function(){$('audioInput').click();};
 $('audioDrop').ondragover=function(e){e.preventDefault();this.classList.add('over');};
 $('audioDrop').ondragleave=function(){this.classList.remove('over');};
 $('audioDrop').ondrop=function(e){e.preventDefault();this.classList.remove('over');var f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)loadAudio(f);};
 $('audioInput').onchange=function(e){loadAudio(e.target.files[0]);e.target.value='';};
-$('audioRm').onclick=function(){audioFile=null;if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}renderAudioChip();saveDraft();};
+$('audioRm').onclick=function(){audioFile=null;stopPreview();renderAudioChip();saveDraft();};
+function audioSrc(){if(!audioFile)return null;if(audioFile.url)return audioFile.url;if(audioFile.blob)return URL.createObjectURL(audioFile.blob);return null;}
+function stopPreview(){if(previewAu){previewAu.pause();previewAu=null;}$('audioPlay').textContent='▶';$('micPlay').textContent='▶';}
 $('audioPlay').onclick=function(){
-  if(!audioFile)return;
-  if(!audioUrl)audioUrl=URL.createObjectURL(audioFile.blob);
-  if(previewAu){previewAu.pause();previewAu=null;$('audioPlay').textContent='▶';return;}
-  previewAu=new Audio(audioUrl);previewAu.onended=function(){previewAu=null;$('audioPlay').textContent='▶';};previewAu.play();$('audioPlay').textContent='❚';
+  var src=audioSrc();if(!src)return;
+  if(previewAu){stopPreview();return;}
+  previewAu=new Audio(src);previewAu.onended=function(){previewAu=null;$('audioPlay').textContent='▶';};previewAu.play();$('audioPlay').textContent='❚';
 };
 $('mFile').onclick=function(){var prev=snap();mode='file';actSnap(prev);renderModes();saveDraft();};
 $('mMic').onclick=function(){var prev=snap();mode='mic';actSnap(prev);renderModes();saveDraft();};
@@ -524,12 +549,19 @@ $('recBtn').onclick=function(){
     rec.ondataavailable=function(e){chunks.push(e.data);};
     rec.onstop=function(){
       stream.getTracks().forEach(function(t){t.stop();});
-      micBlob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
-      micSec=Math.min(MAXAUDSEC,Math.round((Date.now()-recStart)/1000));
-      if(micUrl)URL.revokeObjectURL(micUrl);micUrl=URL.createObjectURL(micBlob);
+      var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+      var sec=Math.min(MAXAUDSEC,Math.max(1,Math.round((Date.now()-recStart)/1000)));
       rec=null;clearInterval(recTimer);$('recBtn').classList.remove('rec');$('recBtn').textContent='⏺';
-      $('micHint').textContent='Запись готова. Прослушай или запиши заново.';
-      renderMicChip();saveDraft();
+      setStatus('Кладём запись на полку...');
+      uploadBlob(blob,'avatar-mic-'+Date.now()+'.webm').then(function(url){
+        micState={sec:sec,url:url};setStatus('');
+        $('micHint').textContent='Запись на полке — переживёт обновление страницы. Прослушай или запиши заново.';
+        renderMicChip();saveDraft();
+      }).catch(function(){
+        micState={sec:sec,blob:blob};setStatus('');
+        $('micHint').textContent='Полка не ответила: запись живёт до обновления страницы.';
+        renderMicChip();saveDraft();
+      });
     };
     recStart=Date.now();rec.start();
     $('recBtn').classList.add('rec');$('recBtn').textContent='⏹';
@@ -541,11 +573,12 @@ $('recBtn').onclick=function(){
   }).catch(function(){showToast('Микрофон не дал доступ — разреши в браузере или выбери файл');});
 };
 function stopRec(){if(rec&&rec.state!=='inactive')rec.stop();}
-$('micRm').onclick=function(){micBlob=null;micSec=0;if(micUrl){URL.revokeObjectURL(micUrl);micUrl=null;}$('micTime').textContent='0:00';renderMicChip();saveDraft();};
+$('micRm').onclick=function(){micState=null;stopPreview();$('micTime').textContent='0:00';renderMicChip();saveDraft();};
 $('micPlay').onclick=function(){
-  if(!micUrl)return;
-  if(previewAu){previewAu.pause();previewAu=null;$('micPlay').textContent='▶';return;}
-  previewAu=new Audio(micUrl);previewAu.onended=function(){previewAu=null;$('micPlay').textContent='▶';};previewAu.play();$('micPlay').textContent='❚';
+  if(!micState)return;
+  var src=micState.url||(micState.blob?URL.createObjectURL(micState.blob):null);if(!src)return;
+  if(previewAu){stopPreview();return;}
+  previewAu=new Audio(src);previewAu.onended=function(){previewAu=null;$('micPlay').textContent='▶';};previewAu.play();$('micPlay').textContent='❚';
 };
 
 function tapeLoad(){try{var t=JSON.parse(localStorage.getItem(TAPE_KEY)||'null');if(Array.isArray(t))return t;}catch(e){}return [];}
@@ -614,10 +647,6 @@ function tileAction(k,t){
 window.addEventListener('resize',function(){renderTape();closePop();});
 window.addEventListener('scroll',function(){closeTileMenu();},true);
 
-function uploadBlob(blob,name){
-  return fetch('/api/upload?put=1&name='+encodeURIComponent(name)+'&type='+encodeURIComponent(blob.type||'application/octet-stream'),{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob})
-    .then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);return d.url;});
-}
 function storeBase64(d,name){
   var mime=(d.match(/data:(.*?);/)||[])[1]||'image/jpeg';
   return fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,base64:d.split(',')[1],contentType:mime})})
@@ -626,7 +655,7 @@ function storeBase64(d,name){
 function requireAuth(){if(token)return true;saveDraft();location.href='/account.html?return='+encodeURIComponent('/avatar.html');return false;}
 function saveDraft(){
   if(restoring)return;
-  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,text:scriptText,audioName:audioFile?audioFile.name:null,audioSec:audioFile?audioFile.sec:0,savedAt:Date.now()}));}catch(e){}
+  try{localStorage.setItem(DRAFT_KEY,JSON.stringify({preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,text:scriptText,audio:audioFile?{name:audioFile.name,sec:audioFile.sec,url:audioFile.url||null}:null,mic:micState?{sec:micState.sec,url:micState.url||null}:null,savedAt:Date.now()}));}catch(e){}
 }
 (function(){
   try{
@@ -638,6 +667,8 @@ function saveDraft(){
     if(s.voice&&VOICES[s.voice])voiceKey=s.voice;
     if(s.aspect&&ASPECTS.indexOf(s.aspect)!==-1)aspect=s.aspect;
     if(s.text){scriptText=s.text;$('scriptBox').value=s.text;}
+    if(s.audio&&s.audio.url)audioFile={name:s.audio.name,sec:s.audio.sec,url:s.audio.url};
+    if(s.mic&&s.mic.url)micState={sec:s.mic.sec,url:s.mic.url};
     restoring=false;
   }catch(e){restoring=false;}
 })();
@@ -651,8 +682,8 @@ function callGenerate(pid){
   setStatus('Готовим материалы...');
   var photoP=ownPhoto?storeBase64(ownPhoto,'avatar-photo.jpg'):Promise.resolve(null);
   var audioP=Promise.resolve(null);
-  if(mode==='file'&&audioFile)audioP=uploadBlob(audioFile.blob,'avatar-audio-'+Date.now()+'.mp3');
-  else if(mode==='mic'&&micBlob)audioP=uploadBlob(micBlob,'avatar-mic-'+Date.now()+'.webm');
+  if(mode==='file'&&audioFile)audioP=audioFile.url?Promise.resolve(audioFile.url):(audioFile.blob?uploadBlob(audioFile.blob,'avatar-audio-'+Date.now()+'.mp3'):Promise.resolve(null));
+  else if(mode==='mic'&&micState)audioP=micState.url?Promise.resolve(micState.url):(micState.blob?uploadBlob(micState.blob,'avatar-mic-'+Date.now()+'.webm'):Promise.resolve(null));
   Promise.all([photoP,audioP]).then(function(res){
     setStatus('');
     return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
@@ -695,7 +726,7 @@ sendBtn.onclick=function(){
   if(paidSeen&&activePaymentId&&stage!=='gen'&&stage!=='done'){callGenerate(activePaymentId);return;}
   if(mode==='text'&&!scriptText.trim()){showToast('Напиши, что должен сказать аватар');return;}
   if(mode==='file'&&!audioFile){showToast('Добавь аудиофайл или выбери другой режим голоса');return;}
-  if(mode==='mic'&&!micBlob){showToast('Запиши голос микрофоном или выбери другой режим');return;}
+  if(mode==='mic'&&!micState){showToast('Запиши голос микрофоном или выбери другой режим');return;}
   sendBtn.disabled=true;setStatus('Создаём платёж...');saveDraft();
   fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'avatar',model:'kling-avatar',seconds:currentSec(),aspect:aspect,voice:mode==='text'?voiceKey:null})})
     .then(function(r){return r.json();}).then(function(d){
