@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/studio.css">
 <style>
-/* проход 7b: оформление без слома фиксированных слоёв */
+/* проход 8: инструменты правки по маске + законченный слой правки */
 html{scrollbar-color:#3f4a2a #0b0e09;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0b0e09}
@@ -62,6 +62,52 @@ main.wrap{position:relative;z-index:1}
 .sendbtn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(163,230,53,.35)}
 .sumchip,.refchip{transition:border-color .15s ease}
 .sumchip:hover,.refchip:hover{border-color:#A3E635}
+/* слой правки */
+body.editing .pagehead,body.editing #tapeSec{display:none}
+#editView{display:none;max-width:1400px;margin:0 auto;padding:0 20px 160px}
+body.editing #editView{display:block}
+.ebar{position:sticky;top:64px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+ padding:10px 14px;margin:12px 0;border-radius:14px;background:rgba(17,21,14,.92);
+ border:1px solid #232b16;backdrop-filter:blur(12px)}
+.ebar button,.ebar a{padding:8px 12px;border-radius:10px;border:1px solid #232b16;background:#11150e;
+ color:#cfd6c0;font-size:13px;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s}
+.ebar button:hover,.ebar a:hover{border-color:#A3E635;color:#A3E635}
+.etitle{flex:1;min-width:120px;font-size:13px;color:#8b937c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etools{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;
+ border-radius:14px;background:rgba(17,21,14,.92);border:1px solid #232b16}
+body.editing .etools{display:flex}
+.etools button{width:38px;height:38px;border-radius:10px;border:1px solid #232b16;background:#11150e;
+ color:#cfd6c0;font-size:16px;cursor:pointer;transition:border-color .15s,color .15s,transform .12s}
+.etools button:hover{border-color:#3f4a2a;transform:translateY(-1px)}
+.etools button.on{border-color:#A3E635;color:#A3E635;box-shadow:0 0 0 1px rgba(163,230,53,.35)}
+.etools button:disabled{opacity:.35;cursor:default;transform:none}
+.etools .sep{width:1px;height:24px;background:#232b16}
+.rng{display:flex;gap:6px;align-items:center;font-size:11px;color:#8b937c}
+.rng input{width:92px;accent-color:#A3E635}
+.ehint{font-size:11px;color:#6d7560;margin-left:auto}
+.ework{display:flex;gap:14px;align-items:flex-start}
+.ecanvas{position:relative;flex:1;min-height:320px;border-radius:16px;overflow:hidden;
+ border:1px solid #232b16;background:#0e1210;display:grid;place-items:center;padding:10px}
+.eframe{position:relative;display:inline-block;line-height:0}
+.ecanvas img{max-width:100%;max-height:70vh;display:block;border-radius:8px}
+#maskCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;touch-action:none;cursor:crosshair;border-radius:8px}
+.brushring{position:absolute;pointer-events:none;border:1.5px solid #A3E635;border-radius:50%;
+ transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(163,230,53,.35);display:none}
+.ehist{width:124px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:70vh;padding:2px}
+.ehist .v{border-radius:10px;overflow:hidden;border:1px solid #232b16;cursor:pointer;background:#11150e;
+ transition:border-color .15s,transform .15s}
+.ehist .v:hover{transform:translateY(-2px)}
+.ehist .v.on{border-color:#A3E635;box-shadow:0 0 0 1px rgba(163,230,53,.4)}
+.ehist .v img{width:100%;height:72px;object-fit:cover;display:block}
+.ehist .vp{font-size:10px;padding:4px 6px;color:#8b937c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emeta{margin:12px 2px;color:#8b937c;font-size:12px}
+.emeta .ver{color:#A3E635}
+@media (max-width:900px){
+ .ework{flex-direction:column}
+ .ehist{width:100%;flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden}
+ .ehist .v{min-width:96px}
+ .ehint{display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -143,8 +189,28 @@ main.wrap{position:relative;z-index:1}
       <a id="edDl" download>⬇ скачать</a>
       <button type="button" id="edRef">🎬 в референсы</button>
     </div>
+    <div class="etools" id="eTools">
+      <button type="button" data-et="brush" class="on" title="Кисть маски (B)">🖌</button>
+      <button type="button" data-et="rect" title="Рамка маски (R)">▭</button>
+      <button type="button" data-et="eraser" title="Ластик маски (E)">⌫</button>
+      <span class="sep"></span>
+      <button type="button" data-et="undo" title="Отменить штрих (Ctrl+Z)">↶</button>
+      <button type="button" data-et="redo" title="Вернуть штрих (Ctrl+Y)">↷</button>
+      <button type="button" data-et="clear" title="Очистить маску">✕</button>
+      <span class="sep"></span>
+      <label class="rng">кисть<input type="range" id="mSize" min="8" max="160" value="56"></label>
+      <label class="rng">край<input type="range" id="mFeather" min="0" max="40" value="12"></label>
+      <button type="button" data-et="toggle" class="on" title="Показать или скрыть маску">👁</button>
+      <span class="ehint" id="eHint">Закрась область, которую можно менять</span>
+    </div>
     <div class="ework">
-      <div class="ecanvas"><img id="edImg" alt=""></div>
+      <div class="ecanvas">
+        <div class="eframe">
+          <img id="edImg" alt="">
+          <canvas id="maskCanvas"></canvas>
+          <div class="brushring" id="brushRing"></div>
+        </div>
+      </div>
       <div class="ehist" id="edHist"></div>
     </div>
     <div class="emeta"><span class="ver" id="edVer"></span> <span id="edPrompt"></span></div>
@@ -325,7 +391,7 @@ function renderTape(){
   });
   toggleExamples();
 }
-window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(!editId) renderTape(); },200); });
+window.addEventListener('resize',function(){ clearTimeout(resizeTimer); resizeTimer=setTimeout(function(){ if(!editId) renderTape(); else sizeMask(); },200); });
 
 function toggleExamples(){
   var ex=document.getElementById('exRow');
@@ -527,6 +593,127 @@ function migrateLegacy(){
   })).then(function(){ saveTape(); renderTape(); });
 }
 
+/* --- маска правки: кисть / рамка / ластик, undo штрихов, композит --- */
+var maskCv=document.getElementById('maskCanvas'), maskCtx=maskCv.getContext('2d');
+var brushRing=document.getElementById('brushRing'), edImgEl=document.getElementById('edImg');
+var mTool='brush', mSize=56, mFeather=12, mShow=true, mPainting=false, mRectStart=null, mLast=null;
+var mUndo=[], mRedo=[], mHas=false, mMaskFor=null;
+function sizeMask(){
+  var w=edImgEl.naturalWidth||1024, h=edImgEl.naturalHeight||1024;
+  var k=Math.min(1,1024/Math.max(w,h));
+  var nw=Math.max(2,Math.round(w*k)), nh=Math.max(2,Math.round(h*k));
+  if(maskCv.width!==nw||maskCv.height!==nh){
+    var old=null;
+    if(mHas){ try{ old=maskCtx.getImageData(0,0,maskCv.width,maskCv.height); }catch(e){} }
+    maskCv.width=nw; maskCv.height=nh;
+    if(old){ var tmp=document.createElement('canvas'); tmp.width=old.width; tmp.height=old.height; tmp.getContext('2d').putImageData(old,0,0); maskCtx.drawImage(tmp,0,0,nw,nh); }
+  }
+}
+function resetMask(){ mUndo=[]; mRedo=[]; mHas=false; maskCtx.clearRect(0,0,maskCv.width,maskCv.height); syncMaskButtons(); }
+function mSnapshot(){ try{ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); if(mUndo.length>10) mUndo.shift(); mRedo=[]; }catch(e){} }
+function mComputeHas(){
+  try{
+    var d=maskCtx.getImageData(0,0,maskCv.width,maskCv.height).data;
+    for(var i=3;i<d.length;i+=64){ if(d[i]>8) return true; }
+  }catch(e){}
+  return false;
+}
+function syncMaskButtons(){
+  var u=document.querySelector('[data-et="undo"]'), r=document.querySelector('[data-et="redo"]'), c=document.querySelector('[data-et="clear"]');
+  if(u) u.disabled=!mUndo.length;
+  if(r) r.disabled=!mRedo.length;
+  if(c) c.disabled=!mHas;
+}
+function mCoords(e){
+  var r=maskCv.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*maskCv.width, y:(e.clientY-r.top)/r.height*maskCv.height, k:maskCv.width/r.width };
+}
+function mDot(x,y,rad,erase){
+  maskCtx.save();
+  maskCtx.globalCompositeOperation=erase?'destination-out':'source-over';
+  var inner=Math.max(0.05,rad*(1-mFeather/45));
+  var g=maskCtx.createRadialGradient(x,y,inner,x,y,rad);
+  g.addColorStop(0,'rgba(163,230,53,1)');
+  g.addColorStop(1,'rgba(163,230,53,0)');
+  maskCtx.fillStyle=g;
+  maskCtx.beginPath(); maskCtx.arc(x,y,rad,0,Math.PI*2); maskCtx.fill();
+  maskCtx.restore();
+}
+function mLine(a,b,rad,erase){
+  var d=Math.hypot(b.x-a.x,b.y-a.y), steps=Math.max(1,Math.ceil(d/(rad*0.35)));
+  for(var i=0;i<=steps;i++){ mDot(a.x+(b.x-a.x)*i/steps, a.y+(b.y-a.y)*i/steps, rad, erase); }
+}
+function mRectDraw(a,b,preview){
+  maskCtx.save();
+  maskCtx.globalCompositeOperation='source-over';
+  maskCtx.filter=mFeather>0?('blur('+Math.round(mFeather*0.6)+'px)'):'none';
+  maskCtx.fillStyle='rgba(163,230,53,1)';
+  maskCtx.fillRect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));
+  maskCtx.restore();
+}
+maskCv.addEventListener('pointerdown',function(e){
+  if(!editId) return;
+  e.preventDefault(); maskCv.setPointerCapture(e.pointerId);
+  var p=mCoords(e); mSnapshot(); mPainting=true; mLast=p;
+  if(mTool==='rect'){ mRectStart=p; }
+  else { mDot(p.x,p.y,(mSize/2)*p.k,mTool==='eraser'); mHas=true; }
+  syncMaskButtons();
+});
+maskCv.addEventListener('pointermove',function(e){
+  var r=maskCv.getBoundingClientRect();
+  brushRing.style.display='block';
+  brushRing.style.left=(e.clientX-r.left)+'px';
+  brushRing.style.top=(e.clientY-r.top)+'px';
+  brushRing.style.width=mSize+'px'; brushRing.style.height=mSize+'px';
+  if(!mPainting||!editId) return;
+  var p=mCoords(e);
+  if(mTool==='rect'&&mRectStart){
+    var snap=mUndo[mUndo.length-1];
+    if(snap) maskCtx.putImageData(snap,0,0);
+    mRectDraw(mRectStart,p,true);
+  } else {
+    mLine(mLast,p,(mSize/2)*p.k,mTool==='eraser');
+  }
+  mLast=p; mHas=true; syncMaskButtons();
+});
+maskCv.addEventListener('pointerup',function(e){
+  if(!mPainting) return;
+  mPainting=false;
+  if(mTool==='rect'&&mRectStart){ var p=mCoords(e); mRectDraw(mRectStart,p,false); mRectStart=null; mHas=true; }
+  mHas=mComputeHas(); syncMaskButtons();
+});
+maskCv.addEventListener('pointerleave',function(){ brushRing.style.display='none'; });
+document.getElementById('mSize').addEventListener('input',function(){ mSize=parseInt(this.value,10); });
+document.getElementById('mFeather').addEventListener('input',function(){ mFeather=parseInt(this.value,10); });
+document.getElementById('eTools').addEventListener('click',function(e){
+  var b=e.target.closest('[data-et]'); if(!b) return;
+  var k=b.getAttribute('data-et');
+  if(k==='brush'||k==='rect'||k==='eraser'){
+    mTool=k;
+    document.querySelectorAll('[data-et="brush"],[data-et="rect"],[data-et="eraser"]').forEach(function(x){ x.classList.toggle('on',x===b); });
+    document.getElementById('eHint').textContent = k==='rect'?'Растяни рамку вокруг области правки':(k==='eraser'?'Сотри лишнее с маски':'Закрась область, которую можно менять');
+  }
+  if(k==='undo'&&mUndo.length){ mRedo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mUndo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
+  if(k==='redo'&&mRedo.length){ mUndo.push(maskCtx.getImageData(0,0,maskCv.width,maskCv.height)); maskCtx.putImageData(mRedo.pop(),0,0); mHas=mComputeHas(); syncMaskButtons(); }
+  if(k==='clear'){ mSnapshot(); maskCtx.clearRect(0,0,maskCv.width,maskCv.height); mHas=false; syncMaskButtons(); }
+  if(k==='toggle'){ mShow=!mShow; b.classList.toggle('on',mShow); maskCv.style.opacity=mShow?'.55':'0'; }
+});
+function loadImg(u){ return new Promise(function(res,rej){ var i=new Image(); i.onload=function(){res(i);}; i.onerror=function(){rej(new Error('Не удалось прочитать картинку'));}; i.src=u; }); }
+function compositeMasked(origUrl,resUrl){
+  return Promise.all([loadImg(origUrl),loadImg(resUrl)]).then(function(pair){
+    var o=pair[0], r=pair[1];
+    var w=o.naturalWidth, h=o.naturalHeight;
+    var main=document.createElement('canvas'); main.width=w; main.height=h;
+    var mc=main.getContext('2d'); mc.drawImage(o,0,0,w,h);
+    var tmp=document.createElement('canvas'); tmp.width=w; tmp.height=h;
+    var tc=tmp.getContext('2d'); tc.drawImage(r,0,0,w,h);
+    tc.globalCompositeOperation='destination-in';
+    tc.drawImage(maskCv,0,0,w,h);
+    mc.drawImage(tmp,0,0);
+    return main.toDataURL('image/png');
+  });
+}
+
 /* --- композер: чипсы и попап рабочей зоны --- */
 function updateChips(){
   sumChip.textContent='⚙ '+model().name+' · '+aspect+' · '+COUNTS[count].label;
@@ -597,7 +784,7 @@ function openEdit(id){
   renderEdit();
 }
 function closeEdit(){
-  editId=null;
+  editId=null; mMaskFor=null;
   document.body.classList.remove('editing');
   promptBox.setAttribute('data-ph','Что вы хотите создать?');
   try{ var s=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null'); promptBox.textContent=(s&&s.prompt)||''; }catch(e){}
@@ -606,9 +793,11 @@ function closeEdit(){
 function renderEdit(){
   var t=find(editId);
   if(!t){ closeEdit(); return; }
+  if(mMaskFor!==editId){ mMaskFor=editId; resetMask(); }
   var ch=chainOf(editId);
   document.getElementById('edTitle').textContent=t.prompt||'картинка';
-  document.getElementById('edImg').src=t.url;
+  edImgEl.src=t.url;
+  if(edImgEl.complete) sizeMask(); else edImgEl.onload=function(){ sizeMask(); };
   document.getElementById('edDl').href=t.url;
   document.getElementById('edDl').setAttribute('download','yoshkin-'+t.id+'.jpg');
   document.getElementById('edVer').textContent='версия '+ch.length+' ·';
@@ -622,6 +811,7 @@ function renderEdit(){
   });
   var on=hist.querySelector('.v.on');
   if(on) on.scrollIntoView({block:'nearest'});
+  syncMaskButtons();
 }
 document.getElementById('edBack').addEventListener('click',closeEdit);
 document.getElementById('edRef').addEventListener('click',function(){
@@ -679,6 +869,7 @@ function startGeneration(pid){
   sendBtn.disabled=true;
   var refUrl=null;
   if(pend.refId){ var rt=find(pend.refId); if(rt) refUrl=rt.url; }
+  var useMask=(pend.mode==='edit'&&mHas&&refUrl);
   var genId=uid();
   tape.push({id:genId,kind:'img',status:'gen',url:'',ratio:ratioFromAspect(pend.aspect),measured:false,prompt:pend.prompt,model:pend.model,aspect:pend.aspect,count:pend.count,parent:pend.refId||null,ts:Date.now()});
   saveTape();
@@ -686,7 +877,8 @@ function startGeneration(pid){
   renderTape();
   var el=tapeGrid.querySelector('[data-id="'+genId+'"]');
   if(el) el.scrollIntoView({block:'center'});
-  var payload={service:'text2image',paymentId:pid,prompt:pend.prompt,model:pend.model,count:pend.count,aspect:pend.aspect};
+  var payload={service:'text2image',paymentId:pid,prompt:pend.prompt+(useMask?' (меняй только выделенную маской область, остальное сохрани без изменений)':''),model:pend.model,count:pend.count,aspect:pend.aspect};
+  if(useMask){ try{ payload.mask=maskCv.toDataURL('image/png').split(',')[1]; }catch(e){} }
   var refPromise=refUrl?(refUrl.indexOf('/api/')===0?fetchAsDataUrl(refUrl):Promise.resolve(refUrl)):Promise.resolve(null);
   refPromise.then(function(refB64){
     if(refB64) payload.refImage=refB64;
@@ -700,9 +892,15 @@ function startGeneration(pid){
       if(!urls.length) throw new Error('Модель не вернула картинки');
       urls=urls.map(function(u){ return (u.indexOf('data:')===0||u.indexOf('http')===0)?u:('data:image/png;base64,'+u); });
       return Promise.all(urls.map(persistUrl)).then(function(saved){
+        var comp=useMask?compositeMasked(refUrl,saved[0]).catch(function(){ return null; }):Promise.resolve(null);
+        return comp.then(function(cu){
+          if(!cu) return saved;
+          return persistUrl(cu).then(function(u){ saved[0]=u; return saved; });
+        });
+      }).then(function(saved){
         return Promise.all(saved.map(measureRatio)).then(function(ratios){
           var gt=find(genId);
-          if(gt){ gt.status='done'; gt.url=saved[0]; gt.ratio=ratios[0]; gt.measured=true; }
+          if(gt){ gt.status='done'; gt.url=saved[0]; gt.ratio=ratios[0]; gt.measured=true; if(useMask) gt.prompt=pend.prompt+' · по маске'; }
           for(var i=1;i<saved.length;i++){
             tape.push({id:uid(),kind:'img',status:'done',url:saved[i],ratio:ratios[i],measured:true,prompt:pend.prompt,model:pend.model,aspect:pend.aspect,count:1,parent:pend.refId||null,ts:Date.now()});
           }
@@ -742,8 +940,25 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){ closeTileMenu(); closePop(); document.getElementById('shopMask').classList.remove('open'); document.getElementById('rmenu').classList.remove('open'); if(editId) closeEdit(); return; }
   var inText = document.activeElement===promptBox;
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); sendClick(); return; }
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!inText){ e.preventDefault(); doUndo(); return; }
-  if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))&&!inText){ e.preventDefault(); doRedo(); return; }
+  if(editId&&!inText&&!e.ctrlKey&&!e.metaKey){
+    var k=e.key.toLowerCase();
+    if(k==='b'||k==='r'||k==='e'){
+      var map={b:'brush',r:'rect',e:'eraser'};
+      var btn=document.querySelector('[data-et="'+map[k]+'"]');
+      if(btn) btn.click();
+      return;
+    }
+  }
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!inText){
+    e.preventDefault();
+    if(editId&&mUndo.length){ document.querySelector('[data-et="undo"]').click(); } else doUndo();
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))&&!inText){
+    e.preventDefault();
+    if(editId&&mRedo.length){ document.querySelector('[data-et="redo"]').click(); } else doRedo();
+    return;
+  }
 });
 
 /* --- служебное --- */
