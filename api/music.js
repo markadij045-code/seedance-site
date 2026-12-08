@@ -1,6 +1,8 @@
 /* Студия «Музыка»: генерация Suno v6 через Ranvik API.
    ЦЕНЫ И МОДЕЛИ — правятся одним блоком здесь и в public/music.html (держать в синхроне).
-   Рабочая дверь Ранвика: /v1/audio/speech (страница доков /v1/audio/music устарела и даёт 404). */
+   Рабочая дверь Ранвика: /v1/audio/speech (страница доков /v1/audio/music устарела и даёт 404).
+   ВАЖНО: customMode посылаем всегда явно. false — Suno сочиняет текст сам по описанию,
+   true — поёт твой текст. Молчание их сервер читает как «пой что дали». */
 var MICE = {
   'suno-v6': 30
 };
@@ -88,11 +90,10 @@ export default async function handler(req, res) {
     } else {
       if (!prompt) { res.status = 400; return res.json({ error: 'Напиши пару слов о будущей песне' }); }
     }
-    var payload = { model: MODEL, instrumental: instrumental };
+    var payload = { model: MODEL, instrumental: instrumental, customMode: custom };
     if (prompt) payload.prompt = prompt;
     if (style) payload.style = style;
     if (custom) {
-      payload.customMode = true;
       if (lyrics) payload.lyrics = lyrics;
       var dur = Number(b.duration) || 120;
       if (dur < 30) dur = 30;
