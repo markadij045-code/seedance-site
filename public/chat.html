@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Чат с моделями — Ёшкин кот</title>
+<meta property="og:title" content="Чат с моделями — Ёшкин кот">
+<meta property="og:description" content="Шесть моделей пишут промты и сценарии для твоих генераций. Выбери семью и силу — ответ за секунды.">
+<meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.yoshkin-kot.online/chat.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>
+::selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
+::-moz-selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
+.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:rgba(5,6,7,.92);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:84px 0 16px;gap:6px;z-index:90}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;text-decoration:none;filter:grayscale(1);opacity:.5}
+.rail a:hover{opacity:1;filter:none;background:rgba(255,255,255,.06)}
+.rail a.on{opacity:1;filter:none;background:rgba(163,230,53,.12);box-shadow:inset 0 0 0 1px rgba(163,230,53,.45)}
+.rspacer{flex:1}
+.rbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--lime);display:grid;place-items:center;cursor:pointer;margin-top:4px}
+.rbtn:hover{background:rgba(163,230,53,.12);border-color:var(--border-lime)}
+.rbtn svg{width:20px;height:20px}
+.rbtn.user{color:#e5e7eb}
+.rmenu{position:fixed;left:76px;bottom:16px;z-index:400;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:14px;padding:6px;min-width:220px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;flex-direction:column}
+.rmenu.open{display:flex}
+.rmenu button{display:flex;gap:10px;align-items:center;padding:9px 12px;border:none;border-radius:8px;background:none;color:var(--text);font:500 .85rem 'Inter';cursor:pointer;text-align:left}
+.rmenu button:hover{background:rgba(163,230,53,.12)}
+.rmenu button.dis{opacity:.5}
+.msv{width:15px;height:15px;color:var(--lime);display:inline-block;vertical-align:-2px}
+.wrap{max-width:1040px;margin:96px auto 60px;padding:0 24px 0 88px}
+.pagehead{text-align:center;margin:0 0 16px}
+.pagehead h1{font-family:'Space Grotesk';font-size:2rem;line-height:1.2;margin:0;color:var(--text)}
+#tapeSec{margin:0 0 14px}
+.wallbar{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.wallbar input{flex:1;min-width:200px;border:1px solid var(--border);border-radius:999px;background:rgba(0,0,0,.3);color:var(--text);font:400 .85rem 'Inter';padding:9px 16px;outline:none;transition:border-color .15s}
+.wallbar input:focus{border-color:rgba(163,230,53,.5)}
+.fchips{display:flex;gap:6px}
+.fchip{border:1px solid var(--border);border-radius:999px;background:none;color:var(--muted);font:600 .74rem 'Inter';padding:6px 12px;cursor:pointer;transition:border-color .15s,color .15s}
+.fchip:hover{color:var(--text)}
+.fchip.on{border-color:var(--border-lime);color:var(--lime);background:rgba(163,230,53,.08)}
+.dgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.dcard{position:relative;width:220px;border:1px solid #232b16;border-radius:14px;background:#11150e;padding:10px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.dcard:hover{border-color:#3f4a2a;transform:translateY(-2px)}
+.dcard.on{border-color:rgba(163,230,53,.5)}
+.dcard .dt{font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.dcard .dm{color:var(--muted);font-size:.68rem;margin-top:3px}
+.dcard .star,.dcard .del{position:absolute;top:8px;border:none;background:none;cursor:pointer;font-size:.8rem;line-height:1;padding:2px;opacity:0;transition:opacity .15s}
+.dcard:hover .star,.dcard:hover .del,.dcard .star.on{opacity:1}
+.dcard .star{right:26px;color:#fbbf24}
+.dcard .del{right:8px;color:#fca5a5}
+.tape-empty{padding:18px 16px;text-align:center;color:#6d7560;font-size:.82rem}
+.thread{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
+.thread::-webkit-scrollbar{width:8px}
+.thread::-webkit-scrollbar-track{background:transparent}
+.thread::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
+.msg{display:flex}
+.msg.u{justify-content:flex-end}
+.bubble{max-width:80%;border-radius:14px;padding:10px 12px;font-size:.9rem;line-height:1.55;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+.msg.u .bubble{background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.4)}
+.msg.a .bubble{background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.mmeta{color:var(--muted);font-size:.66rem;margin-top:4px}
+.bubble.typing{min-width:120px;background:linear-gradient(100deg,#11150e 30%,#1b2219 45%,#11150e 60%);background-size:220% 100%;animation:shim 1.4s linear infinite;border-color:#2c351d}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.studio{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:20px;background:radial-gradient(600px 220px at 50% 0,rgba(163,230,53,.05),transparent 70%),linear-gradient(180deg,#101308,#0b0e09);padding:12px 14px 8px}
+textarea.chatbox{width:100%;min-height:56px;max-height:220px;resize:vertical;border:none;border-radius:12px;background:rgba(0,0,0,.25);color:var(--text);font:400 .92rem/1.55 'Inter';padding:10px 12px;outline:none;transition:background .15s}
+textarea.chatbox:focus{background:rgba(0,0,0,.4)}
+.studio-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.06);margin-top:2px}
+.pchip{border:none;background:none;color:#d1d5db;font:500 .8rem 'Inter';cursor:pointer;white-space:nowrap;padding:7px 8px;border-radius:9px;flex:0 0 auto}
+.pchip:hover{background:rgba(255,255,255,.06);color:#fff}
+.pchip.mode{color:var(--lime);font-weight:600}
+.barRight{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.priceBox{font:600 .92rem 'Inter';color:#d1d5db;white-space:nowrap;display:flex;align-items:center;gap:5px;padding-right:2px}
+.priceBox .coin{color:var(--lime);display:grid;place-items:center}
+.priceBox .coin .msv{width:16px;height:16px}
+.sendbtn{width:40px;height:40px;border-radius:50%;border:none;background:#fff;color:#050607;font-size:1.1rem;font-weight:800;cursor:pointer;flex:0 0 auto;display:grid;place-items:center}
+.sendbtn:hover{background:#e5e7eb}
+.sendbtn:disabled{opacity:.5;cursor:not-allowed}
+.popup{position:absolute;z-index:120;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:6px;min-width:250px;max-width:340px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-height:min(420px,70vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
+.popup.open{display:block}
+.popup::-webkit-scrollbar{width:8px}
+.popup::-webkit-scrollbar-track{background:transparent}
+.popup::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
+.pu-lbl{padding:8px 10px 4px;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.pu-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:.84rem}
+.pu-item:hover{background:rgba(163,230,53,.12)}
+.pu-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pu-item .pr{color:var(--lime);font-size:.74rem;font-weight:700;white-space:nowrap}
+.pu-item .tg{color:var(--muted);font-size:.66rem;border:1px solid var(--border);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.pu-item.sel{background:rgba(163,230,53,.12)}
+.rolehint{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:12px;text-align:center}
+.rolehint a{color:var(--lime)}
+#status{margin-top:10px;color:var(--muted);font-size:.84rem;text-align:center;min-height:18px}
+.footnote{margin:22px 0 0;display:flex;flex-direction:column;gap:10px;align-items:center}
+.trust{color:var(--muted);font-size:.76rem;text-align:center}
+.trust a{color:var(--lime);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:10px 16px;color:var(--text);font-size:.84rem;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-width:90vw}
+.toast a{color:var(--lime)}
+.shopmask{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:410;display:none;align-items:center;justify-content:center;padding:20px}
+.shopmask.open{display:flex}
+.shop{display:grid;grid-template-columns:300px 1fr;gap:26px;background:#101308;border:1px solid var(--border-lime);border-radius:24px;padding:28px;max-width:880px;width:100%;max-height:88vh;overflow-y:auto;position:relative;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
+.shop::-webkit-scrollbar{width:8px}
+.shop::-webkit-scrollbar-track{background:transparent}
+.shop::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
+.shop-x{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.4rem;cursor:pointer}
+.shop-l{text-align:center}
+.shop-l svg{width:100%;max-width:260px;height:auto}
+.shop-say{color:#c9cfba;font-size:.88rem;line-height:1.6;margin:12px 0 6px;font-style:italic}
+.shop-name{color:var(--lime);font-weight:700;font-size:.9rem}
+.shop-sub{color:var(--muted);font-size:.75rem;margin-top:2px}
+.shop-rate{border:1px solid var(--border-lime);background:rgba(163,230,53,.08);border-radius:12px;padding:10px 14px;color:var(--text);font-size:.9rem;font-weight:600;margin-bottom:12px}
+.shop-bal{color:var(--muted);font-size:.85rem;margin-bottom:14px}
+.shop-bal b{color:var(--text)}
+.soonbadge{padding:2px 8px;border-radius:999px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fbbf24;font-size:.68rem;font-weight:700;margin-left:6px}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.pack{border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center;background:rgba(255,255,255,.03)}
+.pack .pn{font-family:'Space Grotesk';font-size:1.35rem;font-weight:700;color:var(--lime);display:flex;gap:6px;align-items:center;justify-content:center}
+.pack .pn .msv{width:18px;height:18px}
+.pack .pp{color:var(--muted);font-size:.8rem;margin-top:4px}
+.pack .gift{color:#fbbf24;font-size:.7rem;margin-top:4px}
+.shop-btn{width:100%;padding:14px;border-radius:999px;border:none;background:var(--lime);color:#0a0c08;font:700 .95rem 'Inter';cursor:pointer}
+.shop-btn:disabled{opacity:.55;cursor:not-allowed}
+.shop-plate{margin-top:10px;text-align:center;color:#ffb066;font-size:.8rem}
+.shop-legal{margin-top:12px;color:var(--muted);font-size:.74rem;text-align:center}
+.shop-legal a{color:var(--lime)}
+#hwFloat{display:none!important}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:900px){
+  .rail{display:none}
+  .wrap{padding:0 16px;margin-top:84px}
+  .shop{grid-template-columns:1fr}
+  .packs{grid-template-columns:1fr}
+  .dcard{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-ws="1">
+
+<nav class="rail">
+  <a href="/gen.html" title="Создать видео">🎬</a>
+  <a href="/images.html" title="Картинки и правка">🖼</a>
+  <a href="/avatar.html" title="Говорящий аватар">🗣</a>
+  <a href="/motion.html" title="Моушен контроль">🕺</a>
+  <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
+  <a href="/chat.html" class="on" title="Чат с моделями">💬</a>
+  <span class="rspacer"></span>
+  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
+  <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
+</nav>
+<div class="rmenu" id="rmenu">
+  <button type="button" data-act="account">👤 <span id="rmAcc">Войти в кабинет</span></button>
+  <button type="button" data-act="help">❓ Помощь</button>
+  <button type="button" data-act="settings" class="dis">⚙️ Настройки · скоро</button>
+  <button type="button" data-act="logout" id="rmOut" style="display:none">🚪 Выйти</button>
+</div>
+
+<header class="top">
+  <div class="container nav-in">
+    <a class="logo" href="/">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>
+      Ёшкин кот
+    </a>
+    <nav class="menu">
+      <a href="/gen.html">Создать видео</a>
+      <a href="/images.html">Картинки</a>
+      <a href="/chat.html">Чат</a>
+      <a href="/prices.html">Цены</a>
+      <a href="/help.html">Помощь</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn btn-ghost" href="/">На главную</a>
+      <button class="burger" onclick="toggleSidebar()">☰</button>
+    </div>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  <a href="/">Главная</a>
+  <a href="/gen.html">Создать видео</a>
+  <a href="/images.html">Картинки и правка</a>
+  <a href="/avatar.html">Аватар</a>
+  <a href="/motion.html">Моушен</a>
+  <a href="/lipsync.html">Липсинк</a>
+  <a href="/chat.html">Чат с моделями</a>
+  <a href="/examples.html">Примеры</a>
+  <a href="/prices.html">Цены</a>
+  <a href="/help.html">Помощь</a>
+</div>
+
+<main class="wrap">
+  <div class="pagehead">
+    <h1>О чём спросим модели?</h1>
+  </div>
+
+  <section id="tapeSec" aria-label="Твои диалоги">
+    <div class="wallbar">
+      <input id="tapeSearch" type="search" placeholder="поиск по диалогам..." aria-label="Поиск по диалогам">
+      <div class="fchips" id="tapeFilter">
+        <button class="fchip on" data-f="all" type="button">Все</button>
+        <button class="fchip" data-f="fav" type="button">Избранные</button>
+      </div>
+    </div>
+    <div class="tape-empty" id="tapeEmpty">Диалоги встанут сюда — напиши первый вопрос ниже</div>
+    <div class="dgrid" id="dialogGrid"></div>
+  </section>
+
+  <section class="thread" id="threadBox" aria-label="Переписка"></section>
+
+  <div class="studio" id="stage">
+    <textarea class="chatbox" id="chatBox" placeholder="Напиши вопрос или попроси промт / сценарий. Enter — отправить, Shift+Enter — новая строка."></textarea>
+    <div class="studio-bar">
+      <button class="pchip mode" id="pcModel" type="button">🤖 Claude Sonnet 5.5 ⌄</button>
+      <button class="pchip" id="pcNew" type="button">🧹 Новый диалог</button>
+      <div class="barRight">
+        <div class="priceBox" title="Цена включится в день запуска"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
+        <button class="sendbtn" id="sendBtn" type="button" title="Отправить">↑</button>
+      </div>
+    </div>
+    <div class="popup" id="popMenu"></div>
+  </div>
+
+  <div class="rolehint">💡 Модели пишут промты и сценарии для твоих генераций, разбирают картинки-референсы и отвечают на вопросы. Средняя — для повседневного, сильная — для сложного. · <a href="/help.html">Помощь →</a></div>
+
+  <div id="status"></div>
+
+  <div class="footnote">
+    <div id="wsNotice"></div>
+    <div class="trust">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="shopmask" id="shopMask">
+  <div class="shop">
+    <button class="shop-x" id="shopClose" type="button">✕</button>
+    <div class="shop-l">
+      <svg viewBox="0 0 200 200">
+        <rect x="14" y="132" width="172" height="12" rx="6" fill="#a9764f"/>
+        <rect x="20" y="144" width="160" height="40" rx="6" fill="#8b5e3c"/>
+        <ellipse cx="100" cy="118" rx="52" ry="46" fill="#fb923c"/>
+        <path d="M62 108c0-20 17-34 38-34s38 14 38 34v26H62z" fill="#16a34a"/>
+        <path d="M78 78c6-8 38-8 44 0" stroke="#14532d" stroke-width="6" fill="none"/>
+        <rect x="84" y="110" width="32" height="18" rx="4" fill="#14532d"/>
+        <path d="M78 44l-6-18 16 8z" fill="#fb923c"/>
+        <path d="M122 44l6-18-16 8z" fill="#fb923c"/>
+        <circle cx="100" cy="60" r="30" fill="#fb923c"/>
+        <path d="M86 34c4-3 8-3 10 0M104 34c4-3 8-3 10 0" stroke="#ea580c" stroke-width="4" fill="none"/>
+        <ellipse cx="100" cy="70" rx="14" ry="10" fill="#fde68a"/>
+        <circle cx="88" cy="56" r="3" fill="#111"/>
+        <circle cx="112" cy="56" r="3" fill="#111"/>
+        <path d="M100 66l-3 3h6z" fill="#f9a8d4"/>
+        <path d="M92 74c5 4 11 4 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M70 62h-14M70 68h-13M130 62h14M130 68h13" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
+        <rect x="34" y="112" width="18" height="20" rx="4" fill="rgba(255,255,255,.28)"/>
+        <circle cx="40" cy="126" r="3" fill="#A3E635"/>
+        <circle cx="46" cy="124" r="3" fill="#A3E635"/>
+        <circle cx="43" cy="119" r="3" fill="#A3E635"/>
+      </svg>
+      <div class="shop-say">«Неси рубли — дам мышек. Курс честный: один к одному, без фокусов. За крупный обмен подарочных мышей насыплю — это за мой счёт».</div>
+      <div class="shop-name">Кот Палыч</div>
+      <div class="shop-sub">поставщик мышек · при студии с первого дня</div>
+    </div>
+    <div class="shop-r">
+      <div class="shop-rate">1 🐭 = 1 ₽ · честный курс поставщика</div>
+      <div class="shop-bal">В кошельке: <b>— 🐭</b><span class="soonbadge">баланс появится после запуска</span></div>
+      <div class="packs">
+        <div class="pack"><div class="pn">100 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 100 ₽</div><div class="gift">хватит на черновик</div></div>
+        <div class="pack"><div class="pn">500 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 500 ₽</div><div class="gift">+25 🐭 в подарок</div></div>
+        <div class="pack"><div class="pn">1000 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 1000 ₽</div><div class="gift">+100 🐭 в подарок</div></div>
+      </div>
+      <button class="shop-btn" id="shopBuy" type="button" disabled>Обменять рубли на мышек</button>
+      <div class="shop-plate">🚧 Лавка откроется в день запуска — Палыч уже точит весы</div>
+      <div class="shop-legal">Цены в рублях и правила обмена — на странице <a href="/prices.html">цен</a> и в <a href="/legal.html#offer">оферте</a></div>
+    </div>
+  </div>
+</div>
+
+<script src="/help-widget.js"></script>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+
+/* ЦЕНЫ И МОДЕЛИ — правится одним блоком здесь и в api/chat.js */
+var MODELS=[
+  {id:'claude-sonnet-5-5',n:'Claude Sonnet 5.5',f:'Claude',m:6,s:0},
+  {id:'claude-opus-5-5',n:'Claude Opus 5.5',f:'Claude',m:15,s:1},
+  {id:'gpt-5.1',n:'GPT-5.1',f:'GPT',m:5,s:0},
+  {id:'gpt-5.4',n:'GPT-5.4',f:'GPT',m:8,s:1},
+  {id:'qwen3.8-omni-flash',n:'Qwen Omni Flash',f:'Qwen',m:3,s:0},
+  {id:'qwen4-max',n:'Qwen4 Max',f:'Qwen',m:6,s:1}
+];
+var DIALOGS_KEY='seedgen_chat_dialogs', DRAFT_KEY='seedgen_chat_draft';
+var dialogs=[], curId=null, curModel='claude-sonnet-5-5', busy=false, tapeQuery='', tapeFilter='all';
+var $=function(id){return document.getElementById(id);};
+var pop=$('popMenu'), studio=$('stage'), statusEl=$('status'), sendBtn=$('sendBtn'), box=$('chatBox');
+var token=''; try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
+
+function setStatus(t){statusEl.textContent=t;}
+function showToast(m){var t=$('toast');t.innerHTML=m+' · <a href="/help.html">поддержка</a>';t.style.display='block';setTimeout(function(){t.style.display='none';},7000);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function modelOf(id){for(var i=0;i<MODELS.length;i++)if(MODELS[i].id===id)return MODELS[i];return MODELS[0];}
+function uid(){return 'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+
+function loadDialogs(){try{var d=JSON.parse(localStorage.getItem(DIALOGS_KEY)||'null');if(Array.isArray(d))return d;}catch(e){}return [];}
+function saveDialogs(){try{localStorage.setItem(DIALOGS_KEY,JSON.stringify(dialogs.slice(0,30)));}catch(e){}}
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({text:box.value,model:curModel,dialog:curId,savedAt:Date.now()}));}catch(e){}}
+function curDialog(){for(var i=0;i<dialogs.length;i++)if(dialogs[i].id===curId)return dialogs[i];return null;}
+
+function visibleDialogs(){
+  return dialogs.filter(function(d){
+    if(tapeFilter==='fav'&&!d.fav)return false;
+    if(tapeQuery){
+      var hay=(d.title||'')+' '+d.messages.map(function(m){return m.c;}).join(' ');
+      if(hay.toLowerCase().indexOf(tapeQuery)===-1)return false;
+    }
+    return true;
+  });
+}
+function renderWall(){
+  var list=visibleDialogs();
+  $('tapeEmpty').style.display=list.length?'none':'';
+  $('dialogGrid').innerHTML=list.map(function(d){
+    var m=modelOf(d.model);
+    return '<div class="dcard'+(d.id===curId?' on':'')+'" data-id="'+d.id+'">'
+      +'<button type="button" class="star'+(d.fav?' on':'')+'" data-star="'+d.id+'" title="В избранное">'+(d.fav?'★':'☆')+'</button>'
+      +'<button type="button" class="del" data-del="'+d.id+'" title="Удалить">✕</button>'
+      +'<div class="dt">'+esc(d.title||'Новый диалог')+'</div>'
+      +'<div class="dm">'+m.f+' · '+d.messages.length+' сообщ. · '+new Date(d.ts).toLocaleDateString('ru-RU')+'</div>'
+      +'</div>';
+  }).join('');
+  $('dialogGrid').querySelectorAll('.dcard').forEach(function(el){
+    el.onclick=function(){openDialog(el.getAttribute('data-id'));};
+  });
+  $('dialogGrid').querySelectorAll('[data-star]').forEach(function(b){
+    b.onclick=function(ev){ev.stopPropagation();var d=null;for(var i=0;i<dialogs.length;i++)if(dialogs[i].id===b.getAttribute('data-star'))d=dialogs[i];if(!d)return;d.fav=!d.fav;saveDialogs();renderWall();};
+  });
+  $('dialogGrid').querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(ev){ev.stopPropagation();var id=b.getAttribute('data-del');dialogs=dialogs.filter(function(x){return x.id!==id;});if(curId===id){curId=null;renderThread();}saveDialogs();renderWall();showToast('Диалог удалён');};
+  });
+}
+function renderThread(){
+  var d=curDialog();
+  var tb=$('threadBox');
+  if(!d||!d.messages.length){tb.innerHTML='';return;}
+  tb.innerHTML=d.messages.map(function(m){
+    if(m.r==='user')return '<div class="msg u"><div><div class="bubble">'+esc(m.c)+'</div><div class="mmeta" style="text-align:right">ты</div></div></div>';
+    return '<div class="msg a"><div style="max-width:80%"><div class="bubble">'+esc(m.c)+'</div><div class="mmeta">'+esc(modelOf(m.model||d.model).n)+'</div></div></div>';
+  }).join('');
+  tb.scrollTop=tb.scrollHeight;
+}
+function pushTyping(){
+  var tb=$('threadBox');
+  tb.insertAdjacentHTML('beforeend','<div class="msg a" id="typingRow"><div><div class="bubble typing">&nbsp;</div><div class="mmeta">печатает...</div></div></div>');
+  tb.scrollTop=tb.scrollHeight;
+}
+function popTyping(){var r=$('typingRow');if(r)r.remove();}
+
+function openDialog(id){curId=id;renderWall();renderThread();box.focus();}
+function newDialog(){curId=null;renderWall();renderThread();box.value='';box.focus();saveDraft();}
+
+function closePop(){pop.classList.remove('open');}
+function openPopEl(el,html,mount){
+  pop.innerHTML=html;pop.classList.add('open');
+  var s=studio.getBoundingClientRect(),r=el.getBoundingClientRect();
+  var w=pop.offsetWidth,h=pop.offsetHeight;
+  var left=r.left-s.left;if(left+w>s.width-8)left=Math.max(8,s.width-w-8);if(left<8)left=8;
+  var top=r.top-s.top-h-8;
+  if(r.top-h-8<8){top=r.bottom-s.top+8;if(r.bottom+8+h>window.innerHeight-8)top=Math.max(8,window.innerHeight-8-h-s.top);}
+  pop.style.left=left+'px';pop.style.top=top+'px';
+  if(mount)mount();
+}
+function modelPopHTML(){
+  var fams=['Claude','GPT','Qwen'],h='';
+  fams.forEach(function(f){
+    h+='<div class="pu-lbl">'+f+'</div>';
+    MODELS.filter(function(m){return m.f===f;}).forEach(function(m){
+      h+='<div class="pu-item'+(m.id===curModel?' sel':'')+'" data-m="'+m.id+'"><span class="nm">'+m.n+'</span><span class="tg">'+(m.s?'сильная':'средняя')+'</span><span class="pr">'+m.m+' 🐭</span></div>';
+    });
+  });
+  return h;
+}
+$('pcModel').onclick=function(){
+  openPopEl(this,modelPopHTML(),function(){
+    pop.querySelectorAll('[data-m]').forEach(function(el){
+      el.onclick=function(){curModel=el.getAttribute('data-m');closePop();updateBar();saveDraft();};
+    });
+  });
+};
+$('pcNew').onclick=function(){newDialog();};
+function updateBar(){
+  var m=modelOf(curModel);
+  $('pcModel').textContent='🤖 '+m.n+' ⌄';
+  $('priceVal').textContent=m.m;
+}
+document.addEventListener('mousedown',function(e){
+  if(!pop.contains(e.target))closePop();
+  var rm=$('rmenu');if(rm.classList.contains('open')&&!rm.contains(e.target)&&!e.target.closest('#rbUser'))rm.classList.remove('open');
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();$('shopMask').classList.remove('open');$('rmenu').classList.remove('open');}});
+
+box.addEventListener('input',saveDraft);
+box.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}
+});
+sendBtn.addEventListener('click',send);
+
+function send(){
+  if(busy)return;
+  var text=box.value.trim();
+  if(!text){showToast('Напиши вопрос — и жми ↑');return;}
+  var d=curDialog();
+  if(!d){
+    d={id:uid(),title:text.slice(0,48),model:curModel,fav:false,messages:[],ts:Date.now()};
+    dialogs.unshift(d);curId=d.id;
+  }
+  d.model=curModel;
+  d.messages.push({r:'user',c:text,ts:Date.now()});
+  if(d.messages.length===1)d.title=text.slice(0,48);
+  box.value='';
+  busy=true;sendBtn.disabled=true;
+  saveDialogs();renderWall();renderThread();pushTyping();saveDraft();
+  setStatus('');
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:curModel,messages:d.messages.slice(-24).map(function(m){return {role:m.r,content:m.c};})})})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      popTyping();
+      if(res.error)throw new Error(res.error);
+      d.messages.push({r:'a',c:res.reply,model:res.model||curModel,ts:Date.now()});
+      d.ts=Date.now();
+      saveDialogs();renderWall();renderThread();
+      setStatus('');
+    })
+    .catch(function(e){
+      popTyping();
+      showToast('Модель не ответила: '+e.message);
+      setStatus('');
+    })
+    .then(function(){busy=false;sendBtn.disabled=false;});
+}
+
+$('tapeSearch').addEventListener('input',function(){tapeQuery=this.value.trim().toLowerCase();renderWall();});
+$('tapeFilter').querySelectorAll('[data-f]').forEach(function(b){
+  b.onclick=function(){tapeFilter=b.getAttribute('data-f');$('tapeFilter').querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});renderWall();};
+});
+
+function syncUserMenu(){$('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';$('rmOut').style.display=token?'flex':'none';}
+$('rbUser').onclick=function(){$('rmenu').classList.toggle('open');syncUserMenu();};
+$('rmenu').querySelectorAll('button').forEach(function(b){
+  b.onclick=function(){
+    var act=b.getAttribute('data-act');$('rmenu').classList.remove('open');
+    if(act==='account')location.href='/account.html';
+    if(act==='help'){var hf=$('hwFloat');if(hf)hf.click();else location.href='/help.html';}
+    if(act==='settings')showToast('Настройки откроются после запуска');
+    if(act==='logout'){try{localStorage.removeItem('seedgen_token');localStorage.removeItem('yk_token');}catch(e){}location.reload();}
+  };
+});
+$('rbToken').onclick=function(){$('shopMask').classList.add('open');};
+$('shopClose').onclick=function(){$('shopMask').classList.remove('open');};
+$('shopMask').onclick=function(e){if(e.target===this)this.classList.remove('open');};
+$('shopBuy').onclick=function(){showToast('Палыч открывает лавку в день запуска 🐭');};
+
+dialogs=loadDialogs();
+(function(){
+  try{
+    var s=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(!s)return;
+    if(s.model&&modelOf(s.model).id===s.model)curModel=s.model;
+    if(s.dialog)curId=s.dialog;
+    if(s.text)box.value=s.text;
+  }catch(e){}
+})();
+updateBar();renderWall();renderThread();syncUserMenu();
+window.addEventListener('beforeunload',saveDraft);
+</script>
+</body>
+</html>
