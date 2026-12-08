@@ -164,9 +164,8 @@ function startPoll(it){
     poll(it,false);
   },5000);
 }
-document.getElementById('muChips')&&chips();
 chips();render();
-tape.forEach(function(it){if(it.status==='working')startPoll(it)});
+tape.forEach(function(it){if(it.status==='working'&&it.taskId)startPoll(it)});
 document.querySelectorAll('.mu-mode').forEach(function(b){
   b.onclick=function(){
     mode=b.dataset.mode;
@@ -187,10 +186,17 @@ document.getElementById('muGo').onclick=function(){
     body.duration=Number(document.getElementById('muDur').value)||120;
     if(!body.lyrics&&!body.style){toast('В режиме «спой мой текст» укажи текст или стиль');return}
   }
-  var btn=this;btn.disabled=true;btn.textContent='Отправляем…';
+  var btn=this;btn.disabled=true;btn.textContent='Поём… это минуту-две';
   fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
     btn.disabled=false;btn.textContent='Создать песню';
     if(j.error){toast(j.error);return}
+    if(j.tracks&&j.tracks.length){
+      var src0=mode==='simple'?body.prompt:(body.lyrics||body.style);
+      var it0={id:String(Date.now()),taskId:'',mode:mode,instrumental:body.instrumental===true,prompt:body.prompt||'',style:body.style||'',lyrics:body.lyrics||'',title:String((j.tracks[0]&&j.tracks[0].title)||src0).split('\n')[0].slice(0,60)||'Песня',tracks:j.tracks,status:'done',created:Date.now(),mice:j.mice||30};
+      tape.unshift(it0);muSave();render();toast('Песня готова! Слушай в стене.');
+      return;
+    }
+    if(!j.taskId){toast(j.note||'Провайдер ответил неожиданно — пришли скрин ассистенту');return}
     var src=mode==='simple'?body.prompt:(body.lyrics||body.style);
     var it={id:String(Date.now()),taskId:j.taskId,mode:mode,instrumental:body.instrumental===true,prompt:body.prompt||'',style:body.style||'',lyrics:body.lyrics||'',title:String(src).split('\n')[0].slice(0,60)||'Песня',tracks:[],status:'working',created:Date.now(),mice:j.mice||30};
     tape.unshift(it);muSave();render();startPoll(it);
