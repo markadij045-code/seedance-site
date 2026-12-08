@@ -41,6 +41,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .pagehead{text-align:center;margin:0 0 16px;animation:rise .45s ease both}
 .pagehead h1{font-family:'Space Grotesk',sans-serif;font-size:2rem;line-height:1.2;margin:0;color:var(--txt)}
 #tapeSec{margin:0 0 14px;animation:rise .5s ease .06s both}
+.wallbar{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.wallbar input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.3);color:var(--txt);font:400 .85rem 'Inter',sans-serif;padding:9px 16px;outline:none;transition:border-color .15s}
+.wallbar input:focus{border-color:rgba(163,230,53,.5)}
+.fchips{display:flex;gap:6px}
+.fchip{border:1px solid var(--line);border-radius:999px;background:none;color:var(--mut);font:600 .74rem 'Inter',sans-serif;padding:6px 12px;cursor:pointer;transition:border-color .15s,color .15s}
+.fchip:hover{color:var(--txt)}
+.fchip.on{border-color:rgba(163,230,53,.45);color:var(--lime);background:rgba(163,230,53,.08)}
 .tapegrid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
 .tile{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surf);box-shadow:0 6px 22px rgba(0,0,0,.45);cursor:pointer;transition:transform .18s ease,border-color .18s ease}
 .tile:hover{transform:translateY(-3px) scale(1.02);border-color:var(--line2)}
@@ -50,10 +57,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .tile.gen{border-color:#2c351d}
 .tile.gen .shim{width:100%;height:100%;background:linear-gradient(100deg,#11150e 30%,#1b2219 45%,#11150e 60%);background-size:220% 100%;animation:shim 1.4s linear infinite}
 @keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
-.tape-empty{padding:22px 16px;text-align:center;color:var(--mut);font-size:.88rem}
-.tape-empty .fl{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:16px;font-size:22px;background:radial-gradient(circle at 35% 30%,#1b2219,#11150e);border:1px solid var(--line)}
-.te-sub{color:var(--mut2);font-size:.74rem;margin-top:6px}
-.studio{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:24px;background:radial-gradient(600px 220px at 50% 0,rgba(163,230,53,.05),transparent 70%),linear-gradient(180deg,#101308,#0b0e09);padding:16px 18px 12px;animation:rise .5s ease .12s both}
+.tape-empty{padding:18px 16px;text-align:center;color:var(--mut2);font-size:.82rem}
+.studio{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:20px;background:radial-gradient(600px 220px at 50% 0,rgba(163,230,53,.05),transparent 70%),linear-gradient(180deg,#101308,#0b0e09);padding:12px 14px 8px;animation:rise .5s ease .12s both}
 .blk-l{color:var(--mut);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:0 0 10px}
 .presets{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
 .pcard{position:relative;width:92px;height:92px;border-radius:14px;border:1px solid var(--line);overflow:hidden;cursor:pointer;background:var(--surf);padding:0;transition:border-color .15s,transform .15s,box-shadow .15s}
@@ -71,12 +76,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .mode small{font-weight:500;font-size:.68rem;opacity:.8}
 .mode:hover{color:var(--txt)}
 .mode.on{background:rgba(163,230,53,.14);color:var(--lime);box-shadow:inset 0 0 0 1px rgba(163,230,53,.4)}
-.panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:rgba(0,0,0,.2)}
+.panel{border:none;border-radius:0;padding:0;margin:0 0 6px;background:none}
 .texthead{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
 .texthead .blk-l{margin:0}
 .ghostchip{border:1px dashed var(--line2);border-radius:999px;background:none;color:var(--mut);font:600 .74rem 'Inter',sans-serif;padding:5px 12px;cursor:pointer;transition:border-color .15s,color .15s}
 .ghostchip:hover{border-color:var(--lime);color:var(--lime)}
-.dropzone{border:1.5px dashed rgba(163,230,53,.4);border-radius:12px;padding:20px 14px;text-align:center;color:var(--mut);font-size:.84rem;cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone{border:1.5px dashed rgba(163,230,53,.4);border-radius:12px;padding:14px 12px;text-align:center;color:var(--mut);font-size:.84rem;cursor:pointer;transition:border-color .15s,background .15s}
 .dropzone:hover,.dropzone.over{border-color:var(--lime);background:rgba(163,230,53,.06);color:var(--txt)}
 .audiochip{display:flex;gap:10px;align-items:center;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);border-radius:12px;padding:10px 12px}
 .audiochip button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(163,230,53,.5);background:rgba(163,230,53,.12);color:var(--lime);cursor:pointer;flex:0 0 auto}
@@ -91,9 +96,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}50%{box-shadow:0 0 0 12px rgba(248,113,113,0)}}
 .mictime{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;color:var(--txt);min-width:64px}
 .michint{color:var(--mut);font-size:.76rem;line-height:1.5}
-textarea.script{width:100%;min-height:104px;max-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.3);color:var(--txt);font:400 .92rem/1.6 'Inter',sans-serif;padding:12px;outline:none;transition:border-color .15s}
-textarea.script:focus{border-color:rgba(163,230,53,.5)}
-.scriptmeta{display:flex;justify-content:space-between;color:var(--mut);font-size:.74rem;margin:6px 2px 12px}
+textarea.script{width:100%;min-height:64px;max-height:260px;resize:vertical;border:none;border-radius:12px;background:rgba(0,0,0,.25);color:var(--txt);font:400 .92rem/1.6 'Inter',sans-serif;padding:12px;outline:none;transition:background .15s}
+textarea.script:focus{background:rgba(0,0,0,.4)}
+.scriptmeta{display:flex;justify-content:space-between;color:var(--mut);font-size:.74rem;margin:6px 2px 4px}
 .scriptmeta .warn{color:var(--amber)}
 .scriptmeta .max{color:var(--red)}
 .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -103,7 +108,7 @@ textarea.script:focus{border-color:rgba(163,230,53,.5)}
 .voice b{display:block;color:var(--txt);font-size:.86rem}
 .voice.on b{color:var(--lime)}
 .voice small{color:var(--mut);font-size:.7rem}
-.studio-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:4px 0 2px;border-top:1px solid rgba(255,255,255,.06);margin-top:4px}
+.studio-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.06);margin-top:2px}
 .pchip{border:none;background:none;color:#d1d5db;font:500 .8rem 'Inter',sans-serif;cursor:pointer;white-space:nowrap;padding:7px 8px;border-radius:9px}
 .pchip:hover{background:rgba(255,255,255,.06);color:#fff}
 .barRight{margin-left:auto;display:flex;align-items:center;gap:6px}
@@ -114,6 +119,10 @@ textarea.script:focus{border-color:rgba(163,230,53,.5)}
 .sendbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .popup{position:absolute;z-index:120;background:#0c0f0a;border:1px solid rgba(163,230,53,.45);border-radius:12px;padding:6px;min-width:230px;max-width:340px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-height:min(420px,70vh);overflow-y:auto}
 .popup.open{display:block}
+.popup .modes{grid-template-columns:1fr;margin:0}
+.popup .voices{grid-template-columns:1fr 1fr}
+.popup .presets{gap:8px;margin:0 0 8px}
+.popup .pcard{width:76px;height:76px}
 .pu-head{padding:6px 10px;color:var(--mut);font-size:.75rem}
 .pu-row{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 8px}
 .pu-row button{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--mut);font:600 .8rem 'Inter',sans-serif;cursor:pointer}
@@ -237,27 +246,21 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
   <div class="pagehead"><h1>Что скажет твой аватар?</h1></div>
 
   <section id="tapeSec" aria-label="Ваши работы">
-    <div class="tape-empty" id="tapeEmpty">
-      <span class="fl">🗣</span>
-      Готовые ролики встанут сюда
-      <div class="te-sub">Дай голос или текст — аватар оживёт за 1–5 минут</div>
+    <div class="wallbar">
+      <input id="tapeSearch" type="search" placeholder="поиск по речи..." aria-label="Поиск по стене">
+      <div class="fchips" id="tapeFilter">
+        <button class="fchip on" data-f="all" type="button">Все</button>
+        <button class="fchip" data-f="done" type="button">Готовые</button>
+        <button class="fchip" data-f="gen" type="button">В работе</button>
+      </div>
     </div>
+    <div class="tape-empty" id="tapeEmpty">Готовые ролики встанут сюда — дай голос или текст, аватар оживёт за 1–5 минут</div>
     <div class="tapegrid" id="tapeGrid"></div>
   </section>
 
   <section class="result"><div id="rzZone"></div></section>
 
   <div class="studio" id="stage">
-    <div class="blk-l">Кто говорит</div>
-    <div class="presets" id="presets"></div>
-
-    <div class="blk-l">Откуда голос</div>
-    <div class="modes" role="tablist">
-      <button class="mode" id="mFile" type="button" role="tab">🎙 Своё аудио<small>файл MP3/WAV</small></button>
-      <button class="mode" id="mMic" type="button" role="tab">⏺ Микрофон<small>запись с устройства</small></button>
-      <button class="mode" id="mText" type="button" role="tab">✍️ Текст + голос<small>студийная озвучка</small></button>
-    </div>
-
     <div class="panel" id="pFile" hidden>
       <div class="dropzone" id="audioDrop">Перетащи MP3/WAV сюда или кликни — до 30 секунд, чистый голос без музыки</div>
       <div class="audiochip" id="audioChip" hidden>
@@ -289,13 +292,13 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
       </div>
       <textarea class="script" id="scriptBox" maxlength="480" placeholder="Напиши, что должен сказать аватар. Например: Привет! Я Мурзик, ведущий студии."></textarea>
       <div class="scriptmeta"><span id="charCount">0 / 480</span><span id="secEst">≈ 1 сек речи · Ctrl+Enter — отправить</span></div>
-      <div class="blk-l">Голос студии</div>
-      <div class="voices" id="voices"></div>
     </div>
 
     <div class="studio-bar">
+      <button class="pchip" id="pcWho" type="button">🗣 Ведущая Алина ⌄</button>
+      <button class="pchip" id="pcMode" type="button">✍️ Текст+голос ⌄</button>
+      <button class="pchip" id="pcVoice" type="button">🎚 Nova ⌄</button>
       <button class="pchip" id="pcFmt" type="button">📱 9:16 ⌄</button>
-      <button class="pchip" id="pcSave" type="button">💾 Сохранить ведущего</button>
       <div class="barRight">
         <div class="priceBox"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="priceVal">499</span></div>
         <button class="sendbtn" id="sendBtn" type="button" title="На оплату">↑</button>
@@ -304,7 +307,7 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
     <div class="popup" id="popMenu"></div>
   </div>
 
-  <div class="rolehint">💡 Выбери ведущего сверху, режим озвучки — и жми ↑. Готовое видео появится в стене над пультом через 1–5 минут. · <a href="/examples.html">Смотреть примеры →</a></div>
+  <div class="rolehint">💡 Ведущий, режим голоса и голос студии — в чипах под текстом. Жми ↑ — готовое видео появится в стене через 1–5 минут. · <a href="/examples.html">Смотреть примеры →</a></div>
   <div id="status"></div>
 
   <div class="footnote">
@@ -359,6 +362,7 @@ var MAXAUDSEC=30, MAXAUDMB=5, PRICE=499;
 var presetKey='alina', ownPhoto=null, mode='text', voiceKey='nova', aspect='9:16';
 var audioFile=null, micState=null, scriptText='';
 var tape=[], undoStack=[], redoStack=[], restoring=false, stage='setup', paidSeen=false, activePaymentId=null;
+var tapeQuery='', tapeFilter='all';
 var TAPE_KEY='seedgen_avatar_tape', DRAFT_KEY='seedgen_avatar_draft', PRES_KEY='seedgen_avatar_presenters';
 var token=''; try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
 var $=function(id){return document.getElementById(id);};
@@ -379,36 +383,43 @@ function doUndo(){var e=undoStack.pop();if(!e)return;redoStack.push(snap());rest
 function doRedo(){var e=redoStack.pop();if(!e)return;undoStack.push(snap());restoreSnap(e);}
 
 function renderPresets(){
+  var box=$('presets');if(!box)return;
   var h='<button class="pcard add" id="addPhoto" type="button" title="Загрузить своё фото"><b>+</b>своё фото</button>';
   if(ownPhoto)h+='<span class="pcard on" id="ownCard" title="Своё фото"><img src="'+ownPhoto+'" alt="Своё фото"><button type="button" class="x" id="ownRm" title="Убрать">✕</button><span class="pn">Своё фото</span></span>';
   Object.keys(PRESETS).forEach(function(k){
     h+='<button class="pcard'+(!ownPhoto&&presetKey===k?' on':'')+'" type="button" data-preset="'+k+'" title="'+PRESETS[k].name+'">'+PRESETS[k].svg+'<span class="pn">'+PRESETS[k].name+'</span></button>';
   });
-  $('presets').innerHTML=h;
+  box.innerHTML=h;
   $('addPhoto').onclick=function(){$('photoInput').click();};
   if(ownPhoto){$('ownRm').onclick=function(ev){ev.stopPropagation();var prev=snap();ownPhoto=null;actSnap(prev);renderPresets();saveDraft();};}
-  $('presets').querySelectorAll('[data-preset]').forEach(function(b){
-    b.onclick=function(){var prev=snap();ownPhoto=null;presetKey=b.getAttribute('data-preset');actSnap(prev);renderPresets();saveDraft();};
+  box.querySelectorAll('[data-preset]').forEach(function(b){
+    b.onclick=function(){var prev=snap();ownPhoto=null;presetKey=b.getAttribute('data-preset');actSnap(prev);renderPresets();updateBar();saveDraft();};
   });
 }
 function renderModes(){
-  $('mFile').classList.toggle('on',mode==='file');
-  $('mMic').classList.toggle('on',mode==='mic');
-  $('mText').classList.toggle('on',mode==='text');
+  var mf=$('mFile'),mm=$('mMic'),mt=$('mText');
+  if(mf)mf.classList.toggle('on',mode==='file');
+  if(mm)mm.classList.toggle('on',mode==='mic');
+  if(mt)mt.classList.toggle('on',mode==='text');
   $('pFile').hidden=mode!=='file';
   $('pMic').hidden=mode!=='mic';
   $('pText').hidden=mode!=='text';
 }
 function renderVoices(){
-  $('voices').innerHTML=Object.keys(VOICES).map(function(k){
+  var box=$('voices');if(!box)return;
+  box.innerHTML=Object.keys(VOICES).map(function(k){
     return '<button class="voice'+(voiceKey===k?' on':'')+'" type="button" data-voice="'+k+'"><b>'+VOICES[k].name+'</b><small>'+VOICES[k].desc+'</small></button>';
   }).join('');
-  $('voices').querySelectorAll('[data-voice]').forEach(function(b){
-    b.onclick=function(){var prev=snap();voiceKey=b.getAttribute('data-voice');actSnap(prev);renderVoices();saveDraft();};
+  box.querySelectorAll('[data-voice]').forEach(function(b){
+    b.onclick=function(){var prev=snap();voiceKey=b.getAttribute('data-voice');actSnap(prev);renderVoices();updateBar();saveDraft();};
   });
 }
 function updateBar(){
   $('pcFmt').textContent='📱 '+aspect+' ⌄';
+  $('pcWho').textContent=(ownPhoto?'📷 Своё фото':'🗣 '+PRESETS[presetKey].name)+' ⌄';
+  $('pcMode').textContent=(mode==='file'?'🎙 Своё аудио':mode==='mic'?'⏺ Микрофон':'✍️ Текст+голос')+' ⌄';
+  $('pcVoice').textContent='🎚 '+VOICES[voiceKey].name+' ⌄';
+  $('pcVoice').style.display=mode==='text'?'':'none';
   $('priceVal').textContent=PRICE;
   var cc=$('charCount');
   cc.textContent=scriptText.length+' / 480';
@@ -470,15 +481,39 @@ $('pcExamples').onclick=function(){
     });
   });
 };
+function whoPopHTML(){
+  return '<div class="pu-head">Кто говорит</div><div class="presets" id="presets"></div><div class="pu-row"><button type="button" id="pcSave">💾 Сохранить ведущего</button><button type="button" id="pcSaved">📚 Мои ведущие</button></div>';
+}
+function bindWhoPop(){
+  var sv=$('pcSave');
+  if(sv)sv.onclick=function(){
+    var l=presenters();
+    l.unshift({id:'p'+Date.now().toString(36),name:ownPhoto?'Своё фото':PRESETS[presetKey].name,preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,audio:audioFile?{name:audioFile.name,sec:audioFile.sec,url:audioFile.url}:null,mic:micState?{sec:micState.sec,url:micState.url}:null,ts:Date.now()});
+    savePresenters(l);
+    showToast('Ведущий сохранён вместе с голосом');
+    openPopEl(this,presenterPopHTML(),mountPresenterPop);
+  };
+  var sl=$('pcSaved');
+  if(sl)sl.onclick=function(){openPopEl(this,presenterPopHTML(),mountPresenterPop);};
+}
+$('pcWho').onclick=function(){openPopEl(this,whoPopHTML(),function(){renderPresets();bindWhoPop();});};
+function modePopHTML(){
+  return '<div class="pu-head">Откуда голос</div><div class="modes" role="tablist">'
+   +'<button class="mode" id="mFile" type="button" role="tab">🎙 Своё аудио<small>файл MP3/WAV</small></button>'
+   +'<button class="mode" id="mMic" type="button" role="tab">⏺ Микрофон<small>запись с устройства</small></button>'
+   +'<button class="mode" id="mText" type="button" role="tab">✍️ Текст + голос<small>студийная озвучка</small></button>'
+   +'</div>';
+}
+function bindModePop(){
+  var a=$('mFile'),b=$('mMic'),c=$('mText');
+  if(a)a.onclick=function(){var prev=snap();mode='file';actSnap(prev);renderModes();updateBar();closePop();saveDraft();};
+  if(b)b.onclick=function(){var prev=snap();mode='mic';actSnap(prev);renderModes();updateBar();closePop();saveDraft();};
+  if(c)c.onclick=function(){var prev=snap();mode='text';actSnap(prev);renderModes();updateBar();closePop();saveDraft();};
+}
+$('pcMode').onclick=function(){openPopEl(this,modePopHTML(),function(){renderModes();bindModePop();});};
+$('pcVoice').onclick=function(){openPopEl(this,'<div class="pu-head">Голос студии</div><div class="voices" id="voices"></div>',function(){renderVoices();});};
 function presenters(){try{return JSON.parse(localStorage.getItem(PRES_KEY)||'[]');}catch(e){return [];}}
 function savePresenters(l){try{localStorage.setItem(PRES_KEY,JSON.stringify(l.slice(0,12)));}catch(e){}}
-$('pcSave').onclick=function(){
-  var l=presenters();
-  l.unshift({id:'p'+Date.now().toString(36),name:ownPhoto?'Своё фото':PRESETS[presetKey].name,preset:presetKey,photo:ownPhoto,mode:mode,voice:voiceKey,aspect:aspect,audio:audioFile?{name:audioFile.name,sec:audioFile.sec,url:audioFile.url}:null,mic:micState?{sec:micState.sec,url:micState.url}:null,ts:Date.now()});
-  savePresenters(l);
-  showToast('Ведущий сохранён вместе с голосом');
-  openPopEl(this,presenterPopHTML(),mountPresenterPop);
-};
 function presenterPopHTML(){
   var l=presenters();
   var h='<div class="pu-head">Мои ведущие</div>';
@@ -513,7 +548,7 @@ function loadPhoto(f){
   if(f.type.indexOf('image/')!==0){showToast('Нужно фото: JPG, PNG или WebP');return;}
   if(f.size>20*1024*1024){showToast('Фото больше 20 МБ — выбери поменьше');return;}
   var r=new FileReader();
-  r.onload=function(){shrink(r.result,function(d){var prev=snap();ownPhoto=d;actSnap(prev);renderPresets();saveDraft();showToast('Фото на месте — выбери голос и жми ↑');});};
+  r.onload=function(){shrink(r.result,function(d){var prev=snap();ownPhoto=d;actSnap(prev);renderPresets();updateBar();saveDraft();showToast('Фото на месте — выбери голос и жми ↑');});};
   r.readAsDataURL(f);
 }
 $('photoInput').onchange=function(e){loadPhoto(e.target.files[0]);e.target.value='';};
@@ -541,10 +576,10 @@ function loadAudio(f){
     setStatus('Кладём звук на полку...');
     uploadBlob(f,'avatar-audio-'+Date.now()+'-'+(f.name||'voice.mp3')).then(function(url){
       var prev=snap();audioFile={name:f.name||'аудио',sec:sec,url:url};mode='file';actSnap(prev);
-      setStatus('');renderModes();renderAudioChip();saveDraft();showToast('Звук на полке — переживёт обновление страницы');
+      setStatus('');renderModes();renderAudioChip();updateBar();saveDraft();showToast('Звук на полке — переживёт обновление страницы');
     }).catch(function(){
       var prev=snap();audioFile={name:f.name||'аудио',sec:sec,blob:f};mode='file';actSnap(prev);
-      setStatus('');renderModes();renderAudioChip();saveDraft();showToast('Полка не ответила: звук живёт до обновления страницы');
+      setStatus('');renderModes();renderAudioChip();updateBar();saveDraft();showToast('Полка не ответила: звук живёт до обновления страницы');
     });
   });
 }
@@ -561,9 +596,6 @@ $('audioPlay').onclick=function(){
   if(previewAu){stopPreview();return;}
   previewAu=new Audio(src);previewAu.onended=function(){previewAu=null;$('audioPlay').textContent='▶';};previewAu.play();$('audioPlay').textContent='❚';
 };
-$('mFile').onclick=function(){var prev=snap();mode='file';actSnap(prev);renderModes();saveDraft();};
-$('mMic').onclick=function(){var prev=snap();mode='mic';actSnap(prev);renderModes();saveDraft();};
-$('mText').onclick=function(){var prev=snap();mode='text';actSnap(prev);renderModes();saveDraft();};
 $('scriptBox').addEventListener('input',function(){scriptText=this.value;updateBar();saveDraft();});
 $('recBtn').onclick=function(){
   if(rec){stopRec();return;}
@@ -610,10 +642,18 @@ function tapeSave(){try{localStorage.setItem(TAPE_KEY,JSON.stringify(tape.slice(
 function tapeUid(){return 'a'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
 function ratioOf(a){var p=String(a||'9:16').split(':');return (parseFloat(p[0])||9)/(parseFloat(p[1])||16);}
 function rowHeight(){return window.innerWidth<=900?150:180;}
+function visibleTape(){
+  return tape.filter(function(t){
+    if(tapeFilter==='done'&&t.status==='gen')return false;
+    if(tapeFilter==='gen'&&t.status!=='gen')return false;
+    if(tapeQuery&&String(t.prompt||'').toLowerCase().indexOf(tapeQuery)===-1)return false;
+    return true;
+  });
+}
 function renderTape(){
-  var rh=rowHeight();
-  $('tapeEmpty').style.display=tape.length?'none':'';
-  $('tapeGrid').innerHTML=tape.map(function(t){
+  var rh=rowHeight(),list=visibleTape();
+  $('tapeEmpty').style.display=list.length?'none':'';
+  $('tapeGrid').innerHTML=list.map(function(t){
     var w=Math.round(rh*ratioOf(t.aspect)),st='height:'+rh+'px;width:'+w+'px';
     if(t.status==='gen')return '<div class="tile gen" style="'+st+'"><div class="shim"></div></div>';
     return '<div class="tile" data-id="'+t.id+'" style="'+st+'" title="'+esc(t.prompt)+'"><video src="'+t.url+'" muted preload="metadata" playsinline></video><button type="button" class="dots" data-dots="'+t.id+'" title="Действия">⋮</button></div>';
@@ -627,6 +667,10 @@ function renderTape(){
     b.onclick=function(e){e.stopPropagation();openTileMenu(b.getAttribute('data-dots'),b.getBoundingClientRect());};
   });
 }
+$('tapeSearch').addEventListener('input',function(){tapeQuery=this.value.trim().toLowerCase();renderTape();});
+$('tapeFilter').querySelectorAll('[data-f]').forEach(function(b){
+  b.onclick=function(){tapeFilter=b.getAttribute('data-f');$('tapeFilter').querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});renderTape();};
+});
 var tileMenu=$('tileMenu');
 function closeTileMenu(){tileMenu.classList.remove('open');tileMenu.innerHTML='';}
 function openTileMenu(id,rect){
