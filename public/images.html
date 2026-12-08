@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/studio.css">
 <style>
-/* проход 14: инструменты ровно как во Flow — кадр слева, одобрение траты, попап разрешения, picker объектов; без кистей и зон */
+/* проход 15: пикер объектов — целое превью, слой выше композера, кнопка загрузки не режется */
 html{scrollbar-color:#3f4a2a #0b0e09;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0b0e09}
@@ -74,6 +74,7 @@ main.wrap{position:relative;z-index:1}
 .composer{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
  background:rgba(17,21,14,.86);border:1px solid #232b16;border-radius:18px;
  box-shadow:0 -8px 40px rgba(0,0,0,.5),0 0 24px rgba(163,230,53,.07)}
+body.picking .composer{z-index:1!important;pointer-events:none;opacity:.35}
 .sendbtn{transition:transform .15s ease,box-shadow .15s ease}
 .sendbtn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(163,230,53,.35)}
 .sumchip,.refchip{transition:border-color .15s ease}
@@ -156,15 +157,15 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
 .approve .ab button{padding:9px 14px;border-radius:10px;border:1px solid #232b16;background:#0e1210;color:#cfd6c0;font-size:12px;cursor:pointer}
 .approve .ab button.go{background:#A3E635;color:#0b0e09;border-color:#A3E635;font-weight:700}
 /* picker объектов */
-.pickmask{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.pickmask{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
 .pickmask.open{display:grid;place-items:center}
 .pick{width:min(880px,94vw);height:min(560px,86vh);display:flex;background:rgba(14,18,16,.98);border:1px solid #232b16;border-radius:18px;overflow:hidden}
 .pick-l{width:190px;border-right:1px solid #161b10;padding:12px;display:flex;flex-direction:column;gap:4px}
-.pick-l button{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;border:none;background:none;color:#cfd6c0;font-size:12px;cursor:pointer;text-align:left}
+.pick-l button{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;border:none;background:none;color:#cfd6c0;font-size:12px;cursor:pointer;text-align:left;flex:none}
 .pick-l button.on{background:rgba(163,230,53,.1);color:#A3E635}
 .pick-l .up{margin-top:auto;border:1px solid #232b16;background:#0e1210;justify-content:center}
 .pick-m{flex:1;display:flex;flex-direction:column;min-width:0;padding:12px}
-.pick-m input{background:#0b0e09;border:1px solid #232b16;border-radius:999px;color:#cfd6c0;font-size:13px;padding:10px 16px;outline:none;margin-bottom:12px}
+.pick-m input{background:#0b0e09;border:1px solid #232b16;border-radius:999px;color:#cfd6c0;font-size:13px;padding:10px 16px;outline:none;margin-bottom:12px;flex:none}
 .pick-m input:focus{border-color:#A3E635}
 .pick-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;align-content:start}
 .pick-grid button{position:relative;border:1px solid #232b16;border-radius:10px;overflow:hidden;padding:0;cursor:pointer;background:#0e1210;height:90px}
@@ -173,10 +174,11 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
 .pick-grid button span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:9px;color:#a8b096;background:rgba(11,14,9,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick-r{width:250px;border-left:1px solid #161b10;padding:12px;display:flex;flex-direction:column;gap:10px}
 .pick-r img{width:100%;height:150px;object-fit:cover;border-radius:10px;border:1px solid #232b16;background:#0b0e09}
+.pick-r .ph{height:150px;border:1px dashed #2c351d;border-radius:10px;display:grid;place-items:center;color:#6d7560;font-size:11px;background:#0b0e09;text-align:center;padding:10px}
 .pick-r .pp{font-size:11px;color:#8b937c;line-height:1.4;flex:1;overflow:hidden}
-.pick-r .add{padding:11px;border-radius:10px;border:none;background:#A3E635;color:#0b0e09;font-weight:700;font-size:13px;cursor:pointer}
+.pick-r .add{padding:11px;border-radius:10px;border:none;background:#A3E635;color:#0b0e09;font-weight:700;font-size:13px;cursor:pointer;flex:none}
 .pick-r .add:disabled{opacity:.4;cursor:not-allowed}
-.pick-x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:10px;border:1px solid #232b16;background:#0e1210;color:#cfd6c0;cursor:pointer}
+.pick-x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:10px;border:1px solid #232b16;background:#0e1210;color:#cfd6c0;cursor:pointer;z-index:2}
 .mtag{display:inline-block;margin-left:6px;font-size:9px;color:#A3E635;border:1px solid rgba(163,230,53,.4);border-radius:999px;padding:1px 6px;vertical-align:middle}
 .pu-note{font-size:10px;color:#fcd34d;margin-top:6px}
 @media (max-width:900px){
@@ -371,8 +373,9 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
       <div class="pick-grid" id="pickGrid"></div>
     </div>
     <div class="pick-r">
-      <img id="pickPrev" alt="">
-      <div class="pp" id="pickPrevTxt"></div>
+      <img id="pickPrev" alt="" style="display:none">
+      <div class="ph" id="pickPh">превью выбранного объекта<br>кликни плитку слева</div>
+      <div class="pp" id="pickPrevTxt">выбери объект слева</div>
       <button type="button" class="add" id="pickAdd" disabled>Добавить в запрос</button>
     </div>
   </div>
@@ -700,7 +703,6 @@ function doRedo(){ var e=redoStack.pop(); if(!e) return; undoStack.push(snap());
 
 /* --- своя картинка --- */
 function loadRefFile(f){
-  if(editId){ showToast('Выйди из правки (←), чтобы загрузить новую картинку'); return; }
   if(!f) return;
   if(f.type && f.type.indexOf('image/')!==0){ showToast('Поддерживаются JPG, PNG и WebP'); return; }
   if(f.size>20*1024*1024){ showToast('Файл слишком большой (максимум 20 МБ)'); return; }
@@ -882,10 +884,14 @@ var pickType='all', pickQuery='', pickSel=null;
 function openPick(){
   pickSel=null; pickQuery='';
   document.getElementById('pickSearch').value='';
+  document.body.classList.add('picking');
   document.getElementById('pickMask').classList.add('open');
   renderPick();
 }
-function closePick(){ document.getElementById('pickMask').classList.remove('open'); }
+function closePick(){
+  document.getElementById('pickMask').classList.remove('open');
+  document.body.classList.remove('picking');
+}
 document.getElementById('pickX').addEventListener('click',closePick);
 document.getElementById('pickMask').addEventListener('click',function(e){ if(e.target===this) closePick(); });
 document.getElementById('pickUp').addEventListener('click',function(){ refInput.click(); });
@@ -917,7 +923,9 @@ function renderPick(){
     });
   });
   var t=pickSel?find(pickSel):null;
-  document.getElementById('pickPrev').src=t?t.url:'';
+  var im=document.getElementById('pickPrev'), ph=document.getElementById('pickPh');
+  if(t){ im.style.display=''; im.src=t.url; ph.style.display='none'; }
+  else { im.style.display='none'; im.removeAttribute('src'); ph.style.display=''; }
   document.getElementById('pickPrevTxt').textContent=t?(t.prompt||''):'выбери объект слева';
   document.getElementById('pickAdd').disabled=!t;
 }
@@ -1264,8 +1272,8 @@ function startGeneration(pid){
 /* --- горячие клавиши --- */
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
-    if(cropOn){ cropClose(); return; }
     if(document.getElementById('pickMask').classList.contains('open')){ closePick(); return; }
+    if(cropOn){ cropClose(); return; }
     if(document.getElementById('approveCard').classList.contains('open')){ hideApprove(); sendBtn.disabled=false; return; }
     if(document.getElementById('infoPop').classList.contains('open')){ document.getElementById('infoPop').classList.remove('open'); return; }
     closeTileMenu(); closePop(); document.getElementById('shopMask').classList.remove('open'); document.getElementById('rmenu').classList.remove('open');
