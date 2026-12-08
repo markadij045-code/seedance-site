@@ -71,6 +71,7 @@
   else if(path.indexOf('avatar')!==-1)key='avatar';
   else if(path.indexOf('motion')!==-1)key='motion';
   else if(path.indexOf('lipsync')!==-1)key='lipsync';
+  else if(path.indexOf('chat')!==-1)key='chat';
   else if(path==='/')key='home';
   var WS=document.body.hasAttribute('data-ws');
 
@@ -87,7 +88,8 @@
     photo:{t:'Оживи картинку',s:['Услуга объединена с «Создать видео»: загрузи изображение и опиши сцену.']},
     avatar:{t:'Говорящий аватар',s:['Выбери ведущего — пресет-иллюстрацию (Алина, Макс, Ева или кот Барсик) — или загрузи своё фото, лицо крупно.','Выбери озвучку: своё аудио (MP3/WAV, до 30 сек). Озвучка текстом с выбором голоса откроется после запуска.','Выбери формат видео: 9:16, 16:9 или 1:1.','Оплати — Kling Avatar оживит лицо за 1–5 минут: длина видео равна длине озвучки.']},
     motion:{t:'Моушен контроль',s:['Загрузи фото персонажа (своё или с согласия).','Загрузи видео с движением (MP4, до 20 МБ, до 30 сек).','Выбери длительность.','Оплати — персонаж повторит движения через 1–5 минут.']},
-    lipsync:{t:'Липсинк (дубляж)',s:['Загрузи видео с человеком (своё или с согласия).','Загрузи свою озвучку (MP3/WAV, до 5 МБ).','Выбери длительность.','Оплати — губы синхронизируются с твоим голосом за 1–5 минут.']}
+    lipsync:{t:'Липсинк (дубляж)',s:['Загрузи видео с человеком (своё или с согласия).','Загрузи свою озвучку (MP3/WAV, до 5 МБ).','Выбери длительность.','Оплати — губы синхронизируются с твоим голосом за 1–5 минут.']},
+    chat:{t:'Чат с моделями',s:['Выбери семью моделей: Claude, GPT или Qwen.','В каждой семье две модели: средняя для повседневных вопросов, сильная для сложных задач.','Напиши вопрос или попроси промт / сценарий — ответ за секунды.','Диалоги сохраняются в стену — возвращайся к любому из них.']}
   };
   var FAQ=[
     ['Как оплатить?','Карта, Мир, СБП, SberPay, ЮMoney. Без подписки — одна оплата за один заказ.'],
@@ -199,7 +201,7 @@
   }
   fixFooter();
 
-  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/motion.html','Моушен'],['/lipsync.html','Липсинк'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
+  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/motion.html','Моушен'],['/lipsync.html','Липсинк'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
 
   function ensureOrder(container,withPro){
     if(!container)return;
@@ -231,14 +233,27 @@
 
   function ensureRail(){
     var rail=document.querySelector('.rail');
-    if(!rail||rail.querySelector('a[href="/images.html"]'))return;
-    var gen=rail.querySelector('a[href="/gen.html"]');
-    var a=document.createElement('a');
-    a.href='/images.html';
-    a.title='Генератор изображений';
-    a.textContent='🖼';
-    if(gen&&gen.nextSibling){ rail.insertBefore(a,gen.nextSibling); }
-    else{ rail.insertBefore(a,rail.firstChild); }
+    if(!rail)return;
+    if(!rail.querySelector('a[href="/images.html"]')){
+      var gen=rail.querySelector('a[href="/gen.html"]');
+      var a=document.createElement('a');
+      a.href='/images.html';
+      a.title='Генератор изображений';
+      a.textContent='🖼';
+      if(gen&&gen.nextSibling){ rail.insertBefore(a,gen.nextSibling); }
+      else{ rail.insertBefore(a,rail.firstChild); }
+    }
+    if(!rail.querySelector('a[href="/chat.html"]')){
+      var lipsync=rail.querySelector('a[href="/lipsync.html"]');
+      var rspacer=rail.querySelector('.rspacer');
+      var b=document.createElement('a');
+      b.href='/chat.html';
+      b.title='Чат с моделями';
+      b.textContent='💬';
+      if(lipsync&&lipsync.nextSibling){ rail.insertBefore(b,lipsync.nextSibling); }
+      else if(rspacer){ rail.insertBefore(b,rspacer); }
+      else{ rail.appendChild(b); }
+    }
   }
 
   function fixMenu(){
@@ -269,7 +284,7 @@
     var menu=document.querySelector('.menu');
     if(menu&&!menu.querySelector('.hwDrop')){
       var dd=document.createElement('div');dd.className='hwDrop';
-      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/motion.html','Моушен контроль'],['/lipsync.html','Липсинк / дубляж']];
+      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/motion.html','Моушен контроль'],['/lipsync.html','Липсинк / дубляж'],['/chat.html','Чат с моделями']];
       var ih='';
       for(var q=0;q<items.length;q++){ih+='<a href="'+items[q][0]+'">'+items[q][1]+'</a>';}
       dd.innerHTML='<button type="button" class="hwDropBtn">Услуги ▾</button><div class="hwDropMenu">'+ih+'</div>';
@@ -277,7 +292,7 @@
       dd.querySelector('.hwDropBtn').onclick=function(ev){ev.stopPropagation();dd.classList.toggle('open');};
       document.addEventListener('click',function(){dd.classList.remove('open');});
     }
-    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/motion.html':1,'/lipsync.html':1};
+    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/motion.html':1,'/lipsync.html':1,'/chat.html':1};
     if(svc[path]){
       var db2=document.querySelector('.hwDropBtn');if(db2)db2.classList.add('hwActive');
       var da2=document.querySelector('.hwDropMenu a[href="'+path+'"]');if(da2)da2.classList.add('hwActive');
@@ -295,7 +310,7 @@
     ensureOrder(document.querySelector('.links'),false);
     var sb=document.querySelector('.sidebar');
     if(sb){
-      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/motion.html','🕺 Моушен контроль'],['/lipsync.html','🎤 Липсинк / дубляж'],['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
+      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/motion.html','🕺 Моушен контроль'],['/lipsync.html','🎤 Липсинк / дубляж'],['/chat.html','💬 Чат с моделями'],['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
       for(var s2=0;s2<slist.length;s2++){
         if(!sb.querySelector('a[href="'+slist[s2][0]+'"]')){
           var sa=document.createElement('a');sa.href=slist[s2][0];sa.textContent=slist[s2][1];
@@ -349,8 +364,8 @@
   }
   attachSoon();
 
-  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/motion.html':'Моушен контроль','/lipsync.html':'Липсинк / дубляж'};
-  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/motion.html':'Персонаж с фото повторит движения из твоего видео','/lipsync.html':'Губы на видео синхронизируются с твоей озвучкой'};
+  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/motion.html':'Моушен контроль','/lipsync.html':'Липсинк / дубляж','/chat.html':'Чат с моделями'};
+  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/motion.html':'Персонаж с фото повторит движения из твоего видео','/lipsync.html':'Губы на видео синхронизируются с твоей озвучкой','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
   if(NAMES[path]&&!document.querySelector('h1')){
     var host=document.querySelector('main')||document.querySelector('.container:not(.nav-in):not(.bar-in)')||document.body;
     var h1=document.createElement('h1');
