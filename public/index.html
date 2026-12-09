@@ -46,7 +46,17 @@
 .step .sico{position:relative;width:52px;height:52px;border-radius:14px;background:var(--lime);color:#0a0c08;display:grid;place-items:center;margin-bottom:16px}
 .step .sico svg{width:24px;height:24px}
 .step .sico .num{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#0a0c08;color:var(--lime);font-size:.7rem;font-weight:700;display:grid;place-items:center;border:1px solid rgba(163,230,53,.5)}
-@media(max-width:900px){.feat{grid-template-columns:1fr;gap:20px}.feat.flip .feat-media{order:0}.feat-list{grid-template-columns:1fr}}
+.footnew{border-top:1px solid rgba(255,255,255,.06);background:#0b0e09;padding:46px 0 26px;margin-top:50px}
+.fn-in{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.25fr;gap:30px}
+.fn-h{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:#6b7280;margin-bottom:12px}
+.fn-col a,.fn-col span.it{display:block;color:#9ca3af;font-size:.88rem;margin:7px 0;text-decoration:none}
+.fn-col a:hover{color:#A3E635}
+.fn-col .soon{color:#fbbf24}
+.fn-brand p{color:#9ca3af;font-size:.88rem;line-height:1.65;margin:12px 0 0}
+.fn-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.06);margin-top:32px;padding-top:18px;color:#6b7280;font-size:.8rem}
+.fn-bottom .slog{color:#6b7280}
+@media(max-width:900px){.feat{grid-template-columns:1fr;gap:20px}.feat.flip .feat-media{order:0}.feat-list{grid-template-columns:1fr}.fn-in{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fn-in{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -334,7 +344,7 @@
 
 <section class="sec">
   <div class="container">
-    <div class="band rv">
+    <div class="sec-head rv">
       <h2>Твоё первое видео — через 5 минут</h2>
       <p>Открой 「Создать видео」, напиши пару слов, добавь референсы кружком 「+」— и жми белую стрелку. Дальше — магия.</p>
       <div class="hero-cta" style="justify-content:center">
@@ -345,10 +355,43 @@
   </div>
 </section>
 
-<footer>
-  <div class="container foot-in">
-    <div>© Ёшкин кот, 2026<br>Самозанятая Малкова О. А., ИНН 420900493994</div>
-    <div><a href="/legal.html#offer">Оферта</a> · <a href="/legal.html#policy">Конфиденциальность</a> · <a href="/legal.html">Реквизиты</a><br><a href="/help.html">Помощь</a> · <a href="/examples.html">Примеры</a> · <a href="/prices.html">Цены</a></div>
+<footer class="footnew">
+  <div class="container fn-in">
+    <div class="fn-col fn-brand">
+      <a class="logo" href="/" style="color:#fff;text-decoration:none;font-weight:700">
+        <svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px;vertical-align:-3px"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>
+        Ёшкин кот
+      </a>
+      <p>Единый сервис ведущих нейросетей для видео, картинок, аватаров, движения и музыки. Один баланс мышек на все модели, без подписок.</p>
+    </div>
+    <div class="fn-col">
+      <div class="fn-h">Продукт</div>
+      <a href="/gen.html">Создать видео</a>
+      <a href="/images.html">Картинка и правка</a>
+      <a href="/avatar.html">Говорящий аватар</a>
+      <a href="/motion.html">Моушен контроль</a>
+      <a href="/lipsync.html">Липсинк и дубляж</a>
+      <span class="it soon">Музыка · скоро</span>
+    </div>
+    <div class="fn-col">
+      <div class="fn-h">Компания</div>
+      <a href="/examples.html">Примеры</a>
+      <a href="/prices.html">Цены</a>
+      <a href="/help.html">Помощь</a>
+      <a href="/legal.html">О студии и реквизиты</a>
+    </div>
+    <div class="fn-col">
+      <div class="fn-h">Правовая информация</div>
+      <a href="/legal.html">Политики и соглашения</a>
+      <a href="/license.html">Лицензионный договор (оферта)</a>
+      <a href="/privacy.html">Политика обработки персональных данных</a>
+      <a href="/payments.html">Правила совершения платежей и возврата оплаты</a>
+      <a href="/pay-info.html">Информация об оплатах</a>
+    </div>
+  </div>
+  <div class="container fn-bottom">
+    <div>© 2026 Ёшкин кот · Самозанятая Малкова О. А., ИНН 420900493994 · с даты перехода: ИП <span style="color:#fbbf24">[ЗАПОЛНИТЬ]</span></div>
+    <div class="slog">Все ведущие нейросети · один сервис</div>
   </div>
 </footer>
 
