@@ -1,0 +1,39 @@
+/* правовые страницы: белый лист на тёмном + окошко-читалка */
+.leg-bar{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto;padding:16px 20px}
+.leg-bar .logo{color:#fff;text-decoration:none;font-weight:700}
+.leg-bar .home{margin-left:auto;padding:8px 14px;border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e7eb;text-decoration:none;font-size:.85rem}
+.doc-wrap{max-width:940px;margin:0 auto;padding:10px 16px 70px}
+.doc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.doc-head h1{color:#fff;font-size:1.5rem;margin:0}
+.doc-head a{color:#A3E635;font-size:.85rem;text-decoration:none;display:flex;gap:6px;align-items:center}
+.sheet{background:#fff;color:#111827;border-radius:14px;padding:42px 46px;max-height:74vh;overflow-y:auto;
+ box-shadow:0 24px 70px rgba(0,0,0,.55);line-height:1.65;font-size:.95rem;scrollbar-width:thin;scrollbar-color:#9ca3af #f3f4f6}
+.sheet::-webkit-scrollbar{width:8px}
+.sheet::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:8px}
+.sheet h2{font-size:1.3rem;text-align:center;margin:0 0 6px;color:#111827}
+.sheet .doc-sub{text-align:center;color:#4b5563;margin:0 0 4px;font-size:.9rem}
+.sheet .doc-ed{text-align:center;font-style:italic;color:#6b7280;margin:0 0 24px;font-size:.85rem}
+.sheet h3{margin:22px 0 8px;font-size:1.02rem;color:#111827}
+.sheet p{margin:8px 0;text-align:justify}
+.sheet ul,.sheet ol{margin:8px 0 8px 22px;padding:0}
+.sheet li{margin:5px 0}
+.sheet .fill{background:#fef3c7;border:1px dashed #d97706;border-radius:6px;padding:1px 6px;color:#92400e;font-size:.85em;white-space:nowrap}
+.sheet .note{background:#f3f4f6;border-radius:8px;padding:10px 14px;font-size:.85rem;color:#374151}
+/* хаб */
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:8px 0 26px}
+.hub-card{display:block;background:#101308;border:1px solid rgba(163,230,53,.15);border-radius:14px;padding:16px 18px;text-decoration:none;transition:border-color .15s,transform .15s;cursor:pointer}
+.hub-card:hover{border-color:#A3E635;transform:translateY(-2px)}
+.hub-card b{display:block;color:#fff;font-size:.98rem;margin-bottom:6px}
+.hub-card span{color:#9ca3af;font-size:.82rem;line-height:1.5;display:block}
+.hub-card .go{color:#A3E635;font-size:.8rem;margin-top:8px;display:block}
+/* окошко-читалка */
+.docmask{display:none;position:fixed;inset:0;z-index:120;background:rgba(5,6,7,.72);backdrop-filter:blur(4px)}
+.docmask.open{display:grid;place-items:center}
+.docwin{width:min(980px,94vw);height:min(780px,88vh);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
+ background:#fff;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.docwin-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0e1210;color:#cfd6c0}
+.docwin-bar b{flex:1;font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.docwin-bar a,.docwin-bar button{padding:6px 10px;border-radius:8px;border:1px solid #232b16;background:#11150e;color:#cfd6c0;font-size:.78rem;cursor:pointer;text-decoration:none}
+.docwin-bar a:hover,.docwin-bar button:hover{border-color:#A3E635;color:#A3E635}
+.docwin iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:640px){.sheet{padding:26px 20px}.doc-head h1{font-size:1.2rem}}
