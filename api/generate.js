@@ -1,4 +1,16 @@
 import { readLedger, writeLedger, getBalance, estimateCost } from '../lib/ledger.js';
+import { refundFull } from '../lib/refund.js';
+
+// Сбой после оплаты: автоматически возвращаем деньги на карту (оферта, раздел 7).
+async function failPaid(res, status, msg, paymentId, isAdmin) {
+  if (!isAdmin && paymentId) {
+    const r = await refundFull(paymentId, msg);
+    if (r && r.ok) msg += ' Оплата возвращена автоматически на карту.';
+    else if (r && r.error === 'возврат уже выполнен') msg += ' Оплата уже возвращена ранее.';
+    else msg += ' Оплата сохранена: напиши в поддержку, вернём вручную.';
+  }
+  return res.status(status).json({ error: msg });
+}
 
 // === МАППИНГ ВИДЕО-МОДЕЛЕЙ ===
 const MODELS = {
@@ -73,7 +85,7 @@ export default async function handler(req, res) {
 
     const bal = await getBalance();
     if (bal !== null && bal < 0.06 * count) {
-      return res.status(503).json({ error: 'Сервис временно недоступен: недостаточно ресурсов генерации' });
+      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
     }
 
     // Разбираем свою картинку для правки (если пришла)
@@ -148,9 +160,9 @@ export default async function handler(req, res) {
           body: fd
         });
         const data = await r.json();
-        if (!r.ok) return res.status(502).json({ error: 'Модель отказала править картинку: ' + ((data && data.error && data.error.message) || 'попробуй другой промпт или другую модель') });
+        if (!r.ok) return failPaid(res, 502, 'Модель отказала править картинку: ' + ((data && data.error && data.error.message) || 'попробуй другой промпт или другую модель'), paymentId, isAdmin);
         const imgs = (data && data.data) || [];
-        if (!imgs.length) return res.status(502).json({ error: 'Модель не вернула результат правки' });
+        if (!imgs.length) return failPaid(res, 502, 'Модель не вернула результат правки', paymentId, isAdmin);
         if (count === 1) return res.json({ image: imgs[0].b64_json, mime: 'image/png', model: modelKey });
         return res.json({ images: imgs.map(x => x.b64_json), mime: 'image/png', model: modelKey });
       }
@@ -162,18 +174,18 @@ export default async function handler(req, res) {
         body: JSON.stringify({ model: apiModel, prompt: prompt, n: count, size: sizeStr, response_format: 'b64_json' })
       });
       const data = await r.json();
-      if (!r.ok) return res.status(502).json({ error: 'Модель отказала: ' + ((data && data.error && data.error.message) || 'попробуй ещё раз') });
+      if (!r.ok) return failPaid(res, 502, 'Модель отказала: ' + ((data && data.error && data.error.message) || 'попробуй ещё раз'), paymentId, isAdmin);
       const imgs = (data && data.data) || [];
-      if (!imgs.length) return res.status(502).json({ error: 'Модель не вернула картинки' });
+      if (!imgs.length) return failPaid(res, 502, 'Модель не вернула картинки', paymentId, isAdmin);
       if (count === 1) return res.json({ image: imgs[0].b64_json, mime: 'image/png', model: modelKey });
       return res.json({ images: imgs.map(x => x.b64_json), mime: 'image/png', model: modelKey });
     } catch (e) {
-      return res.status(502).json({ error: 'Не удалось связаться с моделью: ' + (e && e.message ? e.message : 'ошибка') });
+      return failPaid(res, 502, 'Не удалось связаться с моделью: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
     }
   }
 
   // ============================================================
-  // === ВИДЕО-УСЛУГИ (БЕЗ ИЗМЕНЕНИЙ) ===
+  // === ВИДЕО-УСЛУГИ ===
   // ============================================================
   const modelKey = body.model || 'seedance-2.5';
   const enhancePrompt = body.enhancePrompt !== false;
@@ -269,7 +281,7 @@ export default async function handler(req, res) {
     const est = estimateCost(service, seconds, quality);
     const bal = await getBalance();
     if (bal !== null && bal < est * 1.15) {
-      return res.status(503).json({ error: 'Сервис временно недоступен: недостаточно ресурсов генерации. Твоя оплата сохранена — попробуй через час или напиши в поддержку' });
+      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
     }
   }
 
@@ -319,13 +331,13 @@ export default async function handler(req, res) {
       });
       if (!ttsRes.ok) {
         const errTxt = await ttsRes.text().catch(() => '');
-        return res.status(502).json({ error: 'Не удалось озвучить текст: ' + (errTxt.slice(0, 80) || 'ошибка API') });
+        return failPaid(res, 502, 'Не удалось озвучить текст: ' + (errTxt.slice(0, 80) || 'ошибка API'), paymentId, isAdmin);
       }
       const audioBuf = Buffer.from(await ttsRes.arrayBuffer());
-      if (audioBuf.length < 500) return res.status(502).json({ error: 'Не удалось озвучить текст: пустой ответ' });
+      if (audioBuf.length < 500) return failPaid(res, 502, 'Не удалось озвучить текст: пустой ответ', paymentId, isAdmin);
       aud = { mime: 'audio/mpeg', buffer: audioBuf };
     } catch (e) {
-      return res.status(502).json({ error: 'Не удалось озвучить текст: ' + (e && e.message ? e.message : 'сетевая ошибка') });
+      return failPaid(res, 502, 'Не удалось озвучить текст: ' + (e && e.message ? e.message : 'сетевая ошибка'), paymentId, isAdmin);
     }
     seconds = 30;
   }
@@ -441,7 +453,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
         })
       });
       const data = await r.json();
-      if (!r.ok) return res.status(502).json({ error: 'Не удалось создать арт, попробуйте ещё раз' });
+      if (!r.ok) return failPaid(res, 502, 'Не удалось создать арт, попробуйте ещё раз', paymentId, isAdmin);
       const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
       let finalImage = null;
       if (parts) {
@@ -450,7 +462,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
           if (parts[i].inlineData && parts[i].inlineData.data) { finalImage = parts[i].inlineData; break; }
         }
       }
-      if (!finalImage) return res.status(502).json({ error: 'Не удалось создать арт, попробуйте ещё раз' });
+      if (!finalImage) return failPaid(res, 502, 'Не удалось создать арт, попробуйте ещё раз', paymentId, isAdmin);
       return res.json({ image: finalImage.data, mime: finalImage.mimeType || 'image/png' });
     }
 
@@ -499,9 +511,9 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       body: form
     });
     const data = await r.json();
-    if (!r.ok) return res.status(502).json({ error: 'Не удалось создать видео, попробуйте ещё раз' });
+    if (!r.ok) return failPaid(res, 502, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
     const taskId = data.id || data.task_id;
-    if (!taskId) return res.status(502).json({ error: 'Не удалось создать видео, попробуйте ещё раз' });
+    if (!taskId) return failPaid(res, 502, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
 
     if (!isAdmin && paymentId) {
       const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
@@ -526,7 +538,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
 
     return res.json({ taskId: taskId, upscale: quality === '1080p' });
   } catch (e) {
-    return res.status(500).json({ error: 'Не удалось создать видео, попробуйте ещё раз' });
+    return failPaid(res, 500, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
   }
 }
 
