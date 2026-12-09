@@ -12,33 +12,33 @@ async function failPaid(res, status, msg, paymentId, isAdmin) {
   return res.status(status).json({ error: msg });
 }
 
-// === МАППИНГ ВИДЕО-МОДЕЛЕЙ ===
+// === МАППИНГ ВИДЕО-МОДЕЛЕЙ (актуальные id каталога CometAPI) ===
 const MODELS = {
-  'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30, apiModel: 'wan-3.0' },
-  'kling-standard': { name: 'Kling', basePrice: 129, perSecond: 15, maxDuration: 10, apiModel: 'kling-video' },
-  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'seedance-2-0' },
+  'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30, apiModel: 'wan3.0' },
+  'kling-standard': { name: 'Kling', basePrice: 129, perSecond: 15, maxDuration: 10, apiModel: 'kling_video' },
+  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'doubao-seedance-2-0' },
   'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5' }
 };
 
 // === TTS ГОЛОСА (OpenAI через CometAPI) ===
 const TTS_VOICES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
-const TTS_MODEL = 'gpt-4o-mini-tts';
+const TTS_MODEL = 'tts-1';
 const MAX_TEXT_CHARS = 480;
 
 // === МОДЕЛИ КАРТИНОК ===
 // Gemini-семейство — нативный формат generateContent (правка через inlineData)
 const GEMINI_IMAGE_MODELS = {
-  'nano-banana': 'gemini-2.5-flash-image',
+  'nano-banana': 'gemini-3.1-flash-image-preview',
   'nano-banana-2': 'gemini-3.1-flash-image-preview',
   'nano-banana-2.1': 'gemini-nano-banana-2.1'
 };
 // Остальные — OpenAI-совместимый формат (генерация: /v1/images/generations, правка: /v1/images/edits)
 const OPENAI_IMAGE_MODELS = {
-  'kling-image': 'kling-image',
+  'kling-image': 'kling_image',
   'gpt-image-1.5': 'gpt-image-1.5',
   'grok-image': 'grok-imagine-image-2.0',
-  'qwen-image': 'qwen-image',
-  'gen4-image': 'gen4-image'
+  'qwen-image': 'qwen-image-3.0',
+  'gen4-image': 'gen4_image'
 };
 const IMAGE_ASPECTS = { '1:1': '1:1', '16:9': '16:9', '9:16': '9:16', '4:3': '4:3', '3:4': '3:4' };
 const SIZE_BY_ASPECT = { '1:1': '1024x1024', '16:9': '1024x576', '9:16': '576x1024', '4:3': '1024x768', '3:4': '768x1024' };
@@ -471,7 +471,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
     form.append('size', size);
 
     if (service === 'avatar') {
-      form.append('model', 'kling-avatar-image2video');
+      form.append('model', 'kling_avatar_image2video');
       form.append('image', new Blob([img.buffer], { type: img.mime }), 'photo.jpg');
       form.append('audio', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
       form.append('mode', 'std');
@@ -486,12 +486,12 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       if (refVid) form.append('reference_videos', new Blob([refVid.buffer], { type: refVid.mime }), 'motionref.mp4');
       if (refAud) form.append('reference_audios', new Blob([refAud.buffer], { type: refAud.mime }), 'soundref.mp3');
     } else if (service === 'motion') {
-      form.append('model', 'kling-video');
+      form.append('model', 'kling_video_motion_control');
       form.append('prompt', prompt || 'The character from the image performs the exact same movements and speech as in the reference video');
       form.append('input_reference', new Blob([img.buffer], { type: img.mime }), 'photo.jpg');
       form.append('video_reference', new Blob([vid.buffer], { type: vid.mime }), 'motion.mp4');
     } else if (service === 'lipsync') {
-      form.append('model', 'kling-advanced-lip-sync');
+      form.append('model', 'kling_advanced_lip_sync');
       form.append('video', new Blob([vid.buffer], { type: vid.mime }), 'video.mp4');
       form.append('audio', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
     } else {
