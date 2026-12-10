@@ -20,8 +20,8 @@ button{padding:13px 16px;border-radius:12px;border:1px solid rgba(163,230,53,.4)
 button:hover{background:rgba(163,230,53,.16)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-top:3px}
-#log{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.5 monospace;min-height:120px;max-height:420px;overflow-y:auto;color:#9ca3af}
-#log a{color:#A3E635}
+#log,#cLog{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.5 monospace;min-height:120px;max-height:420px;overflow-y:auto;color:#9ca3af}
+#log a,#cLog a{color:#A3E635}
 .warn{color:#fbbf24;font-size:.78rem;margin-top:10px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .row label{margin:0;display:flex;gap:8px;align-items:center;cursor:pointer}
@@ -29,6 +29,8 @@ button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-
 .row input[type=number]{width:110px;margin:0}
 #mResult audio{width:100%;margin:6px 0}
 #mResult a{color:#A3E635;font-size:.8rem}
+#cOut{margin-top:10px;padding:12px 14px;border:1px solid rgba(163,230,53,.3);background:rgba(163,230,53,.05);border-radius:12px;color:#e5e7eb;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;display:none}
+#cOut.show{display:block}
 @media(max-width:600px){.btns{grid-template-columns:1fr}}
 </style>
 </head>
@@ -50,6 +52,21 @@ button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-
 <button id="tMotion">🕺 Моушен: фото + танец, 5 сек<small>Kling, проверка переноса движений</small></button>
 <button id="tPing">🩺 Диагностика: кто отвечает<small>покажет сырой ответ сервера дословно</small></button>
 </div>
+</div>
+
+<div class="card">
+<label>🤖 Чат с моделями (CometAPI)</label>
+<select id="cModel">
+<option value="claude-sonnet-5-5">Claude Sonnet 5.5 · 6 🐭</option>
+<option value="claude-opus-5-5">Claude Opus 5.5 · 15 🐭 (сильная)</option>
+<option value="gpt-5.1">GPT-5.1 · 5 🐭</option>
+<option value="gpt-5.4">GPT-5.4 · 8 🐭 (сильная)</option>
+<option value="qwen3.8-omni-flash">Qwen Omni Flash · 3 🐭</option>
+<option value="qwen4-max">Qwen4 Max · 6 🐭 (сильная)</option>
+</select>
+<textarea id="cMsg" placeholder="Сообщение модели: напиши промт для видео, сценарий клипа или просто вопрос"></textarea>
+<button id="tChat">🤖 Отправить в чат<small>ответ придёт в рамке ниже</small></button>
+<div id="cOut"></div>
 </div>
 
 <div class="card">
@@ -234,6 +251,25 @@ document.getElementById('tMusic').onclick=function(){
       log('❌ неожиданный ответ: '+JSON.stringify(j).slice(0,200));
     })
     .catch(function(e){ log('❌ Сеть: '+e.message); });
+};
+
+document.getElementById('tChat').onclick=function(){
+  if(!pw()){ alert('Сначала введи админ-пароль'); return; }
+  var msg=document.getElementById('cMsg').value.trim();
+  if(!msg){ alert('Напиши сообщение модели'); return; }
+  var model=document.getElementById('cModel').value;
+  var out=document.getElementById('cOut');
+  out.className='';out.textContent='модель думает...';
+  log('── Чат ('+model+'): '+msg.slice(0,60)+(msg.length>60?'...':''));
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw(),model:model,messages:[{role:'user',content:msg}]})})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j.error){ log('❌ '+j.error); out.className='show'; out.textContent='Ошибка: '+j.error; return; }
+      out.className='show';
+      out.textContent=j.reply||'(пустой ответ)';
+      log('✅ чат ответил: '+String(j.reply||'').length+' символов');
+    })
+    .catch(function(e){ log('❌ Сеть: '+e.message); out.className='show'; out.textContent='Сеть: '+e.message; });
 };
 </script>
 </body>
