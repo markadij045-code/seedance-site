@@ -12,26 +12,33 @@ h1{font-size:1.5rem;margin:0 0 6px}
 .sub{color:#9ca3af;font-size:.85rem;margin:0 0 24px}
 .card{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#101308;padding:20px;margin-bottom:16px}
 label{display:block;color:#9ca3af;font-size:.78rem;margin-bottom:6px}
-input[type=password]{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b0e09;color:#e5e7eb;font-size:.95rem;outline:none}
-input[type=password]:focus{border-color:#A3E635}
+input[type=password],input[type=text],input[type=number],textarea,select{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b0e09;color:#e5e7eb;font-size:.95rem;outline:none;font-family:inherit;margin-bottom:10px}
+input:focus,textarea:focus,select:focus{border-color:#A3E635}
+textarea{min-height:96px;resize:vertical}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{padding:13px 16px;border-radius:12px;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:#A3E635;font:600 .88rem 'Inter',sans-serif;cursor:pointer;text-align:left}
+button{padding:13px 16px;border-radius:12px;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:#A3E635;font:600 .88rem 'Inter',system-ui,sans-serif;cursor:pointer;text-align:left}
 button:hover{background:rgba(163,230,53,.16)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-top:3px}
 #log{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.5 monospace;min-height:120px;max-height:420px;overflow-y:auto;color:#9ca3af}
 #log a{color:#A3E635}
 .warn{color:#fbbf24;font-size:.78rem;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.row label{margin:0;display:flex;gap:8px;align-items:center;cursor:pointer}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:#A3E635;margin:0}
+.row input[type=number]{width:110px;margin:0}
+#mResult audio{width:100%;margin:6px 0}
+#mResult a{color:#A3E635;font-size:.8rem}
 @media(max-width:600px){.btns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>🛠 Служебная панель</h1>
-<p class="sub">Боевые тесты конвейера через админ-режим. Тратит баланс CometAPI, не трогает оплаты клиентов.</p>
+<p class="sub">Боевые тесты конвейера через админ-режим. Тратит баланс CometAPI и Ranvik, не трогает оплаты клиентов.</p>
 
 <div class="card">
-<label>Админ-пароль (ADMIN_SECRET из Vercel)</label>
+<label>Админ-пароль 871900</label>
 <input type="password" id="pw" placeholder="вставь пароль и нажми Enter" autocomplete="off">
 <div class="warn">⚠️ Пароль живёт только в этой вкладке до закрытия. Никому его не показывай и не присылай в чат.</div>
 </div>
@@ -43,6 +50,26 @@ button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-
 <button id="tMotion">🕺 Моушен: фото + танец, 5 сек<small>Kling, проверка переноса движений</small></button>
 <button id="tPing">🩺 Диагностика: кто отвечает<small>покажет сырой ответ сервера дословно</small></button>
 </div>
+</div>
+
+<div class="card">
+<label>🎵 Музыка: своя песня владельца (Ranvik Suno v6, ~8.84 ₽ за генерацию, два трека)</label>
+<select id="mMode">
+<option value="simple">Придумай по описанию</option>
+<option value="custom">Спой мой текст</option>
+</select>
+<input type="text" id="mPrompt" placeholder="Описание песни: о чём, настроение, кто поёт (режим «по описанию»)">
+<textarea id="mLyrics" placeholder="Свой текст песни: куплеты, припев (режим «мой текст»)" style="display:none"></textarea>
+<div class="row" id="mDurRow" style="display:none">
+<label>Длина, сек</label>
+<input type="number" id="mDur" value="120" min="30" max="240" step="10">
+</div>
+<input type="text" id="mStyle" placeholder="Стиль: жанр, настроение, инструменты — например, рок, бодро, гитары">
+<div class="row">
+<label><input type="checkbox" id="mInst"> Только музыка, без голоса</label>
+</div>
+<button id="tMusic">🎵 Создать песню<small>задача крутится минуту-две, плееры появятся ниже</small></button>
+<div id="mResult"></div>
 </div>
 
 <div class="card">
@@ -90,16 +117,15 @@ function pingTest(){
   log('── Диагностика: шлю простой GET и POST без тела...');
   fetch('/api/generate',{method:'GET'})
     .then(function(r){ return r.text().then(function(t){ return {r:r,t:t}; }); })
-    .then(function(res){ log('GET ответ: статус '+res.r.status); log(res.t.slice(0,200)); })
-    .catch(function(e){ log('GET сеть: '+e.message); });
+    .then(function(res){ log('GET ответ: статус '+res.r.status); log(res.t.slice(0,200)); });
   fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw()||'x',service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})})
     .then(function(r){ return r.text().then(function(t){ return {r:r,t:t}; }); })
     .then(function(res){
       var j=null; try{ j=JSON.parse(res.t); }catch(e){}
       if(j){ log('POST ответ: статус '+res.r.status+', JSON: '+res.t.slice(0,200)); }
-      else { log('POST ответ: статус '+res.r.status+', НЕ JSON:'); log(res.t.slice(0,500)); }
+      else { log('POST ответ: статус '+res.r.status+', НЕ JSON:'); log(res.t.slice(0,200)); }
     })
-    .catch(function(e){ log('POST сеть: '+e.message); });
+    .catch(function(e){ log('❌ Сеть: '+e.message); });
 }
 
 function poll(tid,name){
@@ -140,6 +166,75 @@ document.getElementById('tMotion').onclick=function(){
   startTest('Моушен',{service:'motion',seconds:5,image:IMG,video:VID});
 };
 document.getElementById('tPing').onclick=pingTest;
+
+document.getElementById('mMode').onchange=function(){
+  var custom=this.value==='custom';
+  document.getElementById('mPrompt').style.display=custom?'none':'block';
+  document.getElementById('mLyrics').style.display=custom?'block':'none';
+  document.getElementById('mDurRow').style.display=custom?'flex':'none';
+};
+function showTracks(tr){
+  var box=document.getElementById('mResult');
+  box.innerHTML='';
+  tr.forEach(function(t){
+    var d=document.createElement('div');
+    d.style.margin='10px 0';
+    var cap=document.createElement('div');
+    cap.style.cssText='color:#A3E635;font-size:.8rem;margin-bottom:4px';
+    cap.textContent=t.title||'Трек';
+    d.appendChild(cap);
+    var a=document.createElement('audio');
+    a.controls=true;
+    a.src=t.url;
+    d.appendChild(a);
+    var dl=document.createElement('a');
+    dl.href=t.url;
+    dl.target='_blank';
+    dl.rel='noopener';
+    dl.textContent='⬇ скачать';
+    d.appendChild(dl);
+    box.appendChild(d);
+    log('🎉 трек готов: '+t.url);
+  });
+}
+function pollMusic(tid){
+  var n=0;
+  var t=setInterval(function(){
+    n++;
+    fetch('/api/music?taskId='+encodeURIComponent(tid))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.status==='done'&&j.tracks&&j.tracks.length){ clearInterval(t); showTracks(j.tracks); }
+        else if(j.status==='error'||j.status==='unknown'){ clearInterval(t); log('❌ '+(j.error||j.note||'ошибка опроса')); }
+        else log('... музыка ещё считается ('+n*5+' сек)');
+        if(n>72){ clearInterval(t); log('⏰ таймаут опроса музыки'); }
+      })
+      .catch(function(){});
+  },5000);
+}
+document.getElementById('tMusic').onclick=function(){
+  if(!pw()){ alert('Сначала введи админ-пароль'); return; }
+  var mode=document.getElementById('mMode').value;
+  var payload={adminPassword:pw(),mode:mode,instrumental:document.getElementById('mInst').checked,style:document.getElementById('mStyle').value.trim()};
+  if(mode==='simple'){
+    payload.prompt=document.getElementById('mPrompt').value.trim();
+    if(!payload.prompt){ alert('Напиши описание песни'); return; }
+  }else{
+    payload.lyrics=document.getElementById('mLyrics').value.trim();
+    payload.duration=Number(document.getElementById('mDur').value)||120;
+    if(!payload.lyrics&&!payload.style){ alert('Укажи текст песни или стиль'); return; }
+  }
+  log('── Музыка: отправляю запрос...');
+  fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j.error){ log('❌ '+j.error); return; }
+      if(j.tracks&&j.tracks.length){ showTracks(j.tracks); return; }
+      if(j.taskId){ log('✅ задача '+j.taskId+', опрашиваю...'); pollMusic(j.taskId); return; }
+      log('❌ неожиданный ответ: '+JSON.stringify(j).slice(0,200));
+    })
+    .catch(function(e){ log('❌ Сеть: '+e.message); });
+};
 </script>
 </body>
 </html>
