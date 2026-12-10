@@ -1,230 +1,142 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Музыка — Ёшкин кот</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-body{margin:0;background:#0d0d10;color:#eee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.mu-wrap{max-width:1080px;margin:0 auto;padding:86px 16px 240px}
-.mu-wall-head h1{font-size:26px;margin:0 0 12px}
-.mu-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-#muSearch{flex:1;min-width:220px;background:#17171c;border:1px solid #2a2a33;color:#eee;border-radius:999px;padding:10px 16px;outline:none}
-.mu-chips{display:flex;gap:6px;flex-wrap:wrap}
-.mu-chip{background:#17171c;border:1px solid #2a2a33;color:#bbb;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px}
-.mu-chip.on{background:#2b2b36;color:#fff;border-color:#4a4a58}
-.mu-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.mu-card{background:#141419;border:1px solid #26262e;border-radius:16px;padding:14px}
-.mu-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.mu-title{font-weight:600;font-size:15px;line-height:1.3}
-.mu-del{background:none;border:none;color:#666;font-size:18px;cursor:pointer;line-height:1}
-.mu-badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.mu-badge{font-size:11px;background:#1e1e26;border:1px solid #2c2c36;color:#9a9ab0;border-radius:999px;padding:3px 9px}
-.mu-badge.inst{color:#7fd1a8;border-color:#2b4a3a}
-.mu-badge.voc{color:#d1b07f;border-color:#4a3d2b}
-audio{width:100%;margin:6px 0 2px;height:38px}
-.mu-tr{display:flex;justify-content:space-between;font-size:12px;color:#9a9ab0;margin-bottom:4px}
-.mu-tr a{color:#8ab4f8;text-decoration:none}
-.mu-st{font-size:13px;color:#9a9ab0;margin:8px 0}
-.mu-st.err{color:#e08a8a}
-.mu-st button{background:#1e1e26;border:1px solid #2c2c36;color:#bbb;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px}
-.mu-meta{font-size:11px;color:#66667a;margin-top:8px;line-height:1.4}
-.mu-empty{color:#66667a;text-align:center;padding:40px 0}
-.mu-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(960px,94vw);background:#15151b;border:1px solid #2a2a33;border-radius:20px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:70vh;overflow:auto}
-.mu-modes{display:flex;gap:8px;margin-bottom:10px}
-.mu-mode{flex:1;background:#1c1c24;border:1px solid #2c2c36;color:#bbb;border-radius:12px;padding:9px 10px;cursor:pointer;font-size:13px}
-.mu-mode.on{background:#2b2b36;color:#fff;border-color:#5a5a6a}
-.mu-pill input[type=text],.mu-pill textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #26262e;color:#eee;border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none;font-family:inherit;font-size:14px}
-.mu-pill textarea{min-height:84px;resize:vertical}
-.mu-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.mu-toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:#9a9ab0;cursor:pointer}
-.mu-toggle input{accent-color:#8ab4f8}
-.mu-range{display:flex;gap:10px;align-items:center;font-size:13px;color:#9a9ab0}
-.mu-range input{flex:1;accent-color:#8ab4f8}
-.mu-foot{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.mu-price{font-size:13px;color:#d1b07f}
-.mu-go{background:#e8e8ee;color:#111;border:none;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer}
-.mu-go:disabled{opacity:.5;cursor:default}
-.mu-note{font-size:11px;color:#66667a;margin-top:8px}
-#muToast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1e1e26;border:1px solid #3a3a46;color:#eee;border-radius:12px;padding:10px 18px;font-size:14px;display:none;z-index:99;max-width:90vw}
-#muLegal{margin:18px 0 0;display:flex;flex-direction:column;gap:12px}
-#muLegal .launchBadge{margin:0}
-</style>
-</head>
-<body>
-<div id="muToast"></div>
-<div class="mu-wrap">
-  <div class="mu-wall-head">
-    <h1>Студия «Музыка»</h1>
-    <div class="mu-tools">
-      <input id="muSearch" placeholder="Поиск по названию, описанию или строке текста">
-      <div class="mu-chips" id="muChips"></div>
-    </div>
-  </div>
-  <div class="mu-wall" id="muWall"></div>
-  <div class="mu-empty" id="muEmpty">Пока тихо. Создай первую песню пилюлей ниже.</div>
-</div>
-<div class="mu-pill" id="muPill">
-  <div class="mu-modes">
-    <button class="mu-mode on" data-mode="simple">Придумай по описанию</button>
-    <button class="mu-mode" data-mode="custom">Спой мой текст</button>
-  </div>
-  <div id="muFSimple">
-    <input type="text" id="muPrompt" maxlength="3000" placeholder="Пара слов или фраза: о чём песня, какое настроение, кто поёт">
-  </div>
-  <div id="muFCustom" style="display:none">
-    <textarea id="muLyrics" maxlength="5000" placeholder="Твой текст песни: куплеты, припев — как чувствуешь"></textarea>
-    <div class="mu-range"><span>Длина</span><input type="range" id="muDur" min="30" max="240" step="10" value="120"><span id="muDurLbl">120 сек</span></div>
-  </div>
-  <input type="text" id="muStyle" maxlength="1000" placeholder="Стиль: жанр, настроение, инструменты — например, акустический поп, бодро, гитара">
-  <div class="mu-row">
-    <label class="mu-toggle"><input type="checkbox" id="muInst"> Только музыка, без голоса</label>
-  </div>
-  <div class="mu-foot">
-    <span class="mu-price">30🐭 · за генерацию, в ней два трека</span>
-    <button class="mu-go" id="muGo">Создать песню</button>
-  </div>
-  <div class="mu-note">Оплата в тестовом режиме не берётся. Генерация идёт минуту-две, карточка появится в стене и доготовится сама.</div>
-</div>
-<script src="/help-widget.js"></script>
-<script>
-var TAPE='seedgen_music_tape';
-function muLoad(){try{var t=JSON.parse(localStorage.getItem(TAPE));return Array.isArray(t)?t:[]}catch(e){return[]}}
-function muSave(){localStorage.setItem(TAPE,JSON.stringify(tape))}
-var tape=muLoad(),mode='simple',filter='all',query='',timers={};
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function toast(m){var t=document.getElementById('muToast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},4200)}
-function chips(){
-  var defs=[['all','Все'],['simple','По описанию'],['custom','Мой текст'],['voc','С голосом'],['inst','Инструментал']];
-  var box=document.getElementById('muChips');box.innerHTML='';
-  defs.forEach(function(d){
-    var b=document.createElement('button');b.className='mu-chip'+(filter===d[0]?' on':'');b.textContent=d[1];
-    b.onclick=function(){filter=d[0];chips();render()};
-    box.appendChild(b);
-  });
-}
-function match(it){
-  if(filter==='simple'&&it.mode!=='simple')return false;
-  if(filter==='custom'&&it.mode!=='custom')return false;
-  if(filter==='inst'&&!it.instrumental)return false;
-  if(filter==='voc'&&it.instrumental)return false;
-  if(!query)return true;
-  var hay=(it.title+' '+(it.prompt||'')+' '+(it.lyrics||'')+' '+(it.style||'')).toLowerCase();
-  return hay.indexOf(query)>-1;
-}
-function render(){
-  var wall=document.getElementById('muWall');wall.innerHTML='';
-  var list=tape.filter(match);
-  document.getElementById('muEmpty').style.display=list.length?'none':'block';
-  list.forEach(function(it){
-    var c=document.createElement('div');c.className='mu-card';
-    var h='<div class="mu-card-top"><div class="mu-title">'+esc(it.title)+'</div><button class="mu-del" title="Убрать из стены">×</button></div>';
-    h+='<div class="mu-badges"><span class="mu-badge">'+(it.mode==='custom'?'мой текст':'по описанию')+'</span><span class="mu-badge '+(it.instrumental?'inst':'voc')+'">'+(it.instrumental?'инструментал':'с голосом')+'</span>'+(it.mice?'<span class="mu-badge">'+it.mice+'🐭</span>':'')+'</div>';
-    if(it.tracks&&it.tracks.length){
-      it.tracks.forEach(function(tr){
-        h+='<audio controls src="'+esc(tr.url)+'"></audio><div class="mu-tr"><span>'+esc(tr.title)+'</span><a href="'+esc(tr.url)+'" target="_blank" rel="noopener">скачать</a></div>';
-      });
-    }else if(it.status==='working'){
-      h+='<div class="mu-st">Песня ещё готовится… <button class="mu-repoll">проверить сейчас</button></div>';
-    }else if(it.status==='unknown'){
-      h+='<div class="mu-st err">Не распознали адрес статуса. <button class="mu-repoll">попробовать снова</button></div>';
-    }else{
-      h+='<div class="mu-st err">'+esc(it.error||'Генерация не удалась')+' <button class="mu-repoll">повторить опрос</button></div>';
-    }
-    var meta=new Date(it.created).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    h+='<div class="mu-meta">'+meta+(it.prompt?' · '+esc(it.prompt.slice(0,80)):'')+(it.style?' · '+esc(it.style.slice(0,40)):'')+'</div>';
-    c.innerHTML=h;
-    c.querySelector('.mu-del').onclick=function(){tape=tape.filter(function(x){return x.id!==it.id});muSave();render()};
-    var rp=c.querySelector('.mu-repoll');
-    if(rp)rp.onclick=function(){poll(it,true)};
-    wall.appendChild(c);
-  });
-}
-function poll(it,once){
-  fetch('/api/music?taskId='+encodeURIComponent(it.taskId)).then(function(r){return r.json()}).then(function(j){
-    if(j.status==='done'&&j.tracks&&j.tracks.length){
-      it.tracks=j.tracks;it.status='done';
-      if(j.tracks[0]&&j.tracks[0].title)it.title=j.tracks[0].title;
-      muSave();render();toast('Песня готова! Слушай в стене.');
-    }else if(j.status==='done'){
-      it.status='error';it.error=j.note||'Провайдер сказал готово, но ссылок не дал';muSave();render();
-    }else if(j.status==='error'){
-      it.status='error';it.error=j.error||'Генерация не удалась';muSave();render();toast(it.error);
-    }else if(j.status==='unknown'){
-      it.status='unknown';it.debug=j.debug;muSave();render();toast('Не распознали адрес статуса — пришли ответ ассистенту');
-    }else{
-      if(once)toast('Ещё готовится, подожди минуту-другую');
-    }
-  }).catch(function(e){if(once)toast('Сеть мигнула: '+e.message)});
-}
-function startPoll(it){
-  clearInterval(timers[it.id]);
-  var deadline=Date.now()+6*60*1000;
-  timers[it.id]=setInterval(function(){
-    if(Date.now()>deadline){clearInterval(timers[it.id]);return}
-    poll(it,false);
-  },5000);
-}
-chips();render();
-tape.forEach(function(it){if(it.status==='working'&&it.taskId)startPoll(it)});
-document.querySelectorAll('.mu-mode').forEach(function(b){
-  b.onclick=function(){
-    mode=b.dataset.mode;
-    document.querySelectorAll('.mu-mode').forEach(function(x){x.classList.toggle('on',x===b)});
-    document.getElementById('muFSimple').style.display=mode==='simple'?'block':'none';
-    document.getElementById('muFCustom').style.display=mode==='custom'?'block':'none';
-  };
-});
-document.getElementById('muDur').oninput=function(){document.getElementById('muDurLbl').textContent=this.value+' сек'};
-document.getElementById('muSearch').oninput=function(){query=this.value.trim().toLowerCase();render()};
-document.getElementById('muGo').onclick=function(){
-  var body={mode:mode,instrumental:document.getElementById('muInst').checked,style:document.getElementById('muStyle').value.trim()};
-  if(mode==='simple'){
-    body.prompt=document.getElementById('muPrompt').value.trim();
-    if(!body.prompt){toast('Напиши пару слов о будущей песне');return}
-  }else{
-    body.lyrics=document.getElementById('muLyrics').value.trim();
-    body.duration=Number(document.getElementById('muDur').value)||120;
-    if(!body.lyrics&&!body.style){toast('В режиме «спой мой текст» укажи текст или стиль');return}
-  }
-  var btn=this;btn.disabled=true;btn.textContent='Поём… это минуту-две';
-  fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
-    btn.disabled=false;btn.textContent='Создать песню';
-    if(j.error){toast(j.error);return}
-    if(j.tracks&&j.tracks.length){
-      var src0=mode==='simple'?body.prompt:(body.lyrics||body.style);
-      var it0={id:String(Date.now()),taskId:'',mode:mode,instrumental:body.instrumental===true,prompt:body.prompt||'',style:body.style||'',lyrics:body.lyrics||'',title:String((j.tracks[0]&&j.tracks[0].title)||src0).split('\n')[0].slice(0,60)||'Песня',tracks:j.tracks,status:'done',created:Date.now(),mice:j.mice||30};
-      tape.unshift(it0);muSave();render();toast('Песня готова! Слушай в стене.');
-      return;
-    }
-    if(!j.taskId){toast(j.note||'Провайдер ответил неожиданно — пришли скрин ассистенту');return}
-    var src=mode==='simple'?body.prompt:(body.lyrics||body.style);
-    var it={id:String(Date.now()),taskId:j.taskId,mode:mode,instrumental:body.instrumental===true,prompt:body.prompt||'',style:body.style||'',lyrics:body.lyrics||'',title:String(src).split('\n')[0].slice(0,60)||'Песня',tracks:[],status:'working',created:Date.now(),mice:j.mice||30};
-    tape.unshift(it);muSave();render();startPoll(it);
-    toast('Задача принята! Песня готовится минуту-две, карточка уже в стене.');
-  }).catch(function(e){btn.disabled=false;btn.textContent='Создать песню';toast('Не ушло: '+e.message)});
+/* Студия «Музыка»: генерация Suno v6 через Ranvik API.
+   ЦЕНЫ И МОДЕЛИ — правятся одним блоком здесь и в public/music.html (держать в синхроне).
+   Рабочая дверь Ранвика: /v1/audio/speech (страница доков /v1/audio/music устарела и даёт 404).
+   ВАЖНО: customMode посылаем всегда явно. false — Suno сочиняет текст сам по описанию,
+   true — поёт твой текст. Молчание их сервер читает как «пой что дали».
+   ЗАМОК ЗАПУСКА: пока оплаты нет, создаёт только владелец по ADMIN_SECRET (как в generate.js).
+   На боевом запуске заменим этот блок на проверку paymentId через ЮKassa, по домовому образцу. */
+var MICE = {
+  'suno-v6': 30
 };
-// Юридическая мебель виджета (доверие, предупреждение, баннер запуска, оферта, инструкция)
-// на странице музыки живёт под стеной в обычном потоке, а не внутри пилюли.
-function muMoveLegal(){
-  var pill=document.getElementById('muPill');
-  var wrap=document.querySelector('.mu-wrap');
-  if(!pill||!wrap)return;
-  var box=document.getElementById('muLegal');
-  if(!box){
-    box=document.createElement('div');
-    box.id='muLegal';
-    wrap.appendChild(box);
-  }
-  ['trustBlock','contentConfirm','launchBadge','hwInline','agreeWrap'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el&&pill.contains(el))box.appendChild(el);
-  });
+var MODEL = 'suno-v6';
+var BASE = 'https://api.ranvik.ru';
+
+function key() {
+  return process.env.RANVIK_KEY || '';
 }
-window.addEventListener('load',muMoveLegal);
-setTimeout(muMoveLegal,300);
-setTimeout(muMoveLegal,1200);
-</script>
-</body>
-</html>
+
+function str(v, max) {
+  var s = String(v == null ? '' : v).replace(/\r/g, '');
+  return s.slice(0, max || 3000);
+}
+
+async function ranvik(path, method, payload, ms) {
+  var ctrl = new AbortController();
+  var t = setTimeout(function () { ctrl.abort(); }, ms || 30000);
+  try {
+    var r = await fetch(BASE + path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key() },
+      body: payload ? JSON.stringify(payload) : undefined,
+      signal: ctrl.signal
+    });
+    var d = null;
+    try { d = await r.json(); } catch (e) { d = null; }
+    return { code: r.status, ok: r.ok, data: d };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function errMsg(d, code) {
+  if (d && d.error) {
+    if (typeof d.error === 'string') return d.error;
+    return d.error.message || d.error.type || ('HTTP ' + code);
+  }
+  return 'HTTP ' + code;
+}
+
+function pickTracks(d) {
+  var src = null;
+  if (d && Array.isArray(d.data)) src = d.data;
+  else if (d && d.data && Array.isArray(d.data.clips)) src = d.data.clips;
+  else if (d && Array.isArray(d.clips)) src = d.clips;
+  else if (d && Array.isArray(d.audios)) src = d.audios;
+  else if (d && Array.isArray(d.output)) src = d.output;
+  else if (d && Array.isArray(d.result)) src = d.result;
+  if (!src && d) {
+    var one = (d.data && typeof d.data === 'object' && !Array.isArray(d.data)) ? d.data : d;
+    if (one && (one.audio_url || one.audioUrl || one.url || one.audio || one.play_url)) src = [one];
+  }
+  if (!src) return [];
+  var out = [];
+  for (var i = 0; i < src.length; i++) {
+    var it = src[i] || {};
+    var url = it.audio_url || it.audioUrl || it.url || it.audio || it.play_url || '';
+    if (typeof url === 'string' && (url.indexOf('http') === 0 || url.indexOf('data:audio') === 0)) {
+      out.push({ url: url, title: String(it.title || it.name || ('Трек ' + (i + 1))).slice(0, 120), seconds: Number(it.duration || 0) || 0 });
+    }
+  }
+  return out;
+}
+
+function rawStatus(d) {
+  if (!d) return '';
+  var s = d.status || d.state || (d.data && (d.data.status || d.data.state)) || '';
+  return String(s).toLowerCase();
+}
+
+export default async function handler(req, res) {
+  if (!key()) { res.status = 500; return res.json({ error: 'На сервере нет RANVIK_KEY — добавь строку в .env' }); }
+
+  if (req.method === 'POST') {
+    var b = {};
+    try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) {}
+    var isAdmin = !!process.env.ADMIN_SECRET && b.adminPassword === process.env.ADMIN_SECRET;
+    if (!isAdmin) {
+      res.status = 403;
+      return res.json({ code: 'owner-only', error: 'Музыка пока в тестовом режиме: песни создаёт только владелец. Запуск совсем скоро — тогда оплата откроется для всех.' });
+    }
+    var custom = b.mode === 'custom';
+    var prompt = str(b.prompt, 3000).trim();
+    var style = str(b.style, 1000).trim();
+    var lyrics = str(b.lyrics, 5000).trim();
+    var instrumental = b.instrumental === true;
+    if (custom) {
+      if (!lyrics && !style) { res.status = 400; return res.json({ error: 'В режиме «спой мой текст» укажи текст песни или стиль' }); }
+    } else {
+      if (!prompt) { res.status = 400; return res.json({ error: 'Напиши пару слов о будущей песне' }); }
+    }
+    var payload = { model: MODEL, instrumental: instrumental, customMode: custom };
+    if (prompt) payload.prompt = prompt;
+    if (style) payload.style = style;
+    if (custom) {
+      if (lyrics) payload.lyrics = lyrics;
+      var dur = Number(b.duration) || 120;
+      if (dur < 30) dur = 30;
+      if (dur > 240) dur = 240;
+      payload.duration = dur;
+    }
+    var r = await ranvik('/v1/audio/speech', 'POST', payload, 240000);
+    if (!r.ok) { res.status = 502; return res.json({ error: errMsg(r.data, r.code) }); }
+    var tracks = pickTracks(r.data);
+    if (tracks.length) { res.status = 200; return res.json({ status: 'done', tracks: tracks, mice: MICE[MODEL] || 0 }); }
+    if (r.data && r.data.id) { res.status = 200; return res.json({ taskId: String(r.data.id), status: String(r.data.status || 'queued'), mice: MICE[MODEL] || 0 }); }
+    console.log('[music] неожиданный ответ создания Ranvik:', JSON.stringify(r.data).slice(0, 500));
+    res.status = 200;
+    return res.json({ status: 'unknown', note: 'Провайдер ответил неожиданно — смотри журнал сервера', debug: { keys: Object.keys(r.data || {}) } });
+  }
+
+  if (req.method === 'GET') {
+    var id = String((req.query && req.query.taskId) || '').trim();
+    if (!/^[\w.-]+$/.test(id)) { res.status = 400; return res.json({ error: 'Нет taskId' }); }
+    var tries = ['/v1/audio/speech/' + id, '/v1/tasks/' + id, '/v1/audio/music/' + id];
+    var debug = [];
+    for (var i = 0; i < tries.length; i++) {
+      var q = await ranvik(tries[i], 'GET', null);
+      debug.push({ path: tries[i], code: q.code });
+      if (q.ok && q.data) {
+        var st = rawStatus(q.data);
+        var tr = pickTracks(q.data);
+        if (/fail|error|reject/.test(st)) { res.status = 200; return res.json({ status: 'error', error: errMsg(q.data, q.code) || 'Генерация не удалась', rawStatus: st }); }
+        if (tr.length) { res.status = 200; return res.json({ status: 'done', tracks: tr, rawStatus: st }); }
+        if (/succeed|complet|done|finish/.test(st)) { res.status = 200; return res.json({ status: 'done', tracks: [], rawStatus: st, note: 'Провайдер сказал готово, но ссылок не дал', debug: debug }); }
+        res.status = 200; return res.json({ status: 'working', rawStatus: st || 'queued' });
+      }
+    }
+    res.status = 200;
+    return res.json({ status: 'unknown', debug: debug, note: 'Не распознали адрес статуса — пришли этот ответ ассистенту' });
+  }
+
+  res.status = 405; return res.json({ error: 'Метод не поддерживается' });
+}
