@@ -35,7 +35,7 @@ audio{width:100%;margin:6px 0 2px;height:38px}
 .mu-modes{display:flex;gap:8px;margin-bottom:10px}
 .mu-mode{flex:1;background:#1c1c24;border:1px solid #2c2c36;color:#bbb;border-radius:12px;padding:9px 10px;cursor:pointer;font-size:13px}
 .mu-mode.on{background:#2b2b36;color:#fff;border-color:#5a5a6a}
-.mu-pill input[type=text],.mu-pill textarea,.mu-pill input[type=password]{width:100%;box-sizing:border-box;background:#101014;border:1px solid #26262e;color:#eee;border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none;font-family:inherit;font-size:14px}
+.mu-pill input[type=text],.mu-pill textarea{width:100%;box-sizing:border-box;background:#101014;border:1px solid #26262e;color:#eee;border-radius:12px;padding:10px 12px;margin-bottom:8px;outline:none;font-family:inherit;font-size:14px}
 .mu-pill textarea{min-height:84px;resize:vertical}
 .mu-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .mu-toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:#9a9ab0;cursor:pointer}
@@ -47,9 +47,6 @@ audio{width:100%;margin:6px 0 2px;height:38px}
 .mu-go{background:#e8e8ee;color:#111;border:none;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer}
 .mu-go:disabled{opacity:.5;cursor:default}
 .mu-note{font-size:11px;color:#66667a;margin-top:8px}
-.mu-owner{display:none;gap:8px;align-items:center;margin-top:10px}
-.mu-owner input{flex:1;margin-bottom:0}
-.mu-owner .mu-go{padding:9px 16px;font-size:13px}
 #muToast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1e1e26;border:1px solid #3a3a46;color:#eee;border-radius:12px;padding:10px 18px;font-size:14px;display:none;z-index:99;max-width:90vw}
 #muLegal{margin:18px 0 0;display:flex;flex-direction:column;gap:12px}
 #muLegal .launchBadge{margin:0}
@@ -89,10 +86,6 @@ audio{width:100%;margin:6px 0 2px;height:38px}
     <button class="mu-go" id="muGo">Создать песню</button>
   </div>
   <div class="mu-note">Оплата в тестовом режиме не берётся. Генерация идёт минуту-две, карточка появится в стене и доготовится сама.</div>
-  <div class="mu-owner" id="muOwner">
-    <input type="password" id="muPw" placeholder="Админ-пароль владельца (живёт до закрытия вкладки)" autocomplete="off">
-    <button class="mu-go" id="muPwGo" type="button">Открыть доступ</button>
-  </div>
 </div>
 <script src="/help-widget.js"></script>
 <script>
@@ -100,7 +93,6 @@ var TAPE='seedgen_music_tape';
 function muLoad(){try{var t=JSON.parse(localStorage.getItem(TAPE));return Array.isArray(t)?t:[]}catch(e){return[]}}
 function muSave(){localStorage.setItem(TAPE,JSON.stringify(tape))}
 var tape=muLoad(),mode='simple',filter='all',query='',timers={};
-function adminPw(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=document.getElementById('muToast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},4200)}
 function chips(){
@@ -186,17 +178,8 @@ document.querySelectorAll('.mu-mode').forEach(function(b){
 });
 document.getElementById('muDur').oninput=function(){document.getElementById('muDurLbl').textContent=this.value+' сек'};
 document.getElementById('muSearch').oninput=function(){query=this.value.trim().toLowerCase();render()};
-document.getElementById('muPwGo').onclick=function(){
-  var v=document.getElementById('muPw').value.trim();
-  if(!v){toast('Введи админ-пароль владельца');return}
-  try{sessionStorage.setItem('yk_admin_pw',v);}catch(e){}
-  document.getElementById('muPw').value='';
-  document.getElementById('muOwner').style.display='none';
-  toast('Доступ открыт в этой вкладке. Жми «Создать песню».');
-};
 document.getElementById('muGo').onclick=function(){
   var body={mode:mode,instrumental:document.getElementById('muInst').checked,style:document.getElementById('muStyle').value.trim()};
-  if(adminPw())body.adminPassword=adminPw();
   if(mode==='simple'){
     body.prompt=document.getElementById('muPrompt').value.trim();
     if(!body.prompt){toast('Напиши пару слов о будущей песне');return}
@@ -208,11 +191,6 @@ document.getElementById('muGo').onclick=function(){
   var btn=this;btn.disabled=true;btn.textContent='Поём… это минуту-две';
   fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
     btn.disabled=false;btn.textContent='Создать песню';
-    if(j.code==='owner-only'){
-      document.getElementById('muOwner').style.display='flex';
-      toast(j.error);
-      return;
-    }
     if(j.error){toast(j.error);return}
     if(j.tracks&&j.tracks.length){
       var src0=mode==='simple'?body.prompt:(body.lyrics||body.style);
