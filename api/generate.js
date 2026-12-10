@@ -15,33 +15,44 @@ async function failPaid(res, status, msg, paymentId, isAdmin) {
 // === МАППИНГ ВИДЕО-МОДЕЛЕЙ (актуальные id каталога CometAPI) ===
 const MODELS = {
   'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30, apiModel: 'wan3.0' },
-  'kling-standard': { name: 'Kling', basePrice: 129, perSecond: 15, maxDuration: 10, apiModel: 'kling_video' },
   'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'doubao-seedance-2-0' },
   'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5' }
 };
 
-// === TTS ГОЛОСА (OpenAI через CometAPI) ===
+// === TTS ГОЛОСА: Gemini нативно (OpenAI tts-1 на CometAPI отдаёт 503) ===
 const TTS_VOICES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
-const TTS_MODEL = 'tts-1';
+const GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+const GEMINI_VOICE_MAP = { alloy: 'Kore', echo: 'Puck', fable: 'Charon', onyx: 'Fenrir', nova: 'Aoede', shimmer: 'Leda' };
 const MAX_TEXT_CHARS = 480;
 
 // === МОДЕЛИ КАРТИНОК ===
-// Gemini-семейство — нативный формат generateContent (правка через inlineData)
 const GEMINI_IMAGE_MODELS = {
   'nano-banana': 'gemini-3.1-flash-image-preview',
   'nano-banana-2': 'gemini-3.1-flash-image-preview',
   'nano-banana-2.1': 'gemini-nano-banana-2.1'
 };
-// Остальные — OpenAI-совместимый формат (генерация: /v1/images/generations, правка: /v1/images/edits)
 const OPENAI_IMAGE_MODELS = {
-  'kling-image': 'kling_image',
   'gpt-image-1.5': 'gpt-image-1.5',
   'grok-image': 'grok-imagine-image-2.0',
-  'qwen-image': 'qwen-image-3.0',
-  'gen4-image': 'gen4_image'
+  'qwen-image': 'qwen-image-3.0'
 };
 const IMAGE_ASPECTS = { '1:1': '1:1', '16:9': '16:9', '9:16': '9:16', '4:3': '4:3', '3:4': '3:4' };
 const SIZE_BY_ASPECT = { '1:1': '1024x1024', '16:9': '1024x576', '9:16': '576x1024', '4:3': '1024x768', '3:4': '768x1024' };
+
+const ORIGIN = 'https://www.yoshkin-kot.online';
+const RANVIK_BASE = 'https://api.ranvik.ru';
+
+// Кладём буфер на нашу полку и возвращаем полную публичную ссылку (Ranvik принимает только URL/UUID/base64).
+async function shelfPut(buf, mime, name) {
+  const r = await fetch('http://127.0.0.1:3000/api/upload?put=1&name=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(mime), {
+    method: 'POST',
+    headers: { 'Content-Type': mime },
+    body: buf
+  });
+  const d = await r.json();
+  if (!r.ok || !d.url) throw new Error('полка не приняла файл для аватара');
+  return d.url.indexOf('http') === 0 ? d.url : ORIGIN + d.url;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -64,7 +75,7 @@ export default async function handler(req, res) {
     const prompt = String(body.prompt || '').trim();
     if (!prompt) return res.status(400).json({ error: 'Нужен промпт' });
 
-    const modelKey = body.model || 'kling-image';
+    const modelKey = body.model || 'gpt-image-1.5';
     const aspect = IMAGE_ASPECTS[body.aspect] || '1:1';
     let count = parseInt(body.count, 10);
     if (!(count >= 1) || count > 4) count = 1;
@@ -88,7 +99,6 @@ export default async function handler(req, res) {
       return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
     }
 
-    // Разбираем свою картинку для правки (если пришла)
     let ref = null;
     if (typeof body.refImage === 'string' && body.refImage.length > 100) {
       let b64 = body.refImage, mime = 'image/jpeg';
@@ -106,7 +116,6 @@ export default async function handler(req, res) {
     }
 
     try {
-      // --- Gemini-семейство: generateContent, правка через inlineData ---
       if (GEMINI_IMAGE_MODELS[modelKey]) {
         const modelId = GEMINI_IMAGE_MODELS[modelKey];
         const baseParts = [{ text: prompt }];
@@ -140,20 +149,17 @@ export default async function handler(req, res) {
         return res.json({ images: results.map(x => x.data), mime: results[0].mime, model: modelKey });
       }
 
-      // --- OpenAI-совместимые модели ---
       if (!OPENAI_IMAGE_MODELS[modelKey]) return res.status(400).json({ error: 'Неизвестная модель картинки' });
       const apiModel = OPENAI_IMAGE_MODELS[modelKey];
       const sizeStr = SIZE_BY_ASPECT[aspect] || '1024x1024';
 
       if (ref) {
-        // ПРАВКА: /v1/images/edits (multipart)
         const fd = new FormData();
         fd.append('model', apiModel);
         fd.append('image', new Blob([ref.buffer], { type: ref.mime }), 'image.' + (ref.mime.indexOf('png') !== -1 ? 'png' : (ref.mime.indexOf('webp') !== -1 ? 'webp' : 'jpg')));
         fd.append('prompt', prompt);
         fd.append('n', String(count));
         fd.append('size', sizeStr);
-        fd.append('response_format', 'b64_json');
         const r = await fetch('https://api.cometapi.com/v1/images/edits', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + key },
@@ -167,11 +173,10 @@ export default async function handler(req, res) {
         return res.json({ images: imgs.map(x => x.b64_json), mime: 'image/png', model: modelKey });
       }
 
-      // ГЕНЕРАЦИЯ С НУЛЯ: /v1/images/generations (JSON)
       const r = await fetch('https://api.cometapi.com/v1/images/generations', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: apiModel, prompt: prompt, n: count, size: sizeStr, response_format: 'b64_json' })
+        body: JSON.stringify({ model: apiModel, prompt: prompt, n: count, size: sizeStr })
       });
       const data = await r.json();
       if (!r.ok) return failPaid(res, 502, 'Модель отказала: ' + ((data && data.error && data.error.message) || 'попробуй ещё раз'), paymentId, isAdmin);
@@ -273,7 +278,7 @@ export default async function handler(req, res) {
   if (!isAdmin && paymentId) {
     const TASK_SERVICES = { text2video: true, animate: true, motion: true, lipsync: true, avatar: true };
     if (TASK_SERVICES[service] && rec && rec.taskId) {
-      return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true });
+      return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
     }
     if ((service === 'toon' || service === 'cartoon') && rec && (rec.toonCalls || 0) >= 3) {
       return res.status(403).json({ error: 'Лимит попыток создания арта для этой оплаты исчерпан — напиши в поддержку, поможем' });
@@ -324,18 +329,28 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Неизвестный голос. Доступны: ' + TTS_VOICES.join(', ') });
     }
     try {
-      const ttsRes = await fetch('https://api.cometapi.com/v1/audio/speech', {
+      const ttsRes = await fetch('https://api.cometapi.com/v1beta/models/' + GEMINI_TTS_MODEL + ':generateContent', {
         method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: TTS_MODEL, voice: voicePick, input: voiceText, response_format: 'mp3' })
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Say naturally: ' + voiceText }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_VOICE_MAP[voicePick] || 'Kore' } } }
+          }
+        })
       });
+      const td = await ttsRes.json();
       if (!ttsRes.ok) {
-        const errTxt = await ttsRes.text().catch(() => '');
-        return failPaid(res, 502, 'Не удалось озвучить текст: ' + (errTxt.slice(0, 80) || 'ошибка API'), paymentId, isAdmin);
+        return failPaid(res, 502, 'Не удалось озвучить текст: ' + ((td && td.error && td.error.message) || 'ошибка API'), paymentId, isAdmin);
       }
-      const audioBuf = Buffer.from(await ttsRes.arrayBuffer());
+      const parts = td.candidates && td.candidates[0] && td.candidates[0].content && td.candidates[0].content.parts;
+      let inline = null;
+      if (parts) for (let i = 0; i < parts.length; i++) if (parts[i].inlineData && parts[i].inlineData.data) { inline = parts[i].inlineData; break; }
+      if (!inline) return failPaid(res, 502, 'Не удалось озвучить текст: пустой ответ', paymentId, isAdmin);
+      const audioBuf = Buffer.from(inline.data, 'base64');
       if (audioBuf.length < 500) return failPaid(res, 502, 'Не удалось озвучить текст: пустой ответ', paymentId, isAdmin);
-      aud = { mime: 'audio/mpeg', buffer: audioBuf };
+      aud = { mime: inline.mimeType || 'audio/wav', buffer: audioBuf };
     } catch (e) {
       return failPaid(res, 502, 'Не удалось озвучить текст: ' + (e && e.message ? e.message : 'сетевая ошибка'), paymentId, isAdmin);
     }
@@ -466,16 +481,56 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       return res.json({ image: finalImage.data, mime: finalImage.mimeType || 'image/png' });
     }
 
+    // === АВАТАР: Ranvik kling-avatar-20 (CometAPI Kling не обслуживает наш тариф) ===
+    if (service === 'avatar') {
+      const rk = process.env.RANVIK_KEY;
+      if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для аватара', paymentId, isAdmin);
+      const ts = Date.now();
+      let imgUrl, audUrl;
+      try {
+        imgUrl = await shelfPut(img.buffer, img.mime, 'avatar-img-' + ts + '.jpg');
+        audUrl = await shelfPut(aud.buffer, aud.mime, 'avatar-aud-' + ts + '.wav');
+      } catch (e) {
+        return failPaid(res, 502, 'Не удалось подготовить файлы аватара: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
+      }
+      const rr = await fetch(RANVIK_BASE + '/v1/videos/generations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rk },
+        body: JSON.stringify({
+          model: 'kling-avatar-20',
+          positivePrompt: prompt || 'The character on the image speaks naturally with living facial expressions and gentle head movements',
+          numberResults: 1,
+          outputFormat: 'MP4',
+          outputQuality: 95,
+          inputs: { image: imgUrl, audio: audUrl },
+          safety: { checkContent: false }
+        })
+      });
+      const rd = await rr.json().catch(function () { return null; });
+      if (!rr.ok || !rd || !rd.id) {
+        const em = (rd && rd.error && (rd.error.message || rd.error)) || ('HTTP ' + rr.status);
+        return failPaid(res, 502, 'Аватар не создан: ' + em, paymentId, isAdmin);
+      }
+      if (!isAdmin && paymentId) {
+        const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
+        r2.taskId = String(rd.id);
+        r2.service = service;
+        r2.provider = 'ranvik';
+        r2.seconds = seconds;
+        r2.voiceMode = voiceMode;
+        if (voiceMode === 'text') { r2.voice = voicePick; r2.textLen = voiceText.length; }
+        if (paidAmount !== null) r2.amount = paidAmount;
+        r2.createdAt = Date.now();
+        await writeLedger(ledger);
+      }
+      return res.json({ taskId: String(rd.id), provider: 'ranvik', upscale: false });
+    }
+
     const form = new FormData();
     form.append('seconds', String(seconds));
     form.append('size', size);
 
-    if (service === 'avatar') {
-      form.append('model', 'kling_avatar_image2video');
-      form.append('image', new Blob([img.buffer], { type: img.mime }), 'photo.jpg');
-      form.append('audio', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
-      form.append('mode', 'std');
-    } else if (service === 'animate') {
+    if (service === 'animate') {
       var images2 = [img].concat(refs);
       form.append('model', model);
       const enhancedPrompt = await enhancePromptText(prompt || 'The scene comes alive: natural smooth motion, gentle camera movement', images2.length, !!refVid, !!refAud);
@@ -486,14 +541,15 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       if (refVid) form.append('reference_videos', new Blob([refVid.buffer], { type: refVid.mime }), 'motionref.mp4');
       if (refAud) form.append('reference_audios', new Blob([refAud.buffer], { type: refAud.mime }), 'soundref.mp3');
     } else if (service === 'motion') {
-      form.append('model', 'kling_video_motion_control');
-      form.append('prompt', prompt || 'The character from the image performs the exact same movements and speech as in the reference video');
+      form.append('model', model);
+      form.append('prompt', prompt || 'The character from the image performs the exact same movements as in the reference video');
       form.append('input_reference', new Blob([img.buffer], { type: img.mime }), 'photo.jpg');
-      form.append('video_reference', new Blob([vid.buffer], { type: vid.mime }), 'motion.mp4');
+      form.append('reference_videos', new Blob([vid.buffer], { type: vid.mime }), 'motion.mp4');
     } else if (service === 'lipsync') {
-      form.append('model', 'kling_advanced_lip_sync');
-      form.append('video', new Blob([vid.buffer], { type: vid.mime }), 'video.mp4');
-      form.append('audio', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
+      form.append('model', model);
+      form.append('prompt', prompt || 'The person in the video speaks the words from the audio, lips synchronized');
+      form.append('reference_videos', new Blob([vid.buffer], { type: vid.mime }), 'video.mp4');
+      form.append('reference_audios', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
     } else {
       form.append('model', selectedModel.apiModel);
       const enhancedPrompt = await enhancePromptText(prompt, refs.length, !!refVid, !!refAud);
@@ -523,20 +579,14 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       r2.quality = quality;
       r2.model = modelKey;
       r2.enhancePrompt = enhancePrompt;
-      if (service === 'avatar') {
-        r2.voiceMode = voiceMode;
-        if (voiceMode === 'text') {
-          r2.voice = voicePick;
-          r2.textLen = voiceText.length;
-        }
-      }
+      r2.provider = 'cometapi';
       if (paidAmount !== null) r2.amount = paidAmount;
       r2.upscale = quality === '1080p';
       r2.createdAt = Date.now();
       await writeLedger(ledger);
     }
 
-    return res.json({ taskId: taskId, upscale: quality === '1080p' });
+    return res.json({ taskId: taskId, provider: 'cometapi', upscale: quality === '1080p' });
   } catch (e) {
     return failPaid(res, 500, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
   }
@@ -571,6 +621,14 @@ async function resolveMedia(value, kind) {
     }
     if (typeof value === 'string' && value.startsWith('http')) {
       const r = await fetch(value);
+      if (!r.ok) return { error: 'Не удалось загрузить файл' };
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (buf.length > limits[kind]) return { error: tooBigMsg(kind) };
+      const ct = r.headers.get('content-type') || (kind === 'image' ? 'image/jpeg' : kind === 'video' ? 'video/mp4' : 'audio/mpeg');
+      return { mime: ct.split(';')[0], buffer: buf };
+    }
+    if (typeof value === 'string' && value.startsWith('/')) {
+      const r = await fetch(ORIGIN + value);
       if (!r.ok) return { error: 'Не удалось загрузить файл' };
       const buf = Buffer.from(await r.arrayBuffer());
       if (buf.length > limits[kind]) return { error: tooBigMsg(kind) };
