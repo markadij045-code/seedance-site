@@ -534,6 +534,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
     }
 
     // === HAPPYWAN: Ranvik happywan, размеры парами width×height, до 45 сек, родные 1080p ===
+    // Важно: inputs отправляем только с непустыми массивами (доки: min 1), иначе поле отсутствует.
     if (selectedModel.provider === 'ranvik' && (service === 'text2video' || service === 'animate')) {
       const rk = process.env.RANVIK_KEY;
       if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для HappyWan', paymentId, isAdmin);
@@ -552,23 +553,28 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
         return failPaid(res, 502, 'Не удалось подготовить референсы: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
       }
       const enhanced = await enhancePromptText(prompt || 'The scene comes alive: natural smooth motion, gentle camera movement', imagesIn.length, !!refVid, !!refAud);
+      const inputs = {};
+      if (refImages.length) inputs.referenceImages = refImages;
+      if (refVideos.length) inputs.referenceVideos = refVideos;
+      if (refAudios.length) inputs.referenceAudios = refAudios;
+      const payload = {
+        model: 'happywan',
+        positivePrompt: enhanced,
+        width: parseInt(wh[0], 10),
+        height: parseInt(wh[1], 10),
+        duration: seconds,
+        numberResults: 1,
+        outputType: 'URL',
+        outputFormat: 'MP4',
+        outputQuality: 95,
+        settings: { audio: true, operation: 'reference' },
+        safety: { blockContent: false }
+      };
+      if (Object.keys(inputs).length) payload.inputs = inputs;
       const rr = await fetch(RANVIK_BASE + '/v1/videos/generations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rk },
-        body: JSON.stringify({
-          model: 'happywan',
-          positivePrompt: enhanced,
-          width: parseInt(wh[0], 10),
-          height: parseInt(wh[1], 10),
-          duration: seconds,
-          numberResults: 1,
-          outputType: 'URL',
-          outputFormat: 'MP4',
-          outputQuality: 95,
-          settings: { audio: true, operation: 'reference' },
-          inputs: { referenceImages: refImages, referenceVideos: refVideos, referenceAudios: refAudios },
-          safety: { blockContent: false }
-        })
+        body: JSON.stringify(payload)
       });
       const rd = await rr.json().catch(function () { return null; });
       if (!rr.ok || !rd || !rd.id) {
