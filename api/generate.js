@@ -534,7 +534,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
     }
 
     // === HAPPYWAN: Ranvik happywan, размеры парами width×height, до 45 сек, родные 1080p ===
-    // Важно: inputs отправляем только с непустыми массивами (доки: min 1), иначе поле отсутствует.
+    // inputs — только непустые массивы (доки: min 1); operation reference — только когда референсы есть.
     if (selectedModel.provider === 'ranvik' && (service === 'text2video' || service === 'animate')) {
       const rk = process.env.RANVIK_KEY;
       if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для HappyWan', paymentId, isAdmin);
@@ -557,6 +557,9 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       if (refImages.length) inputs.referenceImages = refImages;
       if (refVideos.length) inputs.referenceVideos = refVideos;
       if (refAudios.length) inputs.referenceAudios = refAudios;
+      const hasRefs = Object.keys(inputs).length > 0;
+      const settings = { audio: true };
+      if (hasRefs) settings.operation = 'reference';
       const payload = {
         model: 'happywan',
         positivePrompt: enhanced,
@@ -567,10 +570,10 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
         outputType: 'URL',
         outputFormat: 'MP4',
         outputQuality: 95,
-        settings: { audio: true, operation: 'reference' },
+        settings: settings,
         safety: { blockContent: false }
       };
-      if (Object.keys(inputs).length) payload.inputs = inputs;
+      if (hasRefs) payload.inputs = inputs;
       const rr = await fetch(RANVIK_BASE + '/v1/videos/generations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rk },
