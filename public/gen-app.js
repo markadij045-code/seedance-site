@@ -4,11 +4,9 @@ function toggleSidebar(){
 }
 
 var MODELS={
- 'kling-standard':{name:'Kling',base:129,per:15,max:10,api:'kling-video',qualities:{'480p':0,'720p':200,'1080p':300}},
- 'minimax-h3':{name:'MiniMax H3',base:149,per:15,max:15,api:'minimax-h3',qualities:{'768p':0,'2K':150}},
- 'seedance-2.0':{name:'Seedance 2.0',base:129,per:15,max:15,api:'seedance-2-0',qualities:{'480p':0,'720p':200,'1080p':300}},
- 'seedance-2.5':{name:'Seedance 2.5',base:199,per:30,max:30,api:'seedance-2-5',qualities:{'480p':0,'720p':200,'1080p':300}},
- 'wan-3.0':{name:'Wan 3.0',base:99,per:10,max:30,api:'wan-3.0',qualities:{'480p':0,'720p':200,'1080p':300}}
+ 'wan-3.0':{name:'HappyWan',base:99,per:10,max:45,api:'wan-3.0',provider:'ranvik',qualities:{'480p':0,'720p':200,'1080p':300}},
+ 'seedance-2.0':{name:'Seedance 2.0',base:129,per:15,max:15,api:'seedance-2-0',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300}},
+ 'seedance-2.5':{name:'Seedance 2.5',base:199,per:30,max:30,api:'seedance-2-5',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300}}
 };
 var STYLES={
  'real':{name:'Реализм',ico:'🎥',desc:'Живая картинка как съёмка на камеру: фактура, свет, дыхание кадра.'},
@@ -180,22 +178,15 @@ function openTileMenu(id,rect){
   var m=ensureTileMenu();
   m.innerHTML=
     '<div class="item"><button type="button" data-k="dl">📥 Скачать</button></div>'
-    +'<div class="item"><button type="button" data-par="use">🎯 Использовать в…<span class="ar">▸</span></button><div class="fly">'
-    +'<button type="button" data-k="ref">В референсы этой студии</button>'
-    +'<button type="button" data-k="mo">В моушен<span class="sn">скоро</span></button>'
-    +'<button type="button" data-k="ls">В липсинк<span class="sn">скоро</span></button>'
-    +'</div></div>'
+    +'<div class="item"><button type="button" data-k="ref">🎯 В референсы этой студии</button></div>'
     +'<div class="item"><button type="button" data-k="del" class="danger">✕ Убрать</button></div>';
   m.classList.add('open');
   var mw=230, top=rect.bottom+6, left=rect.right-mw;
   if(left<8) left=8;
-  if(top+170>window.innerHeight-8) top=Math.max(8,rect.top-170);
+  if(top+140>window.innerHeight-8) top=Math.max(8,rect.top-140);
   m.style.top=top+'px'; m.style.left=left+'px';
   m.querySelectorAll('[data-k]').forEach(function(b){
     b.addEventListener('click',function(){ var k=b.getAttribute('data-k'); closeTileMenu(); tileAction(k,id); });
-  });
-  m.querySelectorAll('[data-par]').forEach(function(b){
-    b.addEventListener('click',function(e){ e.stopPropagation(); b.parentNode.classList.toggle('open'); });
   });
 }
 function probeMediaUrl(url,maxSec,cb){
@@ -206,7 +197,6 @@ function probeMediaUrl(url,maxSec,cb){
 function tileAction(k,id){
   var t=tapeFind(id); if(!t) return;
   if(k==='dl'){ var a=document.createElement('a'); a.href=t.url; a.download='yoshkin-'+t.id+'.mp4'; document.body.appendChild(a); a.click(); a.remove(); return; }
-  if(k==='mo'||k==='ls'){ setStatus('Скоро: страницы учатся принимать видео со стены'); setTimeout(function(){ setStatus(''); },4000); return; }
   if(k==='ref'){
     if(refVideo){ setStatus('Видео-референс уже занят — сними его крестиком, если хочешь заменить'); setTimeout(function(){ setStatus(''); },4000); return; }
     probeMediaUrl(t.url,MAXVIDSEC,function(sec){
@@ -339,7 +329,7 @@ function mountModelPop(){
     el.addEventListener('click',function(){
       var prev=snap();
       modelKey=el.getAttribute('data-model');
-      var cap=Math.min(30,model().max);
+      var cap=model().max;
       if(seconds>cap) seconds=cap;
       fixQuality();
       actSnap(prev);
@@ -410,7 +400,7 @@ function mountFqPop(){
 }
 
 function durPopHTML(){
-  var cap=Math.min(30,model().max);
+  var cap=model().max;
   return '<div class="pu-lbl">Длительность · лимит модели '+model().max+' сек</div>'
     +'<div class="pu-dur"><input type="range" id="puRange" min="5" max="'+cap+'" step="1" value="'+seconds+'"><span id="puVal">'+seconds+' сек</span></div>';
 }
@@ -646,14 +636,17 @@ function callGenerate(pid){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.error){ throw new Error(d.error); }
-      try{ localStorage.setItem('seedgen_gen_task_'+pid,d.taskId); }catch(e){}
-      poll(d.taskId);
+      var prov=d.provider||'cometapi';
+      try{ localStorage.setItem('seedgen_gen_task_'+pid,JSON.stringify({taskId:d.taskId,provider:prov})); }catch(e){}
+      poll(d.taskId,prov);
     })
     .catch(function(e){ if(rz) RZ.error(rz,e.message); setStatus(''); stage='setup'; updateSteps(); updateSend(); });
 }
-function poll(taskId){
+function poll(taskId,provider){
   var timer=setInterval(function(){
-    fetch('/api/status?taskId='+encodeURIComponent(taskId))
+    var url='/api/status?taskId='+encodeURIComponent(taskId);
+    if(provider) url+='&provider='+encodeURIComponent(provider);
+    fetch(url)
       .then(function(r){ return r.json(); })
       .then(function(d){
         if(d.status==='succeeded'){
@@ -704,8 +697,20 @@ sendBtn.addEventListener('click',payClick);
   var pid=new URLSearchParams(window.location.search).get('paymentId');
   if(!pid) return;
   activePaymentId=pid; paidSeen=true;
-  var savedTask=localStorage.getItem('seedgen_gen_task_'+pid);
-  if(savedTask){ stage='gen'; updateSteps(); updateSend(); if(rz) RZ.work(rz,{aspect:orientation}); poll(savedTask); return; }
+  var savedRaw=localStorage.getItem('seedgen_gen_task_'+pid);
+  if(savedRaw){
+    try{
+      var saved=JSON.parse(savedRaw);
+      stage='gen'; updateSteps(); updateSend(); if(rz) RZ.work(rz,{aspect:orientation});
+      poll(saved.taskId,saved.provider||'cometapi');
+      return;
+    }catch(e){
+      // старый формат — пробуем как строку
+      stage='gen'; updateSteps(); updateSend(); if(rz) RZ.work(rz,{aspect:orientation});
+      poll(savedRaw,'cometapi');
+      return;
+    }
+  }
   setStatus('Проверяем оплату...');
   fetch('/api/check-payment?paymentId='+encodeURIComponent(pid))
     .then(function(r){ return r.json(); })
