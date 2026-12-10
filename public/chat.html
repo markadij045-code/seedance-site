@@ -142,9 +142,8 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
   <a href="/gen.html" title="Создать видео">🎬</a>
   <a href="/images.html" title="Картинки и правка">🖼</a>
   <a href="/avatar.html" title="Говорящий аватар">🗣</a>
-  <a href="/motion.html" title="Моушен контроль">🕺</a>
-  <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
   <a href="/chat.html" class="on" title="Чат с моделями">💬</a>
+  <a href="/music.html" title="Музыка">🎵</a>
   <span class="rspacer"></span>
   <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
   <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
@@ -166,6 +165,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
       <a href="/gen.html">Создать видео</a>
       <a href="/images.html">Картинки</a>
       <a href="/chat.html">Чат</a>
+      <a href="/music.html">Музыка</a>
       <a href="/prices.html">Цены</a>
       <a href="/help.html">Помощь</a>
     </nav>
@@ -182,9 +182,8 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
   <a href="/gen.html">Создать видео</a>
   <a href="/images.html">Картинки и правка</a>
   <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
   <a href="/chat.html">Чат с моделями</a>
+  <a href="/music.html">Музыка</a>
   <a href="/examples.html">Примеры</a>
   <a href="/prices.html">Цены</a>
   <a href="/help.html">Помощь</a>
@@ -222,7 +221,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
     <div class="popup" id="popMenu"></div>
   </div>
 
-  <div class="rolehint">💡 Модели пишут промты и сценарии для твоих генераций, разбирают картинки-референсы и отвечают на вопросы. Средняя — для повседневного, сильная — для сложного. · <a href="/help.html">Помощь →</a></div>
+  <div class="rolehint">💡 Модели пишут промты и сценарии для твоих генераций, разбирают картинки-референзы и отвечают на вопросы. Средняя — для повседневного, сильная — для сложного. · <a href="/help.html">Помощь →</a></div>
 
   <div id="status"></div>
 
@@ -285,6 +284,8 @@ function toggleSidebar(){
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('sidebarBackdrop').classList.toggle('open');
 }
+
+function adminPw(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}}
 
 /* ЦЕНЫ И МОДЕЛИ — правится одним блоком здесь и в api/chat.js */
 var MODELS=[
@@ -426,10 +427,13 @@ function send(){
   busy=true;sendBtn.disabled=true;
   saveDialogs();renderWall();renderThread();pushTyping();saveDraft();
   setStatus('');
-  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:curModel,messages:d.messages.slice(-24).map(function(m){return {role:m.r,content:m.c};})})})
+  var reqBody={model:curModel,messages:d.messages.slice(-24).map(function(m){return {role:m.r,content:m.c};})};
+  if(adminPw())reqBody.adminPassword=adminPw();
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reqBody)})
     .then(function(r){return r.json();})
     .then(function(res){
       popTyping();
+      if(res.code==='owner-only'){showToast(res.error);busy=false;sendBtn.disabled=false;return;}
       if(res.error)throw new Error(res.error);
       d.messages.push({r:'a',c:res.reply,model:res.model||curModel,ts:Date.now()});
       d.ts=Date.now();
