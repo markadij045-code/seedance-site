@@ -12,11 +12,13 @@ async function failPaid(res, status, msg, paymentId, isAdmin) {
   return res.status(status).json({ error: msg });
 }
 
-// === МАППИНГ ВИДЕО-МОДЕЛЕЙ (актуальные id каталога CometAPI) ===
+// === МАППИНГ ВИДЕО-МОДЕЛЕЙ ===
+// HappyWan (Alibaba Wan) живёт на Ranvik: принимает всю лестницу размеров включая 480p и до 45 сек.
+// Seedance остаётся на CometAPI.
 const MODELS = {
-  'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30, apiModel: 'wan3.0' },
-  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'doubao-seedance-2-0' },
-  'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5' }
+  'wan-3.0': { name: 'HappyWan', basePrice: 99, perSecond: 10, maxDuration: 45, apiModel: 'happywan', provider: 'ranvik' },
+  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'doubao-seedance-2-0', provider: 'cometapi' },
+  'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5', provider: 'cometapi' }
 };
 
 // === TTS ГОЛОСА: Gemini нативно (OpenAI tts-1 на CometAPI отдаёт 503) ===
@@ -42,7 +44,14 @@ const SIZE_BY_ASPECT = { '1:1': '1024x1024', '16:9': '1024x576', '9:16': '576x10
 const ORIGIN = 'https://www.yoshkin-kot.online';
 const RANVIK_BASE = 'https://api.ranvik.ru';
 
-// Кладём буфер на нашу полку и возвращаем полную публичную ссылку (Ranvik принимает только URL/UUID/base64).
+// Родные пары HappyWan по качеству (480p/720p/1080p), включая настоящие 1080p.
+const RANVIK_SIZE_BY_QUALITY = {
+  '480p': { '21:9': '992x432', '16:9': '854x480', '4:3': '752x560', '1:1': '640x640', '3:4': '560x752', '9:16': '480x854' },
+  '720p': { '21:9': '1470x630', '16:9': '1280x720', '4:3': '1112x834', '1:1': '960x960', '3:4': '834x1112', '9:16': '720x1280' },
+  '1080p': { '21:9': '2206x946', '16:9': '1920x1080', '4:3': '1664x1248', '1:1': '1440x1440', '3:4': '1248x1664', '9:16': '1080x1920' }
+};
+
+// Кладём буфер на нашу полку и возвращаем полную публичную ссылку (Ranvik принимает URL/UUID/base64).
 async function shelfPut(buf, mime, name) {
   const r = await fetch('http://127.0.0.1:3000/api/upload?put=1&name=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(mime), {
     method: 'POST',
@@ -50,7 +59,7 @@ async function shelfPut(buf, mime, name) {
     body: buf
   });
   const d = await r.json();
-  if (!r.ok || !d.url) throw new Error('полка не приняла файл для аватара');
+  if (!r.ok || !d.url) throw new Error('полка не приняла файл');
   return d.url.indexOf('http') === 0 ? d.url : ORIGIN + d.url;
 }
 
@@ -200,7 +209,7 @@ export default async function handler(req, res) {
   const voiceText = typeof body.text === 'string' ? body.text.trim() : '';
   const voicePick = typeof body.voice === 'string' ? body.voice : 'nova';
 
-  const BASE = { motion: 199, lipsync: 199, cartoon: 299, animate: 299 };
+  const BASE = { cartoon: 299, animate: 299 };
   const PER_SEC = 30;
   const QUALITY_SURCHARGE = { '480p': 0, '720p': 200, '1080p': 300 };
   const SEEDANCE_SERVICES = { text2video: true, animate: true, cartoon: true };
@@ -216,9 +225,7 @@ export default async function handler(req, res) {
     animate: { image: true },
     toon: { image: true },
     cartoon: { image: true },
-    avatar: { image: true, audio: true },
-    motion: { image: true, video: true },
-    lipsync: { video: true, audio: true }
+    avatar: { image: true, audio: true }
   };
 
   const needs = NEEDS[service];
@@ -276,7 +283,7 @@ export default async function handler(req, res) {
   const rec = paymentId ? (ledger.payments[paymentId] || null) : null;
 
   if (!isAdmin && paymentId) {
-    const TASK_SERVICES = { text2video: true, animate: true, motion: true, lipsync: true, avatar: true };
+    const TASK_SERVICES = { text2video: true, animate: true, avatar: true };
     if (TASK_SERVICES[service] && rec && rec.taskId) {
       return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
     }
@@ -481,7 +488,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       return res.json({ image: finalImage.data, mime: finalImage.mimeType || 'image/png' });
     }
 
-    // === АВАТАР: Ranvik kling-avatar-20 (CometAPI Kling не обслуживает наш тариф) ===
+    // === АВАТАР: Ranvik kling-avatar-20 ===
     if (service === 'avatar') {
       const rk = process.env.RANVIK_KEY;
       if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для аватара', paymentId, isAdmin);
@@ -526,6 +533,66 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       return res.json({ taskId: String(rd.id), provider: 'ranvik', upscale: false });
     }
 
+    // === HAPPYWAN: Ranvik happywan, размеры парами width×height, до 45 сек, родные 1080p ===
+    if (selectedModel.provider === 'ranvik' && (service === 'text2video' || service === 'animate')) {
+      const rk = process.env.RANVIK_KEY;
+      if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для HappyWan', paymentId, isAdmin);
+      const ts = Date.now();
+      const pair = (RANVIK_SIZE_BY_QUALITY[quality] && RANVIK_SIZE_BY_QUALITY[quality][aspect]) || RANVIK_SIZE_BY_QUALITY[quality]['16:9'];
+      const wh = pair.split('x');
+      const imagesIn = service === 'animate' ? [img].concat(refs) : refs;
+      let refImages = [], refVideos = [], refAudios = [];
+      try {
+        for (var ii = 0; ii < imagesIn.length; ii++) {
+          refImages.push(await shelfPut(imagesIn[ii].buffer, imagesIn[ii].mime, 'hw-img-' + ts + '-' + ii + '.jpg'));
+        }
+        if (refVid) refVideos.push(await shelfPut(refVid.buffer, refVid.mime, 'hw-vid-' + ts + '.mp4'));
+        if (refAud) refAudios.push(await shelfPut(refAud.buffer, refAud.mime, 'hw-aud-' + ts + '.mp3'));
+      } catch (e) {
+        return failPaid(res, 502, 'Не удалось подготовить референсы: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
+      }
+      const enhanced = await enhancePromptText(prompt || 'The scene comes alive: natural smooth motion, gentle camera movement', imagesIn.length, !!refVid, !!refAud);
+      const rr = await fetch(RANVIK_BASE + '/v1/videos/generations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rk },
+        body: JSON.stringify({
+          model: 'happywan',
+          positivePrompt: enhanced,
+          width: parseInt(wh[0], 10),
+          height: parseInt(wh[1], 10),
+          duration: seconds,
+          numberResults: 1,
+          outputType: 'URL',
+          outputFormat: 'MP4',
+          outputQuality: 95,
+          settings: { audio: true, operation: 'reference' },
+          inputs: { referenceImages: refImages, referenceVideos: refVideos, referenceAudios: refAudios },
+          safety: { blockContent: false }
+        })
+      });
+      const rd = await rr.json().catch(function () { return null; });
+      if (!rr.ok || !rd || !rd.id) {
+        const em = (rd && rd.error && (rd.error.message || rd.error)) || ('HTTP ' + rr.status);
+        return failPaid(res, 502, 'HappyWan не создал видео: ' + em, paymentId, isAdmin);
+      }
+      if (!isAdmin && paymentId) {
+        const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
+        r2.taskId = String(rd.id);
+        r2.service = service;
+        r2.provider = 'ranvik';
+        r2.seconds = seconds;
+        r2.quality = quality;
+        r2.model = modelKey;
+        r2.enhancePrompt = enhancePrompt;
+        if (paidAmount !== null) r2.amount = paidAmount;
+        r2.upscale = false;
+        r2.createdAt = Date.now();
+        await writeLedger(ledger);
+      }
+      return res.json({ taskId: String(rd.id), provider: 'ranvik', upscale: false });
+    }
+
+    // === SEEDANCE: CometAPI unified /v1/videos ===
     const form = new FormData();
     form.append('seconds', String(seconds));
     form.append('size', size);
@@ -540,16 +607,6 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       }
       if (refVid) form.append('reference_videos', new Blob([refVid.buffer], { type: refVid.mime }), 'motionref.mp4');
       if (refAud) form.append('reference_audios', new Blob([refAud.buffer], { type: refAud.mime }), 'soundref.mp3');
-    } else if (service === 'motion') {
-      form.append('model', model);
-      form.append('prompt', prompt || 'The character from the image performs the exact same movements as in the reference video');
-      form.append('input_reference', new Blob([img.buffer], { type: img.mime }), 'photo.jpg');
-      form.append('reference_videos', new Blob([vid.buffer], { type: vid.mime }), 'motion.mp4');
-    } else if (service === 'lipsync') {
-      form.append('model', model);
-      form.append('prompt', prompt || 'The person in the video speaks the words from the audio, lips synchronized');
-      form.append('reference_videos', new Blob([vid.buffer], { type: vid.mime }), 'video.mp4');
-      form.append('reference_audios', new Blob([aud.buffer], { type: aud.mime }), 'voice.mp3');
     } else {
       form.append('model', selectedModel.apiModel);
       const enhancedPrompt = await enhancePromptText(prompt, refs.length, !!refVid, !!refAud);
