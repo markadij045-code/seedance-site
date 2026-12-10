@@ -2,7 +2,9 @@
    ЦЕНЫ И МОДЕЛИ — правятся одним блоком здесь и в public/music.html (держать в синхроне).
    Рабочая дверь Ранвика: /v1/audio/speech (страница доков /v1/audio/music устарела и даёт 404).
    ВАЖНО: customMode посылаем всегда явно. false — Suno сочиняет текст сам по описанию,
-   true — поёт твой текст. Молчание их сервер читает как «пой что дали». */
+   true — поёт твой текст. Молчание их сервер читает как «пой что дали».
+   ЗАМОК ЗАПУСКА: пока оплаты нет, создаёт только владелец по ADMIN_SECRET (как в generate.js).
+   На боевом запуске заменим этот блок на проверку paymentId через ЮKassa, по домовому образцу. */
 var MICE = {
   'suno-v6': 30
 };
@@ -80,6 +82,11 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     var b = {};
     try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) {}
+    var isAdmin = !!process.env.ADMIN_SECRET && b.adminPassword === process.env.ADMIN_SECRET;
+    if (!isAdmin) {
+      res.status = 403;
+      return res.json({ code: 'owner-only', error: 'Музыка пока в тестовом режиме: песни создаёт только владелец. Запуск совсем скоро — тогда оплата откроется для всех.' });
+    }
     var custom = b.mode === 'custom';
     var prompt = str(b.prompt, 3000).trim();
     var style = str(b.style, 1000).trim();
