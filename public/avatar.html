@@ -199,8 +199,8 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
   <a href="/gen.html" title="Создать видео">🎬</a>
   <a href="/images.html" title="Картинки и правка">🖼</a>
   <a href="/avatar.html" class="on" title="Говорящий аватар">🗣</a>
-  <a href="/motion.html" title="Моушен контроль">🕺</a>
-  <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
+  <a href="/music.html" title="Музыка">🎵</a>
+  <a href="/chat.html" title="Чат с моделями">💬</a>
   <span class="rspacer"></span>
   <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
   <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
@@ -235,8 +235,8 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
   <a href="/gen.html">Создать видео</a>
   <a href="/images.html">Картинки и правка</a>
   <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
+  <a href="/music.html">Музыка</a>
+  <a href="/chat.html">Чат</a>
   <a href="/examples.html">Примеры</a>
   <a href="/prices.html">Цены</a>
   <a href="/help.html">Помощь</a>
@@ -297,7 +297,7 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
     <div class="studio-bar">
       <button class="pchip" id="pcWho" type="button">🗣 Ведущая Алина ⌄</button>
       <button class="pchip" id="pcMode" type="button">✍️ Текст+голос ⌄</button>
-      <button class="pchip" id="pcVoice" type="button">🎚 Nova ⌄</button>
+      <button class="pchip" id="pcVoice" type="button">🎚 Nova </button>
       <button class="pchip" id="pcFmt" type="button">📱 9:16 ⌄</button>
       <div class="barRight">
         <div class="priceBox"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><span id="priceVal">499</span></div>
@@ -307,7 +307,7 @@ button:focus-visible,textarea:focus-visible,.pcard:focus-visible{outline:2px sol
     <div class="popup" id="popMenu"></div>
   </div>
 
-  <div class="rolehint">💡 Ведущий, режим голоса и голос студии — в чипах под текстом. Жми ↑ — готовое видео появится в стене через 1–5 минут. · <a href="/examples.html">Смотреть примеры →</a></div>
+  <div class="rolehint">💡 Ведущий, режим голоса и голос студии — в чипах под текстом. Длина ролика равна длине озвучки. Жми ↑ — готовое видео появится в стене через 1–5 минут. · <a href="/examples.html">Смотреть примеры →</a></div>
   <div id="status"></div>
 
   <div class="footnote">
@@ -543,6 +543,18 @@ function shrink(dataUrl,cb){
   img.onerror=function(){showToast('Не удалось прочитать фото');};
   img.src=dataUrl;
 }
+// Пресет-ведущий (SVG) растеризуем в PNG, чтобы сервер получил обычную картинку.
+function presetRaster(key,cb){
+  var svg=PRESETS[key].svg;
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas');c.width=512;c.height=512;
+    c.getContext('2d').drawImage(img,0,0,512,512);
+    cb(c.toDataURL('image/png'));
+  };
+  img.onerror=function(){showToast('Не удалось подготовить ведущего');};
+  img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)));
+}
 function loadPhoto(f){
   if(!f)return;
   if(f.type.indexOf('image/')!==0){showToast('Нужно фото: JPG, PNG или WebP');return;}
@@ -677,21 +689,16 @@ function openTileMenu(id,rect){
   var t=null;for(var i=0;i<tape.length;i++)if(tape[i].id===id)t=tape[i];
   if(!t||t.status==='gen')return;
   tileMenu.innerHTML='<div class="item"><button type="button" data-k="dl">📥 Скачать</button></div>'
-   +'<div class="item"><button type="button" data-par="use">🎯 Использовать в…<span class="ar">▸</span></button><div class="fly">'
-   +'<button type="button" data-k="gen">В референсы «Создать видео»</button>'
-   +'<button type="button" data-k="mo">В моушен<span class="sn">скоро</span></button>'
-   +'<button type="button" data-k="ls">В липсинк<span class="sn">скоро</span></button></div></div>'
+   +'<div class="item"><button type="button" data-k="gen">🎬 В референсы «Создать видео»</button></div>'
    +'<div class="item"><button type="button" data-k="del" class="danger">✕ Убрать</button></div>';
   tileMenu.classList.add('open');
   var mw=230,top=rect.bottom+6,left=rect.right-mw;if(left<8)left=8;
-  if(top+170>window.innerHeight-8)top=Math.max(8,rect.top-170);
+  if(top+140>window.innerHeight-8)top=Math.max(8,rect.top-140);
   tileMenu.style.top=top+'px';tileMenu.style.left=left+'px';
   tileMenu.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k');closeTileMenu();tileAction(k,t);};});
-  tileMenu.querySelectorAll('[data-par]').forEach(function(b){b.onclick=function(e){e.stopPropagation();b.parentNode.classList.toggle('open');};});
 }
 function tileAction(k,t){
   if(k==='dl'){var a=document.createElement('a');a.href=t.url;a.download='yoshkin-avatar-'+t.id+'.mp4';document.body.appendChild(a);a.click();a.remove();return;}
-  if(k==='mo'||k==='ls'){showToast('Скоро: страницы учатся принимать видео со стены');return;}
   if(k==='gen'){
     try{
       var s=JSON.parse(localStorage.getItem('seedgen_gen_draft')||'null')||{};
@@ -740,15 +747,16 @@ function callGenerate(pid){
   tapeSave();renderTape();
   if(rz)RZ.work(rz,{aspect:aspect});
   setStatus('Готовим материалы...');
-  var photoP=ownPhoto?storeBase64(ownPhoto,'avatar-photo.jpg'):Promise.resolve(null);
+  var photoP=ownPhoto?storeBase64(ownPhoto,'avatar-photo.jpg'):new Promise(function(res,rej){presetRaster(presetKey,function(d){storeBase64(d,'avatar-preset-'+presetKey+'.png').then(res).catch(rej);});});
   var audioP=Promise.resolve(null);
   if(mode==='file'&&audioFile)audioP=audioFile.url?Promise.resolve(audioFile.url):(audioFile.blob?uploadBlob(audioFile.blob,'avatar-audio-'+Date.now()+'.mp3'):Promise.resolve(null));
   else if(mode==='mic'&&micState)audioP=micState.url?Promise.resolve(micState.url):(micState.blob?uploadBlob(micState.blob,'avatar-mic-'+Date.now()+'.webm'):Promise.resolve(null));
   Promise.all([photoP,audioP]).then(function(res){
     setStatus('');
     return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      service:'avatar',paymentId:pid,model:'kling-avatar',
-      preset:ownPhoto?null:presetKey,photo:res[0],audio:res[1],
+      service:'avatar',paymentId:pid,
+      image:res[0],audio:res[1],
+      voiceMode:mode==='text'?'text':'audio',
       voice:mode==='text'?voiceKey:null,text:mode==='text'?scriptText:null,
       seconds:currentSec(),aspect:aspect
     })});
@@ -764,7 +772,7 @@ function callGenerate(pid){
 }
 function poll(taskId){
   var timer=setInterval(function(){
-    fetch('/api/status?taskId='+encodeURIComponent(taskId)).then(function(r){return r.json();}).then(function(d){
+    fetch('/api/status?taskId='+encodeURIComponent(taskId)+'&provider=ranvik').then(function(r){return r.json();}).then(function(d){
       if(d.status==='succeeded'){
         clearInterval(timer);
         if(rz)RZ.done(rz,'<video controls playsinline src="'+d.videoUrl+'"></video>');
@@ -788,7 +796,7 @@ sendBtn.onclick=function(){
   if(mode==='file'&&!audioFile){showToast('Добавь аудиофайл или выбери другой режим голоса');return;}
   if(mode==='mic'&&!micState){showToast('Запиши голос микрофоном или выбери другой режим');return;}
   sendBtn.disabled=true;setStatus('Создаём платёж...');saveDraft();
-  fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'avatar',model:'kling-avatar',seconds:currentSec(),aspect:aspect,voice:mode==='text'?voiceKey:null})})
+  fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'avatar',seconds:currentSec(),aspect:aspect,voice:mode==='text'?voiceKey:null})})
     .then(function(r){return r.json();}).then(function(d){
       if(d.error)throw new Error(d.error);
       activePaymentId=d.paymentId;saveDraft();window.location.href=d.confirmationUrl;
