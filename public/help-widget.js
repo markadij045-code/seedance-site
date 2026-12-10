@@ -69,15 +69,14 @@
   else if(path.indexOf('images')!==-1)key='images';
   else if(path.indexOf('photo')!==-1)key='photo';
   else if(path.indexOf('avatar')!==-1)key='avatar';
-  else if(path.indexOf('motion')!==-1)key='motion';
-  else if(path.indexOf('lipsync')!==-1)key='lipsync';
+  else if(path.indexOf('music')!==-1)key='music';
   else if(path.indexOf('chat')!==-1)key='chat';
   else if(path==='/')key='home';
   var WS=document.body.hasAttribute('data-ws');
 
-  var PAYRE=/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Запустить генерацию/;
+  var PAYRE=/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Запустить генерацию|Создать песню/;
 
-  var GUIDE_ANCHOR = {create:'video', avatar:'avatar', motion:'motion', lipsync:'lipsync'};
+  var GUIDE_ANCHOR = {create:'video', avatar:'avatar'};
 
   var PHOTONOTE='📸 <b>Про фото и видео:</b> загружай только свои материалы или с согласия владельца. Нейросеть проверяет контент по правилам безопасности и может отклонить его (знаменитости, чужие фото, насилие, 18+). Тогда заказ не выполняется, а деньги автоматически возвращаются на карту в течение 1–3 дней.';
 
@@ -87,8 +86,7 @@
     home:{t:'Главная страница',s:['Нажми «Поехали?» — откроется витрина всех услуг.','Выбери карточку услуги — попадёшь на её страницу.','Дальше подсказки будут на самой странице услуги.']},
     photo:{t:'Оживи картинку',s:['Услуга объединена с «Создать видео»: загрузи изображение и опиши сцену.']},
     avatar:{t:'Говорящий аватар',s:['Выбери ведущего — пресет-иллюстрацию (Алина, Макс, Ева или кот Барсик) — или загрузи своё фото, лицо крупно.','Выбери озвучку: своё аудио (MP3/WAV, до 30 сек). Озвучка текстом с выбором голоса откроется после запуска.','Выбери формат видео: 9:16, 16:9 или 1:1.','Оплати — Kling Avatar оживит лицо за 1–5 минут: длина видео равна длине озвучки.']},
-    motion:{t:'Моушен контроль',s:['Загрузи фото персонажа (своё или с согласия).','Загрузи видео с движением (MP4, до 20 МБ, до 30 сек).','Выбери длительность.','Оплати — персонаж повторит движения через 1–5 минут.']},
-    lipsync:{t:'Липсинк (дубляж)',s:['Загрузи видео с человеком (своё или с согласия).','Загрузи свою озвучку (MP3/WAV, до 5 МБ).','Выбери длительность.','Оплати — губы синхронизируются с твоим голосом за 1–5 минут.']},
+    music:{t:'Музыка',s:['Опиши песню словами: о чём она, какое настроение, кто поёт — нейросеть сама напишет текст и споёт.','Или переключись в режим 「Спой мой текст」 и вставь свои куплеты и припев.','В режиме 「мой текст」 выбери длину до 240 секунд — хватит на полноценную песню с бриджем.','Полем стиля задай жанр и инструменты: рок, поп, акустика — что чувствуешь. Галочка 「только музыка」 уберёт голос.','Цена 30 🐭 за генерацию, в ней сразу два варианта трека. Оплати — через минуту-две слушай и скачивай из стены.']},
     chat:{t:'Чат с моделями',s:['Выбери семью моделей: Claude, GPT или Qwen.','В каждой семье две модели: средняя для повседневных вопросов, сильная для сложных задач.','Напиши вопрос или попроси промт / сценарий — ответ за секунды.','Диалоги сохраняются в стену — возвращайся к любому из них.']}
   };
   var FAQ=[
@@ -179,10 +177,10 @@
   if(wb&&!wb.getAttribute('data-new')){
     wb.setAttribute('data-new','1');
     wb.innerHTML='<button class="welcome-close" id="hwWelClose" type="button">✕</button>'
-      +'<video class="hwWelVideo" src="/cat-dance.mp4" autoplay muted loop playsinline preload="metadata"></video>'
+      +'<video class="hwWelVideo" src="/cat-dance.mp4.mp4" autoplay muted loop playsinline preload="metadata"></video>'
       +'<h2>🎬 Мурзик уже танцует</h2>'
       +'<p>Ёшкин кот снимает видео и рисует картинки по твоим словам: коты, мемы, говорящие аватары. Выбери услугу — и поехали.</p>'
-      +'<div class="gift">🔥 Хиты: 「Моушен」и 「Липсинк」 — персонаж повторяет твой танец и говорит твоим голосом</div>'
+      +'<div class="gift">🔥 Хиты: 「Музыка」 и 「Аватар」 — песня по твоим словам и ведущий, который говорит твоим голосом</div>'
       +'<button id="hwWelGo">Поехали?</button>';
     wb.querySelector('#hwWelClose').onclick=closeWelcomeGlobal;
     wb.querySelector('#hwWelGo').onclick=closeWelcomeGlobal;
@@ -201,7 +199,7 @@
   }
   fixFooter();
 
-  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/motion.html','Моушен'],['/lipsync.html','Липсинк'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
+  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/music.html','Музыка'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
 
   function ensureOrder(container,withPro){
     if(!container)return;
@@ -234,6 +232,8 @@
   function ensureRail(){
     var rail=document.querySelector('.rail');
     if(!rail)return;
+    var dead=rail.querySelectorAll('a[href="/motion.html"],a[href="/lipsync.html"]');
+    for(var dr=0;dr<dead.length;dr++){if(dead[dr].parentNode)dead[dr].parentNode.removeChild(dead[dr]);}
     if(!rail.querySelector('a[href="/images.html"]')){
       var gen=rail.querySelector('a[href="/gen.html"]');
       var a=document.createElement('a');
@@ -244,15 +244,26 @@
       else{ rail.insertBefore(a,rail.firstChild); }
     }
     if(!rail.querySelector('a[href="/chat.html"]')){
-      var lipsync=rail.querySelector('a[href="/lipsync.html"]');
+      var av=rail.querySelector('a[href="/avatar.html"]');
       var rspacer=rail.querySelector('.rspacer');
       var b=document.createElement('a');
       b.href='/chat.html';
       b.title='Чат с моделями';
       b.textContent='💬';
-      if(lipsync&&lipsync.nextSibling){ rail.insertBefore(b,lipsync.nextSibling); }
+      if(av&&av.nextSibling){ rail.insertBefore(b,av.nextSibling); }
       else if(rspacer){ rail.insertBefore(b,rspacer); }
       else{ rail.appendChild(b); }
+    }
+    if(!rail.querySelector('a[href="/music.html"]')){
+      var ch=rail.querySelector('a[href="/chat.html"]');
+      var rspacer2=rail.querySelector('.rspacer');
+      var c=document.createElement('a');
+      c.href='/music.html';
+      c.title='Музыка';
+      c.textContent='🎵';
+      if(ch&&ch.nextSibling){ rail.insertBefore(c,ch.nextSibling); }
+      else if(rspacer2){ rail.insertBefore(c,rspacer2); }
+      else{ rail.appendChild(c); }
     }
   }
 
@@ -276,15 +287,21 @@
       }
       if(href==='/photo.html'){
         a.parentNode.removeChild(a);
+        continue;
       }
       if(href==='/cartoon.html'){
         a.parentNode.removeChild(a);
+        continue;
+      }
+      if(href==='/motion.html'||href==='/lipsync.html'){
+        if(a.parentNode)a.parentNode.removeChild(a);
+        continue;
       }
     }
     var menu=document.querySelector('.menu');
     if(menu&&!menu.querySelector('.hwDrop')){
       var dd=document.createElement('div');dd.className='hwDrop';
-      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/motion.html','Моушен контроль'],['/lipsync.html','Липсинк / дубляж'],['/chat.html','Чат с моделями']];
+      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/music.html','Музыка'],['/chat.html','Чат с моделями']];
       var ih='';
       for(var q=0;q<items.length;q++){ih+='<a href="'+items[q][0]+'">'+items[q][1]+'</a>';}
       dd.innerHTML='<button type="button" class="hwDropBtn">Услуги ▾</button><div class="hwDropMenu">'+ih+'</div>';
@@ -292,7 +309,7 @@
       dd.querySelector('.hwDropBtn').onclick=function(ev){ev.stopPropagation();dd.classList.toggle('open');};
       document.addEventListener('click',function(){dd.classList.remove('open');});
     }
-    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/motion.html':1,'/lipsync.html':1,'/chat.html':1};
+    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/music.html':1,'/chat.html':1};
     if(svc[path]){
       var db2=document.querySelector('.hwDropBtn');if(db2)db2.classList.add('hwActive');
       var da2=document.querySelector('.hwDropMenu a[href="'+path+'"]');if(da2)da2.classList.add('hwActive');
@@ -310,7 +327,7 @@
     ensureOrder(document.querySelector('.links'),false);
     var sb=document.querySelector('.sidebar');
     if(sb){
-      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/motion.html','🕺 Моушен контроль'],['/lipsync.html','🎤 Липсинк / дубляж'],['/chat.html','💬 Чат с моделями'],['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
+      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/music.html','🎵 Музыка'],['/chat.html','💬 Чат с моделями'],['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
       for(var s2=0;s2<slist.length;s2++){
         if(!sb.querySelector('a[href="'+slist[s2][0]+'"]')){
           var sa=document.createElement('a');sa.href=slist[s2][0];sa.textContent=slist[s2][1];
@@ -364,8 +381,8 @@
   }
   attachSoon();
 
-  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/motion.html':'Моушен контроль','/lipsync.html':'Липсинк / дубляж','/chat.html':'Чат с моделями'};
-  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/motion.html':'Персонаж с фото повторит движения из твоего видео','/lipsync.html':'Губы на видео синхронизируются с твоей озвучкой','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
+  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/music.html':'Музыка','/chat.html':'Чат с моделями'};
+  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/music.html':'Опиши песню словами или вставь свой текст — Suno споёт два варианта за минуту-две','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
   if(NAMES[path]&&!document.querySelector('h1')){
     var host=document.querySelector('main')||document.querySelector('.container:not(.nav-in):not(.bar-in)')||document.body;
     var h1=document.createElement('h1');
@@ -388,7 +405,7 @@
   var btns=document.querySelectorAll('button');
   for(var i=0;i<btns.length;i++){
     var t=btns[i].textContent||'';
-    if(/Оплатить|Создать видео|Сгенерировать|Оживить картинку/.test(t)){payBtn=btns[i];break;}
+    if(/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Создать песню/.test(t)){payBtn=btns[i];break;}
   }
   if(!WS&&payBtn&&!document.getElementById('trustBlock')&&!document.querySelector('.trust')){
     var trust=document.createElement('div');
