@@ -1,36 +1,37 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { getBalance } from '../lib/ledger.js';
+
+const DATA = path.join(process.cwd(), 'data');
+function read(f, def) { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return def; } }
+function write(f, obj) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(path.join(DATA, f), JSON.stringify(obj, null, 2)); }
 
 // === НОВАЯ ЛОГИКА: 4 МОДЕЛИ С ЦЕНАМИ ===
 const MODELS = {
-  'wan-3.0': {
-    name: 'Wan 3.0',
-    basePrice: 99,
-    perSecond: 10,
-    maxDuration: 30
-  },
-  'kling-standard': {
-    name: 'Kling',
-    basePrice: 129,
-    perSecond: 15,
-    maxDuration: 10
-  },
-  'seedance-2.0': {
-    name: 'Seedance 2.0',
-    basePrice: 129,
-    perSecond: 15,
-    maxDuration: 15
-  },
-  'seedance-2.5': {
-    name: 'Seedance 2.5',
-    basePrice: 199,
-    perSecond: 30,
-    maxDuration: 30
-  }
+  'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30 },
+  'kling-standard': { name: 'Kling', basePrice: 129, perSecond: 15, maxDuration: 10 },
+  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15 },
+  'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30 }
 };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Метод не поддерживается' });
+  }
+
+  const body = req.body || {};
+
+  // Согласие с офертой и политикой — строго перед оплатой.
+  if (body.accept !== true) {
+    return res.status(403).json({ error: 'Перед оплатой прими оферту и политику данных', needAccept: true });
+  }
+  const h = req.headers.authorization || '';
+  const tok = h.startsWith('Bearer ') ? h.slice(7) : (body.token || '');
+  if (tok) {
+    const S = read('sessions.json', {});
+    const U = read('users.json', {});
+    const em = S[tok] && S[tok].email;
+    if (em && U[em] && !U[em].consentAt) { U[em].consentAt = Date.now(); write('users.json', U); }
   }
 
   const shopId = process.env.YOOKASSA_SHOP_ID;
@@ -39,13 +40,10 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'ЮKassa не настроена' });
   }
 
-  const body = req.body || {};
   const service = body.service || 'text2video';
   const prompt = body.prompt || '';
-
-  // === ПРИНИМАЕМ МОДЕЛЬ И РЕЖИМ ПРОМПТА ===
   const modelKey = body.model || 'seedance-2.5';
-  const enhancePrompt = body.enhancePrompt !== false; // По умолчанию true
+  const enhancePrompt = body.enhancePrompt !== false;
 
   const BASE = { motion: 199, lipsync: 199, cartoon: 199, animate: 199 };
   const PER_SEC = 30;
@@ -61,7 +59,6 @@ export default async function handler(req, res) {
     seconds = 0;
     price = { amount: '499.00', desc: 'Говорящий аватар SeedGen' };
   } else if (service === 'text2video') {
-    // === НОВАЯ ЛОГИКА: ЦЕНА ЗАВИСИТ ОТ МОДЕЛИ ===
     const model = MODELS[modelKey] || MODELS['seedance-2.5'];
     if (!seconds || seconds < 5) seconds = 5;
     if (seconds > model.maxDuration) seconds = model.maxDuration;
@@ -87,14 +84,14 @@ export default async function handler(req, res) {
   }
 
   const returnUrls = {
-    'text2video': 'https://seedgen.ru/gen.html',
-    'animate':    'https://seedgen.ru/cartoon.html',
-    'cartoon':    'https://seedgen.ru/cartoon.html',
-    'avatar':     'https://seedgen.ru/avatar.html',
-    'motion':     'https://seedgen.ru/motion.html',
-    'lipsync':    'https://seedgen.ru/lipsync.html'
+    'text2video': 'https://www.yoshkin-kot.online/gen.html',
+    'animate':    'https://www.yoshkin-kot.online/cartoon.html',
+    'cartoon':    'https://www.yoshkin-kot.online/cartoon.html',
+    'avatar':     'https://www.yoshkin-kot.online/avatar.html',
+    'motion':     'https://www.yoshkin-kot.online/motion.html',
+    'lipsync':    'https://www.yoshkin-kot.online/lipsync.html'
   };
-  const returnUrl = returnUrls[service] || 'https://seedgen.ru/';
+  const returnUrl = returnUrls[service] || 'https://www.yoshkin-kot.online/';
 
   const auth = 'Basic ' + Buffer.from(shopId + ':' + secret).toString('base64');
 
@@ -111,14 +108,14 @@ export default async function handler(req, res) {
         capture: true,
         confirmation: { type: 'redirect', return_url: returnUrl },
         description: price.desc,
-        // === ПЕРЕДАЁМ МОДЕЛЬ И РЕЖИМ В METADATA ===
-        metadata: { 
-          service: service, 
-          prompt: prompt, 
-          seconds: String(seconds), 
+        metadata: {
+          service: service,
+          prompt: prompt,
+          seconds: String(seconds),
           quality: quality,
           model: modelKey,
-          enhancePrompt: String(enhancePrompt)
+          enhancePrompt: String(enhancePrompt),
+          accepted: 'true'
         }
       })
     });
