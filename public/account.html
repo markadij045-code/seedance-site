@@ -1,448 +1,474 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Личный кабинет — Ёшкин кот</title>
-<meta name="description" content="Аккаунт Ёшкин кот: вход и регистрация. Генерация видео доступна после входа — заказы и видео хранятся в кабинете на всех устройствах.">
+<meta name="description" content="Кабинет студии Ёшкин кот: кошелёк мышек, мои работы, безопасность и документы.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css">
 <style>
-body{background:radial-gradient(900px 480px at 50% -8%,rgba(163,230,53,.10),transparent 70%),radial-gradient(600px 400px at 100% 0,rgba(56,189,248,.05),transparent 70%),#050607}
-::selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
-::-moz-selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
-.rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:rgba(5,6,7,.92);border-right:1px solid rgba(255,255,255,.07);display:none;flex-direction:column;align-items:center;padding:84px 0 16px;gap:6px;z-index:90}
-body.has-rail .rail{display:flex}
-.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;text-decoration:none;filter:grayscale(1);opacity:.5;transition:.18s}
-.rail a:hover{opacity:1;filter:none;background:rgba(255,255,255,.06)}
-.acc-bar{position:sticky;top:0;background:rgba(5,6,7,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07);z-index:50}
-.acc-bar-in{max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.acc-bar a{color:#e5e7eb;text-decoration:none;font-size:.9rem;transition:.15s}
-.acc-bar a.logo{font-weight:700;color:#fff;font-size:1.05rem;display:flex;align-items:center;gap:8px}
-.acc-bar a.logo svg{width:18px;height:18px}
-.acc-bar a:hover{color:#A3E635}
-.acc-main{max-width:780px;margin:0 auto;padding:40px 20px 90px;color:#c9cfba}
-body.has-rail .acc-main{padding-left:88px;max-width:868px}
-.hero{display:none;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 26px;padding:22px 24px;border:1px solid rgba(163,230,53,.22);border-radius:22px;background:linear-gradient(180deg,rgba(163,230,53,.07),rgba(0,0,0,.25)),radial-gradient(420px 200px at 0% 0,rgba(163,230,53,.10),transparent 70%);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.hero.on{display:flex}
-.hero-cat{flex:0 0 auto;width:74px;height:74px;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid rgba(163,230,53,.25);display:grid;place-items:center;box-shadow:inset 0 0 24px rgba(163,230,53,.08)}
-.hero-cat svg{width:58px;height:58px}
-.hero-txt{flex:1 1 220px;min-width:0}
-.hero-txt h1{color:#fff;font-size:1.55rem;margin:0 0 3px;font-family:'Space Grotesk','Inter',sans-serif;line-height:1.2}
-.hero-txt p{color:#9ca3af;margin:0;font-size:.86rem;word-break:break-all}
-.hero-stats{display:flex;gap:10px;flex:0 0 auto}
-.stat{min-width:74px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);text-align:center}
-.stat b{display:block;font-family:'Space Grotesk';font-size:1.4rem;font-weight:700;color:#A3E635;line-height:1}
-.stat span{display:block;color:#6b7280;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
-.acc-sub{color:#9ca3af;margin:0 0 22px;font-size:.9rem;line-height:1.6}
-.acc-card{border:1px solid rgba(163,230,53,.16);background:linear-gradient(180deg,#101308,#0b0e09);border-radius:22px;padding:26px;margin-bottom:20px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
-.door-switch{position:relative;display:flex;gap:0;margin-bottom:20px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}
-.door-knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.45);transition:transform .25s cubic-bezier(.4,0,.2,1);z-index:0}
-.door-switch button{position:relative;z-index:1;flex:1;padding:11px;border:none;background:none;color:#9ca3af;font-weight:600;font-size:.9rem;cursor:pointer;transition:color .2s}
-.door-switch button.on{color:#A3E635}
-.acc-card label{display:block;font-size:.78rem;color:#9ca3af;margin:14px 0 6px;letter-spacing:.02em}
-.acc-card input{width:100%;padding:13px 15px;background:#050607;border:1px solid rgba(255,255,255,.12);border-radius:13px;color:#fff;font-size:.95rem;outline:none;transition:border-color .2s,box-shadow .2s}
-.acc-card input:focus{border-color:#A3E635;box-shadow:0 0 0 3px rgba(163,230,53,.14)}
-.acc-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:13px;background:#A3E635;color:#050607;font-weight:700;font-size:.95rem;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;box-shadow:0 6px 18px rgba(163,230,53,.18)}
-.acc-btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(163,230,53,.28);background:#b6f24a}
-.acc-btn:active{transform:translateY(0)}
-.acc-btn.ghost{background:none;border:1px solid rgba(255,255,255,.16);color:#e5e7eb;box-shadow:none}
-.acc-btn.ghost:hover{border-color:rgba(163,230,53,.5);color:#A3E635;background:rgba(163,230,53,.06);transform:none;box-shadow:none}
-.acc-err{color:#fca5a5;font-size:.85rem;min-height:20px;margin-top:10px}
-.why-list{margin:18px 0 0;display:flex;flex-direction:column;gap:9px}
-.why-row{display:flex;gap:11px;align-items:flex-start;color:#9ca3af;font-size:.83rem;line-height:1.5}
-.why-row .wi{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:rgba(163,230,53,.10);border:1px solid rgba(163,230,53,.22);display:grid;place-items:center;font-size:.95rem}
-.why-row b{color:#e5e7eb;font-weight:600}
-.acc-tabs{display:flex;gap:8px;margin-bottom:18px}
-.acc-tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:#9ca3af;font-weight:600;font-size:.88rem;cursor:pointer;transition:.2s}
-.acc-tabs button:hover{color:#e5e7eb;border-color:rgba(255,255,255,.2)}
-.acc-tabs button.on{border-color:rgba(163,230,53,.5);background:rgba(163,230,53,.10);color:#A3E635}
-.shelf{display:none}
-.shelf.on{display:block;animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.shelf-h{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:1.02rem;margin:0 0 4px}
-.shelf-h .ico{font-size:1.2rem}
-.shelf-h .cnt{margin-left:auto;color:#6b7280;font-size:.76rem;font-weight:600}
-.shelf-p{color:#9ca3af;font-size:.82rem;margin:0 0 14px;line-height:1.55}
-.softbox{padding:16px 18px;border-radius:14px;color:#9ca3af;font-size:.85rem;line-height:1.6;background:linear-gradient(180deg,rgba(163,230,53,.05),rgba(0,0,0,.2));border:1px solid rgba(163,230,53,.16)}
-.softbox b{color:#A3E635}
-.docrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.docrow a{padding:10px 15px;border:1px solid rgba(255,255,255,.12);border-radius:11px;color:#e5e7eb;text-decoration:none;font-size:.85rem;transition:.18s;background:rgba(0,0,0,.2)}
-.docrow a:hover{border-color:rgba(163,230,53,.5);color:#A3E635;transform:translateY(-1px)}
-.pcard{display:flex;gap:14px;align-items:center;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:15px;margin-bottom:10px;flex-wrap:wrap;background:rgba(0,0,0,.25);transition:.18s}
-.pcard:hover{border-color:rgba(163,230,53,.3);transform:translateY(-1px)}
-.pcard img{width:58px;height:58px;border-radius:11px;object-fit:cover;border:1px solid rgba(255,255,255,.1)}
-.pcard .pn{color:#e5e7eb;font-weight:600;font-size:.9rem}
-.pcard .pd{color:#6b7280;font-size:.75rem;margin-top:2px}
-.pcard .pa{margin-left:auto;display:flex;gap:8px}
-.pcard .pa a,.pcard .pa button{padding:8px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:none;color:#e5e7eb;font-size:.8rem;cursor:pointer;text-decoration:none;transition:.15s}
-.pcard .pa a:hover{border-color:rgba(163,230,53,.5);color:#A3E635}
-.pcard .pa button.del{color:#fca5a5}
-.pcard .pa button.del:hover{border-color:rgba(248,113,113,.5)}
-.ord-note{padding:11px 15px;border-radius:12px;background:linear-gradient(180deg,rgba(251,191,36,.07),rgba(0,0,0,.18));border:1px solid rgba(251,191,36,.22);color:#9ca3af;font-size:.8rem;line-height:1.55;margin:0 0 15px}
-.ord-note b{color:#fbbf24}
-.ord-clear{margin-left:auto;padding:7px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:none;color:#9ca3af;font-size:.75rem;cursor:pointer;transition:.15s}
-.ord-clear:hover{border-color:rgba(248,113,113,.5);color:#fca5a5}
-.ord-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
-.ocard{border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.3);display:flex;flex-direction:column;transition:transform .18s,box-shadow .2s,border-color .2s}
-.ocard:hover{transform:translateY(-3px);border-color:rgba(163,230,53,.35);box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 1px rgba(163,230,53,.12)}
-.ocard .thumb{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
-.ocard .thumb video{width:100%;height:100%;object-fit:cover;display:block}
-.ocard .src{position:absolute;top:7px;left:7px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.72);border:1px solid;font-size:.62rem;font-weight:700;letter-spacing:.03em;backdrop-filter:blur(4px)}
-.ocard .oc{padding:9px 11px 11px;display:flex;flex-direction:column;gap:2px;flex:1}
-.ocard .on{color:#e5e7eb;font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ocard .od{color:#6b7280;font-size:.7rem}
-.ocard .oa{display:flex;gap:6px;margin-top:7px}
-.ocard .oa a,.ocard .oa button{flex:1;padding:7px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:none;color:#e5e7eb;font-size:.72rem;cursor:pointer;text-decoration:none;text-align:center;transition:.15s}
-.ocard .oa a:hover{border-color:rgba(163,230,53,.5);color:#A3E635}
-.ocard .oa button.del{color:#fca5a5}
-.ocard .oa button.del:hover{border-color:rgba(248,113,113,.5)}
-.ord-empty{padding:30px 22px;border-radius:16px;color:#9ca3af;font-size:.88rem;text-align:center;line-height:1.7;background:linear-gradient(180deg,rgba(163,230,53,.04),rgba(0,0,0,.2));border:1px solid rgba(255,255,255,.08)}
-.ord-empty .ec{font-size:2rem;display:block;margin-bottom:8px;filter:saturate(1.1)}
-.ord-empty a{color:#A3E635;text-decoration:none;border-bottom:1px dashed rgba(163,230,53,.4)}
-.ord-empty a:hover{border-bottom-style:solid}
-footer{padding:30px 20px;color:#6b7280;font-size:.85rem;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
-footer a{color:#A3E635}
-@media(max-width:900px){
-  .rail{display:none!important}
-  body.has-rail .acc-main{padding-left:20px;max-width:780px}
-  .hero{padding:18px}
-  .hero-stats{width:100%;justify-content:space-between}
-  .stat{flex:1}
-  .ord-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+:root{
+ --bg:#0b0e09; --surface:#11150e; --surface2:#161b10; --line:#232b16; --line2:#3f4a2a;
+ --lime:#A3E635; --lime-dim:#65a30d; --amber:#fbbf24; --magenta:#f472b6; --cyan:#22d3ee;
+ --text:#e6ecd8; --muted:#8b937c; --dim:#6d7560; --danger:#f87171;
 }
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line2) var(--bg);scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--bg)}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid var(--bg)}
+*::-webkit-scrollbar-thumb:hover{background:var(--lime)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(900px 480px at 88% -12%,rgba(163,230,53,.10),transparent 62%),
+  radial-gradient(760px 420px at -12% 34%,rgba(34,211,238,.07),transparent 60%),
+  radial-gradient(700px 400px at 52% 112%,rgba(244,114,182,.06),transparent 60%),
+  radial-gradient(520px 300px at 70% 60%,rgba(251,191,36,.05),transparent 60%);}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 22px;
+ background:rgba(11,14,9,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;gap:8px;align-items:center;color:#fff;text-decoration:none;font-weight:700}
+.logo svg{width:20px;height:20px}
+.top .sp{flex:1}
+.chip{display:flex;gap:8px;align-items:center;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px}
+.chip b{color:var(--lime);font-weight:600}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.btn:hover{border-color:var(--lime);transform:translateY(-1px)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:#0b0e09;font-weight:700}
+.btn.primary:hover{box-shadow:0 6px 20px rgba(163,230,53,.35)}
+.btn.danger{border-color:rgba(248,113,113,.5);color:var(--danger)}
+.btn.danger:hover{border-color:var(--danger);box-shadow:0 6px 18px rgba(248,113,113,.2)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+/* auth */
+.auth{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;min-height:72vh;animation:rise .5s ease both}
+.brand h1{font-size:2.5rem;line-height:1.12;margin:0 0 14px;color:#fff}
+.brand h1 span{background:linear-gradient(92deg,var(--lime),var(--cyan) 60%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{color:var(--muted);max-width:46ch;margin:0 0 20px}
+.trust{display:flex;flex-wrap:wrap;gap:8px}
+.trust span{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px}
+.trust i{color:var(--lime);font-style:normal}
+.cat{width:120px;height:120px;margin-bottom:18px;filter:drop-shadow(0 10px 30px rgba(163,230,53,.25));animation:bob 5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.card{background:linear-gradient(180deg,var(--surface),#0d1109);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.tabs{display:flex;gap:6px;margin-bottom:18px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.tabs button.on{background:rgba(163,230,53,.12);border-color:var(--lime);color:var(--lime);font-weight:600}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0e09;color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.15)}
+.meter{height:5px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--danger);transition:width .25s,background .25s}
+.cons{display:flex;gap:9px;align-items:flex-start;margin:6px 0 10px;color:var(--muted);font-size:12px;cursor:pointer}
+.cons input{margin-top:2px;accent-color:var(--lime)}
+.cons a{color:var(--lime)}
+.err{display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#fecaca;font-size:12px}
+.err.show{display:block;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.wide{width:100%;padding:13px}
+/* app */
+.app{display:grid;grid-template-columns:220px 1fr;gap:26px;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.nav{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;text-align:left;transition:background .15s,color .15s,border-color .15s}
+.nav button:hover{background:var(--surface);color:var(--text)}
+.nav button.on{background:rgba(163,230,53,.1);border-color:var(--line2);color:var(--lime);font-weight:600}
+.nav button svg{width:16px;height:16px;flex:none}
+.panel{display:none}
+.panel.on{display:block;animation:rise .35s ease both}
+.h2{font-size:1.5rem;color:#fff;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),#0d1109);transition:transform .15s,border-color .15s}
+.stat:hover{transform:translateY(-3px);border-color:var(--line2)}
+.stat .n{font-size:1.9rem;font-weight:800;color:var(--lime)}
+.stat .n.amber{color:var(--amber)} .stat .n.cyan{color:var(--cyan)}
+.stat .l{color:var(--muted);font-size:12px;margin-top:4px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.quick a{display:block;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;transition:border-color .15s,transform .15s}
+.quick a:hover{border-color:var(--lime);transform:translateY(-2px)}
+.quick a small{display:block;color:var(--dim);font-size:11px;margin-top:4px}
+.balance{display:flex;gap:22px;align-items:center;padding:24px;border-radius:18px;border:1px solid var(--line2);
+ background:radial-gradient(420px 200px at 20% 0,rgba(163,230,53,.12),transparent 70%),linear-gradient(180deg,var(--surface),#0d1109);margin-bottom:18px}
+.ring{width:110px;height:110px;flex:none}
+.balance .big{font-size:2.6rem;font-weight:800;color:#fff;line-height:1}
+.balance .big em{font-style:normal;color:var(--lime)}
+.balance p{color:var(--muted);font-size:12px;margin:8px 0 0}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.pack{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden}
+.pack .m{font-size:1.5rem;font-weight:800;color:var(--text)}
+.pack .r{color:var(--muted);font-size:12px;margin:4px 0 8px}
+.pack .g{color:var(--amber);font-size:12px}
+.pack .lock{position:absolute;inset:auto 0 0 0;padding:7px;text-align:center;font-size:11px;color:var(--dim);background:rgba(11,14,9,.8);border-top:1px solid var(--line)}
+.plate{padding:12px 16px;border-radius:12px;border:1px dashed rgba(251,191,36,.5);background:rgba(251,191,36,.07);color:var(--amber);font-size:12px;margin-bottom:18px}
+.empty{padding:40px 20px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:16px;font-size:13px}
+.empty b{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13px;outline:none}
+.toolbar input:focus{border-color:var(--lime)}
+.fchips{display:flex;gap:6px}
+.fchips button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.fchips button.on{border-color:var(--lime);color:var(--lime);background:rgba(163,230,53,.08)}
+.works{display:flex;flex-wrap:wrap;gap:12px}
+.work{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;height:130px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.work:hover{transform:translateY(-3px);border-color:var(--lime);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.work img{width:100%;height:100%;object-fit:cover;display:block}
+.work span{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;font-size:10px;color:var(--muted);background:rgba(11,14,9,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-card{padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin-bottom:14px}
+.sec-card h3{margin:0 0 12px;font-size:14px;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.docs a{display:flex;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;margin-bottom:8px;transition:border-color .15s}
+.docs a:hover{border-color:var(--lime)}
+.docs a span{color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);z-index:60;opacity:0;pointer-events:none;
+ padding:12px 18px;border-radius:12px;border:1px solid var(--line2);background:rgba(17,21,14,.96);color:var(--text);font-size:13px;box-shadow:0 16px 44px rgba(0,0,0,.6);transition:opacity .25s,transform .25s;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{border-color:rgba(248,113,113,.5);color:#fecaca}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(5,6,7,.7);backdrop-filter:blur(4px)}
+.modal.open{display:grid}
+.modal .box{width:min(440px,92vw);padding:24px;border-radius:18px;border:1px solid rgba(248,113,113,.4);background:var(--surface);animation:rise .3s ease both}
+.modal h3{margin:0 0 8px;color:var(--danger)}
+.modal p{color:var(--muted);font-size:13px;margin:0 0 14px}
+@media(max-width:900px){.auth{grid-template-columns:1fr;min-height:auto}.app{grid-template-columns:1fr}.nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.nav button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}.packs{grid-template-columns:1fr}}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.balance{flex-direction:column;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="mesh"></div><div class="grain"></div>
 
-<nav class="rail" id="accRail">
-  <a href="/gen.html" title="Создать видео">🎬</a>
-  <a href="/images.html" title="Картинка и правка">🖼</a>
-  <a href="/avatar.html" title="Говорящий аватар">🗣</a>
-  <a href="/motion.html" title="Моушен контроль">🕺</a>
-  <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
-</nav>
+<header class="top">
+  <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>Ёшкин кот</a>
+  <span class="sp"></span>
+  <span class="chip" id="whoChip" hidden>👤 <b id="whoEmail"></b></span>
+  <button class="btn" id="btnOut" type="button" hidden>Выйти</button>
+</header>
 
-<header class="acc-bar"><div class="acc-bar-in">
-<a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg> Ёшкин кот</a>
-<a href="/gen.html">Создать видео</a>
-<a href="/images.html">Картинки</a>
-<a href="/avatar.html">Аватар</a>
-<a href="/prices.html">Цены</a>
-<a href="/help.html">Помощь</a>
-<a href="/" style="margin-left:auto;border:1px solid rgba(255,255,255,.15);padding:8px 14px;border-radius:10px">На главную</a>
-</div></header>
-
-<main class="acc-main">
-
-  <section class="hero" id="hero">
-    <div class="hero-cat">
-      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M150 160l26-76 44 52z" fill="#2a2f24"/><path d="M362 160l-26-76-44 52z" fill="#2a2f24"/><circle cx="256" cy="250" r="120" fill="#2a2f24"/><circle cx="212" cy="232" r="17" fill="#A3E635"/><circle cx="300" cy="232" r="17" fill="#A3E635"/><circle cx="212" cy="232" r="6" fill="#050607"/><circle cx="300" cy="232" r="6" fill="#050607"/><path d="M244 282h24l-12 14z" fill="#f9a8d4"/><path d="M256 296c0 11-11 17-22 17M256 296c0 11 11 17 22 17" stroke="#e5e7eb" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M158 268l-42-7M158 288l-40 9M354 268l42-7M354 288l40 9" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/></svg>
+<main class="shell">
+  <section class="auth" id="authView">
+    <div class="brand">
+      <svg class="cat" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="66" r="34" fill="#fb923c"/>
+        <path d="M32 44l-8-24 22 12z" fill="#fb923c"/><path d="M88 44l8-24-22 12z" fill="#fb923c"/>
+        <path d="M44 34c5-4 10-4 13 0M63 34c5-4 10-4 13 0" stroke="#ea580c" stroke-width="5" fill="none"/>
+        <ellipse cx="60" cy="76" rx="17" ry="12" fill="#fde68a"/>
+        <circle cx="47" cy="60" r="4" fill="#111"/><circle cx="73" cy="60" r="4" fill="#111"/>
+        <path d="M60 72l-4 4h8z" fill="#f9a8d4"/>
+        <path d="M50 82c6 5 14 5 20 0" stroke="#b45309" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M26 66H10M26 74H12M94 66h16M94 74h14" stroke="#fff7ed" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="40" y="96" width="40" height="14" rx="7" fill="#16a34a"/>
+        <circle cx="52" cy="103" r="3" fill="#A3E635"/><circle cx="62" cy="101" r="3" fill="#A3E635"/><circle cx="70" cy="104" r="3" fill="#A3E635"/>
+      </svg>
+      <h1>Твой кабинет<br>в студии <span>Ёшкин кот</span></h1>
+      <p>Один вход на все услуги: кошелёк мышек, история работ, чеки и возвраты. Без подписок и скрытых списаний — платишь только за то, что создаёшь.</p>
+      <div class="trust">
+        <span><i>✓</i> 1 🐭 = 1 ₽</span>
+        <span><i>✓</i> возврат при сбое</span>
+        <span><i>✓</i> чек на почту</span>
+        <span><i>✓</i> 152-ФЗ</span>
+      </div>
     </div>
-    <div class="hero-txt">
-      <h1 id="heroHello">С возвращением!</h1>
-      <p id="heroMail">—</p>
-    </div>
-    <div class="hero-stats">
-      <div class="stat"><b id="stWorks">—</b><span>работ</span></div>
-      <div class="stat"><b id="stHosts">—</b><span>ведущих</span></div>
-      <div class="stat"><b id="stCoins">—</b><span>мышек</span></div>
+    <div class="card">
+      <div class="tabs">
+        <button type="button" id="tabIn" class="on">Вход</button>
+        <button type="button" id="tabUp">Регистрация</button>
+      </div>
+      <div class="err" id="authErr"></div>
+      <div class="field"><label>Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@example.ru"></div>
+      <div class="field"><label>Пароль</label><input id="aPass" type="password" autocomplete="current-password" placeholder="минимум 8 символов">
+        <div class="meter" id="meter" hidden><i id="meterBar"></i></div>
+      </div>
+      <div id="consents" hidden>
+        <label class="cons"><input type="checkbox" id="cOffer"> Принимаю <a href="/license.html" target="_blank">лицензионный договор (оферту)</a> и <a href="/payments.html" target="_blank">правила платежей</a></label>
+        <label class="cons"><input type="checkbox" id="cPd"> Даю согласие на <a href="/privacy.html" target="_blank">обработку персональных данных</a> (152-ФЗ)</label>
+      </div>
+      <button class="btn primary wide" id="authGo" type="button">Войти</button>
     </div>
   </section>
 
-  <h1 id="pageTitle" style="color:#fff;font-size:1.9rem;margin:0 0 6px;font-family:'Space Grotesk','Inter',sans-serif">Личный кабинет</h1>
-  <p class="acc-sub" id="pageSub">Генерация доступна после входа: заказы, черновики и готовые ролики хранятся в кабинете и открываются с любого устройства. Пароль храним в виде хеша, лишнего не собираем.</p>
-
-  <div class="acc-card" id="authBox">
-    <div class="softbox" id="returnNote" style="display:none;margin:0 0 16px"><b>↩ Черновик сохранён.</b> Войди или создай аккаунт — сразу вернём тебя к сцене со всеми референсами и настройками.</div>
-    <div class="door-switch">
-      <span class="door-knob" id="doorKnob"></span>
-      <button id="tabLogin" class="on">Вход</button>
-      <button id="tabReg">Регистрация</button>
-    </div>
-    <label>E-mail</label>
-    <input type="email" id="fEmail" placeholder="you@mail.ru" autocomplete="email">
-    <label>Пароль</label>
-    <input type="password" id="fPass" placeholder="Минимум 6 символов" autocomplete="current-password">
-    <button class="acc-btn" id="authBtn">Войти</button>
-    <div class="acc-err" id="authErr"></div>
-    <div class="why-list">
-      <div class="why-row"><span class="wi">🔒</span><span><b>Пароль — в хеше.</b> Не храним открытый текст, лишнего не собираем и никому не передаём.</span></div>
-      <div class="why-row"><span class="wi">📦</span><span><b>Работы — в кабинете.</b> Видео и черновики живут тут, а не теряются в браузере вместе с кэшем.</span></div>
-      <div class="why-row"><span class="wi">👤</span><span><b>Ведущие — в один клик.</b> Сохранённая связка «фото + озвучка» открывается с любого устройства.</span></div>
-    </div>
-  </div>
-
-  <div class="acc-card" id="accBox" style="display:none">
-    <div class="acc-tabs" style="margin-top:0">
-      <button id="shelfBtnPresets" class="on">👤 Мои ведущие</button>
-      <button id="shelfBtnOrders">📦 Мои заказы</button>
-      <button id="shelfBtnProfile">📄 Профиль</button>
-    </div>
-
-    <div class="shelf on" id="shelfPresets">
-      <div class="shelf-h"><span class="ico">👤</span> Мои ведущие</div>
-      <p class="shelf-p">Сохраняются со страницы «Аватар» кнопкой «💾 Сохранить ведущего». Открываются в один клик с любого устройства.</p>
-      <div id="presetsList"></div>
-    </div>
-
-    <div class="shelf" id="shelfOrders">
-      <div class="shelf-h"><span class="ico">📦</span> Мои заказы <span class="cnt" id="ordCount"></span><button class="ord-clear" id="ordClear" type="button" style="display:none">Очистить историю</button></div>
-      <div class="ord-note"><b>История этого браузера.</b> Работы, созданные на этом устройстве, собраны здесь в одну ленту. После переезда на наш сервер каждый заказ станет вечным: «оплачен → генерируется → готово», с чеком и доступом с любого устройства.</div>
-      <div id="ordersList"></div>
-    </div>
-
-    <div class="shelf" id="shelfProfile">
-      <div class="shelf-h"><span class="ico">📄</span> Профиль и документы</div>
-      <p class="shelf-p">Почта: <span id="profEmail" style="color:#e5e7eb"></span>. Чеки приходят на неё автоматически после каждой оплаты.</p>
-      <div class="softbox">Мы храним только почту, хеш пароля и твоих ведущих. Лишнего не собираем и никому не передаём.</div>
-      <div class="docrow">
-        <a href="/legal.html#offer">Публичная оферта</a>
-        <a href="/legal.html#policy">Обработка данных</a>
-        <a href="/legal.html">Реквизиты</a>
+  <section class="app" id="appView" hidden>
+    <nav class="nav" id="nav">
+      <button type="button" data-sec="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Обзор</button>
+      <button type="button" data-sec="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>Кошелёк</button>
+      <button type="button" data-sec="works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>Мои работы</button>
+      <button type="button" data-sec="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>Безопасность</button>
+      <button type="button" data-sec="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Документы</button>
+    </nav>
+    <div>
+      <div class="panel on" id="sec-overview">
+        <h2 class="h2" id="hello">Привет!</h2>
+        <p class="sub" id="sinceLine"></p>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stMice">0</div><div class="l">мышек в кошельке</div></div>
+          <div class="stat"><div class="n cyan" id="stWorks">0</div><div class="l">работ в лентах студий</div></div>
+          <div class="stat"><div class="n amber" id="stDays">0</div><div class="l">дней со студии</div></div>
+        </div>
+        <div class="quick">
+          <a href="/gen.html">Создать видео<small>HappyWan · Seedance</small></a>
+          <a href="/images.html">Картинка и правка<small>6 моделей</small></a>
+          <a href="/avatar.html">Говорящий аватар<small>kling-avatar-20</small></a>
+          <a href="/chat.html">Чат с моделями<small>6 моделей</small></a>
+          <a href="/music.html">Студия музыки<small>Suno</small></a>
+        </div>
+      </div>
+      <div class="panel" id="sec-wallet">
+        <h2 class="h2">Кошелёк</h2>
+        <p class="sub">Мышки — внутренняя валюта студии. Не сгорают и не требуют подписки.</p>
+        <div class="balance">
+          <svg class="ring" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" stroke="#232b16" stroke-width="10" fill="none"/>
+            <circle id="ringArc" cx="60" cy="60" r="50" stroke="#A3E635" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
+            <text x="60" y="66" text-anchor="middle" fill="#e6ecd8" font-size="26" font-weight="800" id="ringNum">0</text>
+          </svg>
+          <div>
+            <div class="big"><em id="balMice">0</em> 🐭</div>
+            <p id="balRub">≈ 0 ₽ · курс 1 🐭 = 1 ₽</p>
+          </div>
+        </div>
+        <div class="plate">🚧 Лавка откроется вместе с эквайрингом Т-Банка и ИП. До запуска тестируем услуги бесплатно через студии.</div>
+        <div class="packs" id="packs"></div>
+        <div class="sec-card"><h3>История пополнений</h3><div id="topups"></div></div>
+      </div>
+      <div class="panel" id="sec-works">
+        <h2 class="h2">Мои работы</h2>
+        <p class="sub">Ленты студий на этом устройстве. Клик по работе открывает её в студии.</p>
+        <div class="toolbar">
+          <input id="wSearch" type="text" placeholder="поиск по описанию…">
+          <div class="fchips" id="wChips">
+            <button type="button" data-wf="all" class="on">все</button>
+            <button type="button" data-wf="src">исходники</button>
+            <button type="button" data-wf="img">правки</button>
+          </div>
+        </div>
+        <div class="works" id="worksGrid"></div>
+        <div class="empty" id="worksEmpty" hidden><b>Пока пусто</b>Создай первую картинку или ролик — работы появятся здесь автоматически.</div>
+      </div>
+      <div class="panel" id="sec-security">
+        <h2 class="h2">Безопасность</h2>
+        <p class="sub">Пароль, сессии и право на удаление по 152-ФЗ.</p>
+        <div class="sec-card">
+          <h3>Смена пароля</h3>
+          <div class="field"><label>Текущий пароль</label><input id="pOld" type="password" autocomplete="current-password"></div>
+          <div class="field"><label>Новый пароль</label><input id="pNew" type="password" autocomplete="new-password"></div>
+          <button class="btn primary" id="pGo" type="button">Сменить пароль</button>
+        </div>
+        <div class="sec-card">
+          <h3>Сессии</h3>
+          <div class="row">
+            <button class="btn" id="btnAllOut" type="button">Выйти на всех устройствах</button>
+            <button class="btn danger" id="btnDel" type="button">Удалить аккаунт…</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="sec-docs">
+        <h2 class="h2">Документы</h2>
+        <p class="sub" id="consentLine"></p>
+        <div class="docs">
+          <a href="/legal.html">Политики и соглашения <span>хаб →</span></a>
+          <a href="/license.html">Лицензионный договор (оферта) <span>читать →</span></a>
+          <a href="/privacy.html">Политика обработки персональных данных <span>читать →</span></a>
+          <a href="/payments.html">Правила платежей и возвратов <span>читать →</span></a>
+          <a href="/pay-info.html">Информация об оплатах <span>читать →</span></a>
+        </div>
       </div>
     </div>
-
-    <button class="acc-btn ghost" id="logoutBtn" style="margin-top:20px">Выйти из кабинета</button>
-  </div>
+  </section>
 </main>
 
-<footer>© 2026 Ёшкин кот · Самозанятая Малкова О. А. · ИНН 420900493994 · <a href="/legal.html">оферта</a></footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>Удалить аккаунт?</h3>
+    <p>Работы в лентах студий останутся на устройстве, но вход, кошелёк и согласия будут удалены безвозвратно. Введи пароль и свой email для подтверждения.</p>
+    <div class="field"><label>Пароль</label><input id="dPass" type="password"></div>
+    <div class="field"><label>Email для подтверждения</label><input id="dEmail" type="email" placeholder="тот же, что при входе"></div>
+    <div class="row">
+      <button class="btn danger" id="dGo" type="button">Удалить навсегда</button>
+      <button class="btn" id="dCancel" type="button">Отмена</button>
+    </div>
+  </div>
+</div>
 
 <script>
-var token = localStorage.getItem('seedgen_token') || '';
-var mode = 'login';
+var $ = function (id) { return document.getElementById(id); };
+var token = '';
+try { token = localStorage.getItem('yk_token') || localStorage.getItem('seedgen_token') || ''; } catch (e) {}
+var me = null, mode = 'in', wFilter = 'all', wQuery = '';
 
-var RETURN_WHITELIST = ['/', '/gen.html', '/cartoon.html', '/avatar.html', '/motion.html', '/lipsync.html', '/images.html', '/examples.html', '/prices.html', '/help.html', '/account.html'];
-function safeReturn(v){
-  if(!v) return '';
-  if(v.charAt(0) !== '/') return '';
-  if(v.indexOf('//') !== -1) return '';
-  if(v.indexOf(':') !== -1 || v.indexOf('@') !== -1 || v.indexOf('\\') !== -1) return '';
-  for(var i = 0; i < RETURN_WHITELIST.length; i++){ if(RETURN_WHITELIST[i] === v) return v; }
-  return '';
+function setToken(t) {
+  token = t || '';
+  try {
+    if (t) { localStorage.setItem('yk_token', t); localStorage.setItem('seedgen_token', t); }
+    else { localStorage.removeItem('yk_token'); localStorage.removeItem('seedgen_token'); }
+  } catch (e) {}
 }
-var RETURN = safeReturn(new URLSearchParams(location.search).get('return'));
-if(RETURN){ document.getElementById('returnNote').style.display = 'block'; }
+function api(path, payload, auth) {
+  var headers = { 'Content-Type': 'application/json' };
+  if (auth && token) headers['Authorization'] = 'Bearer ' + token;
+  return fetch(path, { method: 'POST', headers: headers, body: JSON.stringify(payload || {}) })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+}
+var toastTimer = null;
+function toast(msg, bad) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'toast'; }, 4200);
+}
+function authError(msg) { var e = $('authErr'); e.textContent = msg; e.classList.add('show'); }
+function fmtDate(ts) { return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
-function setMode(m){
+function readTape() {
+  try { var t = JSON.parse(localStorage.getItem('seedgen_images_tape') || '[]'); return Array.isArray(t) ? t : []; } catch (e) { return []; }
+}
+function renderWorks() {
+  var tape = readTape().filter(function (t) { return t && t.url && t.status !== 'gen'; });
+  var vis = tape.filter(function (t) {
+    if (wFilter === 'src' && t.kind !== 'src') return false;
+    if (wFilter === 'img' && t.kind !== 'img') return false;
+    if (wQuery && String(t.prompt || '').toLowerCase().indexOf(wQuery) === -1) return false;
+    return true;
+  });
+  var g = $('worksGrid');
+  g.innerHTML = vis.map(function (t) {
+    var r = (t.ratio && t.ratio > 0.05 && t.ratio < 20) ? t.ratio : 1;
+    var w = Math.round(130 * r);
+    return '<div class="work" data-id="' + esc(t.id) + '" style="width:' + w + 'px" title="' + esc(t.prompt || '') + '"><img src="' + esc(t.url) + '" alt=""><span>' + esc(t.prompt || 'работа') + '</span></div>';
+  }).join('');
+  $('worksEmpty').hidden = vis.length > 0;
+  g.querySelectorAll('.work').forEach(function (el) {
+    el.addEventListener('click', function () { location.href = '/images.html#' + el.getAttribute('data-id'); });
+  });
+  $('stWorks').textContent = tape.length;
+}
+function renderWallet(w) {
+  $('balMice').textContent = w.mice;
+  $('ringNum').textContent = w.mice;
+  $('balRub').textContent = '≈ ' + w.mice + ' ₽ · курс 1 🐭 = 1 ₽';
+  var frac = Math.min(1, w.mice / 1000);
+  $('ringArc').setAttribute('stroke-dashoffset', String(314 - Math.round(314 * frac)));
+  $('stMice').textContent = w.mice;
+  $('packs').innerHTML = (w.packs || []).map(function (p) {
+    return '<div class="pack"><div class="m">' + p.mice + ' 🐭</div><div class="r">= ' + p.rub + ' ₽</div><div class="g">' + (p.gift ? '+' + p.gift + ' 🐭 в подарок' : p.note) + '</div><div class="lock">скоро · с эквайрингом</div></div>';
+  }).join('');
+  var tp = w.topups || [];
+  $('topups').innerHTML = tp.length
+    ? tp.map(function (t) { return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>' + esc(fmtDate(t.ts)) + ' · +' + t.mice + ' 🐭</span><span style="color:var(--muted)">' + t.rub + ' ₽</span></div>'; }).join('')
+    : '<div class="empty"><b>Пополнений ещё не было</b>Первая покупка мышек появится здесь вместе с чеком.</div>';
+}
+function showApp() {
+  $('authView').hidden = true;
+  $('appView').hidden = false;
+  $('whoChip').hidden = false;
+  $('btnOut').hidden = false;
+  $('whoEmail').textContent = me.email;
+  $('hello').textContent = 'Привет, ' + me.email.split('@')[0] + '!';
+  $('sinceLine').textContent = 'В студии с ' + fmtDate(me.createdAt) + ' · согласия даны ' + fmtDate(me.consentAt || me.createdAt);
+  $('consentLine').textContent = 'Согласие с офертой и политикой данных дано ' + fmtDate(me.consentAt || me.createdAt) + '. Отозвать можно удалением аккаунта или письмом в поддержку.';
+  $('stDays').textContent = Math.max(1, Math.round((Date.now() - me.createdAt) / 86400000));
+  renderWorks();
+  api('/api/wallet', { action: 'balance' }, true).then(function (r) {
+    if (r.ok) renderWallet(r.j); else toast(r.j.error || 'Кошелёк недоступен', true);
+  });
+}
+function showAuth() {
+  $('authView').hidden = false;
+  $('appView').hidden = true;
+  $('whoChip').hidden = true;
+  $('btnOut').hidden = true;
+}
+function loadMe() {
+  if (!token) { showAuth(); return; }
+  api('/api/auth', { action: 'me' }, true).then(function (r) {
+    if (r.ok) { me = r.j; showApp(); }
+    else { setToken(''); showAuth(); }
+  }).catch(function () { showAuth(); });
+}
+function setMode(m) {
   mode = m;
-  document.getElementById('tabLogin').classList.toggle('on', m === 'login');
-  document.getElementById('tabReg').classList.toggle('on', m === 'reg');
-  document.getElementById('doorKnob').style.transform = (m === 'login') ? 'translateX(0)' : 'translateX(100%)';
-  document.getElementById('authBtn').textContent = (m === 'login') ? 'Войти' : 'Создать аккаунт';
-  document.getElementById('authErr').textContent = '';
+  $('tabIn').classList.toggle('on', m === 'in');
+  $('tabUp').classList.toggle('on', m === 'up');
+  $('consents').hidden = m !== 'up';
+  $('meter').hidden = m !== 'up';
+  $('authGo').textContent = m === 'in' ? 'Войти' : 'Создать аккаунт';
+  $('aPass').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
+  $('authErr').classList.remove('show');
 }
-document.getElementById('tabLogin').onclick = function(){ setMode('login'); };
-document.getElementById('tabReg').onclick = function(){ setMode('reg'); };
-
-function setShelf(s){
-  document.getElementById('shelfBtnPresets').classList.toggle('on', s === 'presets');
-  document.getElementById('shelfBtnOrders').classList.toggle('on', s === 'orders');
-  document.getElementById('shelfBtnProfile').classList.toggle('on', s === 'profile');
-  document.getElementById('shelfPresets').classList.toggle('on', s === 'presets');
-  document.getElementById('shelfOrders').classList.toggle('on', s === 'orders');
-  document.getElementById('shelfProfile').classList.toggle('on', s === 'profile');
-  if(s === 'orders'){ loadOrders(); }
-}
-document.getElementById('shelfBtnPresets').onclick = function(){ setShelf('presets'); };
-document.getElementById('shelfBtnOrders').onclick = function(){ setShelf('orders'); };
-document.getElementById('shelfBtnProfile').onclick = function(){ setShelf('profile'); };
-
-function api(body, cb){
-  fetch('/api/auth', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
-    .then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
-    .then(function(x){ cb(x.ok, x.d); })
-    .catch(function(){ cb(false, {error:'Сеть недоступна'}); });
-}
-
-/* ===== герой: приветствие по времени суток + счётчики ===== */
-function getGreeting(){
-  var h = new Date().getHours();
-  if(h < 6) return 'Доброй ночи';
-  if(h < 12) return 'Доброе утро';
-  if(h < 18) return 'Добрый день';
-  return 'Добрый вечер';
-}
-function setStat(id, val){ document.getElementById(id).textContent = val; }
-function heroEnter(email){
-  document.getElementById('heroHello').textContent = getGreeting() + '!';
-  document.getElementById('heroMail').textContent = email;
-  document.getElementById('hero').classList.add('on');
-  document.getElementById('pageTitle').style.display = 'none';
-  document.getElementById('pageSub').style.display = 'none';
-  document.body.classList.add('has-rail');
-}
-function heroLeave(){
-  document.getElementById('hero').classList.remove('on');
-  document.getElementById('pageTitle').style.display = '';
-  document.getElementById('pageSub').style.display = '';
-  document.body.classList.remove('has-rail');
-}
-
-function afterAuth(email){
-  if(RETURN){ location.href = RETURN; return; }
-  showAccount(email);
-}
-
-function showAccount(email){
-  document.getElementById('authBox').style.display = 'none';
-  document.getElementById('accBox').style.display = 'block';
-  heroEnter(email);
-  setShelf('presets');
-  loadPresets();
-  loadOrders();
-}
-
-function loadPresets(){
-  api({action:'presets-list', token:token}, function(ok, d){
-    var box = document.getElementById('presetsList');
-    if(!ok || !d.presets || !d.presets.length){
-      setStat('stHosts', '0');
-      box.innerHTML = '<div class="ord-empty"><span class="ec">🐈</span>Ведущих пока нет. Собери связку фото+озвучка на странице <a href="/avatar.html">«Аватар»</a> и нажми «💾 Сохранить ведущего».</div>';
-      return;
-    }
-    setStat('stHosts', String(d.presets.length));
-    box.innerHTML = d.presets.map(function(p){
-      var dt = new Date(p.createdAt || Date.now()).toLocaleDateString('ru-RU');
-      return '<div class="pcard"><img src="data:image/jpeg;base64,' + p.image + '" alt="">'
-        + '<div><div class="pn">' + p.name + '</div><div class="pd">' + dt + ' · ' + (p.orientation || '9:16') + '</div></div>'
-        + '<div class="pa"><a href="/avatar.html?preset=' + p.id + '">Открыть в аватаре</a>'
-        + '<button class="del" data-id="' + p.id + '">Удалить</button></div></div>';
-    }).join('');
-    box.querySelectorAll('.del').forEach(function(b){
-      b.onclick = function(){
-        api({action:'presets-del', token:token, id:b.getAttribute('data-id')}, function(){ loadPresets(); });
-      };
-    });
+$('tabIn').addEventListener('click', function () { setMode('in'); });
+$('tabUp').addEventListener('click', function () { setMode('up'); });
+$('aPass').addEventListener('input', function () {
+  var v = this.value, s = 0;
+  if (v.length >= 8) s++;
+  if (/[A-ZА-Я]/.test(v) && /[a-zа-я]/.test(v)) s++;
+  if (/\d/.test(v)) s++;
+  if (/[^A-Za-zА-Яа-я0-9]/.test(v)) s++;
+  var bar = $('meterBar');
+  bar.style.width = (s / 4 * 100) + '%';
+  bar.style.background = s <= 1 ? 'var(--danger)' : s === 2 ? 'var(--amber)' : s === 3 ? 'var(--cyan)' : 'var(--lime)';
+});
+$('authGo').addEventListener('click', function () {
+  var email = $('aEmail').value.trim(), pass = $('aPass').value;
+  if (!email || !pass) { authError('Заполни email и пароль'); return; }
+  if (mode === 'up' && (!$('cOffer').checked || !$('cPd').checked)) { authError('Отметь оба согласия — без них аккаунт не создать'); return; }
+  var btn = this; btn.disabled = true; btn.textContent = 'Секунду…';
+  api('/api/auth', { action: mode === 'in' ? 'login' : 'register', email: email, password: pass, consent: mode === 'up' ? true : undefined }).then(function (r) {
+    btn.disabled = false; setMode(mode);
+    if (!r.ok) { authError(r.j.error || 'Не получилось'); return; }
+    setToken(r.j.token); me = r.j;
+    toast(mode === 'up' ? 'Аккаунт создан. Добро пожаловать!' : 'С возвращением!');
+    var ret = new URLSearchParams(location.search).get('return');
+    if (ret && ret.charAt(0) === '/' && ret.charAt(1) !== '/') { location.href = ret; return; }
+    showApp();
+  }).catch(function () { btn.disabled = false; setMode(mode); authError('Сервер не ответил'); });
+});
+$('btnOut').addEventListener('click', function () {
+  api('/api/auth', { action: 'logout' }, true).finally(function () { setToken(''); me = null; showAuth(); toast('Ты вышел. До встречи!'); });
+});
+$('nav').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-sec]'); if (!b) return;
+  this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'sec-' + b.getAttribute('data-sec')); });
+  if (b.getAttribute('data-sec') === 'works') renderWorks();
+});
+$('wSearch').addEventListener('input', function () { wQuery = this.value.trim().toLowerCase(); renderWorks(); });
+$('wChips').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-wf]'); if (!b) return;
+  wFilter = b.getAttribute('data-wf');
+  this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+  renderWorks();
+});
+$('pGo').addEventListener('click', function () {
+  var o = $('pOld').value, n = $('pNew').value;
+  if (!o || !n) { toast('Заполни оба поля пароля', true); return; }
+  api('/api/auth', { action: 'password', old: o, next: n }, true).then(function (r) {
+    if (!r.ok) { toast(r.j.error || 'Не сменилось', true); return; }
+    $('pOld').value = ''; $('pNew').value = '';
+    toast('Пароль обновлён, другие сессии закрыты');
   });
-}
-
-/* ===== ПОЛКА ЗАКАЗОВ: лента всех работ из этого браузера ===== */
-var ORD_SOURCES = [
-  {key:'seedgen_gen_history',    label:'Видео',    color:'#A3E635'},
-  {key:'seedgen_images_history', label:'Картинка', color:'#38bdf8'},
-  {key:'seedgen_avatar_history', label:'Аватар',   color:'#f472b6'},
-  {key:'seedgen_motion_history', label:'Моушен',   color:'#fbbf24'},
-  {key:'seedgen_lipsync_history',label:'Дубляж',   color:'#34d399'}
-];
-var MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-function ordParseDate(s){
-  if(!s) return 0;
-  var m = String(s).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if(!m) return 0;
-  return new Date(+m[3], +m[2]-1, +m[1]).getTime();
-}
-function ordHuman(s){
-  if(!s) return '—';
-  var m = String(s).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if(!m) return s;
-  var d = new Date(+m[3], +m[2]-1, +m[1]);
-  var now = new Date();
-  var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  var dayMs = 86400000;
-  var diff = Math.round((t0 - d.getTime()) / dayMs);
-  if(diff === 0) return 'сегодня';
-  if(diff === 1) return 'вчера';
-  if(diff === 2) return 'позавчера';
-  return d.getDate() + ' ' + MONTHS_G[d.getMonth()];
-}
-function hexA(hex, a){
-  var h = hex.replace('#','');
-  var r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
-  return 'rgba('+r+','+g+','+b+','+a+')';
-}
-function ordRead(key){
-  try{ return JSON.parse(localStorage.getItem(key) || '[]'); }catch(e){ return []; }
-}
-function ordWrite(key, arr){
-  try{ localStorage.setItem(key, JSON.stringify(arr.slice(0,10))); }catch(e){}
-}
-function loadOrders(){
-  var all = [];
-  ORD_SOURCES.forEach(function(src){
-    var arr = ordRead(src.key);
-    if(!Array.isArray(arr)) return;
-    arr.forEach(function(h, i){
-      if(!h || !h.url) return;
-      all.push({ key:src.key, i:i, url:h.url, name:h.name||src.label, date:h.date||'', label:src.label, color:src.color, _t:ordParseDate(h.date) });
-    });
+});
+$('btnAllOut').addEventListener('click', function () {
+  api('/api/auth', { action: 'logout_all' }, true).then(function () { setToken(''); me = null; showAuth(); toast('Все сессии закрыты'); });
+});
+$('btnDel').addEventListener('click', function () { $('modal').classList.add('open'); });
+$('dCancel').addEventListener('click', function () { $('modal').classList.remove('open'); });
+$('modal').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('modal').classList.remove('open'); });
+$('dGo').addEventListener('click', function () {
+  if ($('dEmail').value.trim().toLowerCase() !== me.email) { toast('Email подтверждения не совпал', true); return; }
+  api('/api/auth', { action: 'delete', password: $('dPass').value }, true).then(function (r) {
+    if (!r.ok) { toast(r.j.error || 'Не удалилось', true); return; }
+    $('modal').classList.remove('open');
+    setToken(''); me = null; showAuth();
+    toast('Аккаунт удалён. Данные стёрты по 152-ФЗ');
   });
-  all.sort(function(a, b){ return b._t - a._t; });
-  setStat('stWorks', String(all.length));
-  renderOrders(all);
-}
-function renderOrders(list){
-  var box = document.getElementById('ordersList');
-  var cnt = document.getElementById('ordCount');
-  var clr = document.getElementById('ordClear');
-  if(!list.length){
-    cnt.textContent = '';
-    clr.style.display = 'none';
-    box.innerHTML = '<div class="ord-empty"><span class="ec">🎬</span>Пока пусто. Создай первое <a href="/gen.html">видео</a>, <a href="/images.html">картинку</a> или <a href="/avatar.html">аватара</a> — работы появятся здесь.</div>';
-    return;
-  }
-  cnt.textContent = 'всего ' + list.length;
-  clr.style.display = '';
-  box.innerHTML = '<div class="ord-grid">' + list.map(function(h){
-    var nm = String(h.name).replace(/"/g,'&quot;');
-    return '<div class="ocard"><div class="thumb"><span class="src" style="color:' + h.color + ';border-color:' + hexA(h.color,.5) + '">' + h.label + '</span>'
-      + '<video src="' + h.url + '" muted preload="metadata" playsinline></video></div>'
-      + '<div class="oc"><div class="on" title="' + nm + '">' + nm + '</div>'
-      + '<div class="od">' + ordHuman(h.date) + '</div>'
-      + '<div class="oa"><a href="' + h.url + '" target="_blank" rel="noopener">⬇ скачать</a>'
-      + '<button class="del" data-key="' + h.key + '" data-i="' + h.i + '">✕</button></div></div></div>';
-  }).join('') + '</div>';
-  box.querySelectorAll('.del').forEach(function(b){
-    b.onclick = function(){
-      var key = b.getAttribute('data-key');
-      var idx = parseInt(b.getAttribute('data-i'), 10);
-      var arr = ordRead(key);
-      if(Array.isArray(arr) && arr[idx]){ arr.splice(idx, 1); ordWrite(key, arr); }
-      loadOrders();
-    };
-  });
-}
-document.getElementById('ordClear').onclick = function(){
-  if(!confirm('Удалить всю историю работ из этого браузера? Скачанные видео останутся у тебя на устройстве.')) return;
-  ORD_SOURCES.forEach(function(src){ try{ localStorage.removeItem(src.key); }catch(e){} });
-  loadOrders();
-};
-
-document.getElementById('authBtn').onclick = function(){
-  var email = document.getElementById('fEmail').value.trim();
-  var pass = document.getElementById('fPass').value;
-  var err = document.getElementById('authErr');
-  if(!email || !pass){ err.textContent = 'Заполни e-mail и пароль'; return; }
-  err.textContent = 'Секунду…';
-  api({action: (mode === 'login' ? 'login' : 'register'), email: email, password: pass}, function(ok, d){
-    if(!ok){ err.textContent = d.error || 'Ошибка'; return; }
-    token = d.token;
-    localStorage.setItem('seedgen_token', token);
-    err.textContent = '';
-    afterAuth(d.email);
-  });
-};
-
-document.getElementById('logoutBtn').onclick = function(){
-  api({action:'logout', token:token}, function(){
-    localStorage.removeItem('seedgen_token');
-    token = '';
-    heroLeave();
-    document.getElementById('accBox').style.display = 'none';
-    document.getElementById('authBox').style.display = 'block';
-    setMode('login');
-  });
-};
-
-if(token){
-  api({action:'me', token:token}, function(ok, d){
-    if(ok){
-      if(RETURN){ location.href = RETURN; return; }
-      showAccount(d.email);
-    } else { localStorage.removeItem('seedgen_token'); token = ''; }
-  });
-}
+});
+setMode('in');
+loadMe();
 </script>
 </body>
 </html>
