@@ -6,7 +6,7 @@ const DATA = path.join(process.cwd(), 'data');
 function read(f, def) { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return def; } }
 function write(f, obj) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(path.join(DATA, f), JSON.stringify(obj, null, 2)); }
 
-// === НОВАЯ ЛОГИКА: 4 МОДЕЛИ С ЦЕНАМИ ===
+// === 4 МОДЕЛИ С ЦЕНАМИ ===
 const MODELS = {
   'wan-3.0': { name: 'Wan 3.0', basePrice: 99, perSecond: 10, maxDuration: 30 },
   'kling-standard': { name: 'Kling', basePrice: 129, perSecond: 15, maxDuration: 10 },
@@ -21,10 +21,16 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
 
-  // Согласие с офертой и политикой — строго перед оплатой.
+  // 1) Согласие с офертой и политикой — строго перед оплатой.
   if (body.accept !== true) {
     return res.status(403).json({ error: 'Перед оплатой прими оферту и политику данных', needAccept: true });
   }
+
+  // 2) Предохранитель запуска: платежи выключены до ИП и эквайринга Т-Банка.
+  if (process.env.PAYMENTS_LIVE !== 'true') {
+    return res.status(503).json({ error: 'Приём платежей ещё не включён: ждём ИП и эквайринг Т-Банка. Деньги не спишутся.', paymentsLive: false });
+  }
+
   const h = req.headers.authorization || '';
   const tok = h.startsWith('Bearer ') ? h.slice(7) : (body.token || '');
   if (tok) {
@@ -37,7 +43,7 @@ export default async function handler(req, res) {
   const shopId = process.env.YOOKASSA_SHOP_ID;
   const secret = process.env.YOOKASSA_SECRET_KEY;
   if (!shopId || !secret) {
-    return res.status(500).json({ error: 'ЮKassa не настроена' });
+    return res.status(500).json({ error: 'Платёжный провайдер не настроен' });
   }
 
   const service = body.service || 'text2video';
@@ -57,24 +63,24 @@ export default async function handler(req, res) {
   let price;
   if (service === 'avatar') {
     seconds = 0;
-    price = { amount: '499.00', desc: 'Говорящий аватар SeedGen' };
+    price = { amount: '499.00', desc: 'Говорящий аватар Ёшкин кот' };
   } else if (service === 'text2video') {
     const model = MODELS[modelKey] || MODELS['seedance-2.5'];
     if (!seconds || seconds < 5) seconds = 5;
     if (seconds > model.maxDuration) seconds = model.maxDuration;
     const amount = model.basePrice + (seconds - 5) * model.perSecond + surcharge;
     const qLabel = quality !== '480p' ? ', ' + quality : '';
-    price = { amount: amount + '.00', desc: 'Создать видео (' + model.name + '), ' + seconds + ' сек' + qLabel + ' SeedGen' };
+    price = { amount: amount + '.00', desc: 'Создать видео (' + model.name + '), ' + seconds + ' сек' + qLabel + ' Ёшкин кот' };
   } else if (BASE[service]) {
     if (!seconds || seconds < 5) seconds = 5;
     if (seconds > 30) seconds = 30;
     const amount = BASE[service] + (seconds - 5) * PER_SEC + surcharge;
     const names = { motion: 'Моушен контроль', lipsync: 'Липсинк (дубляж)', cartoon: 'Мультфильм из фото', animate: 'Мультфильм: оживление' };
     const qLabel = (QUALITY_SERVICES[service] && quality !== '480p') ? ', ' + quality : '';
-    price = { amount: amount + '.00', desc: names[service] + ', ' + seconds + ' сек' + qLabel + ' SeedGen' };
+    price = { amount: amount + '.00', desc: names[service] + ', ' + seconds + ' сек' + qLabel + ' Ёшкин кот' };
   } else {
     seconds = 5;
-    price = { amount: '199.00', desc: 'Видео SeedGen' };
+    price = { amount: '199.00', desc: 'Видео Ёшкин кот' };
   }
 
   const minBal = parseFloat(process.env.MIN_BALANCE_USD || '2');
@@ -121,7 +127,7 @@ export default async function handler(req, res) {
     });
     const data = await r.json();
     if (!r.ok) {
-      const msg = data.description || (data.error && data.error.message) || 'Ошибка ЮKassa';
+      const msg = data.description || (data.error && data.error.message) || 'Ошибка платёжного провайдера';
       return res.status(502).json({ error: msg });
     }
     return res.json({
@@ -129,6 +135,6 @@ export default async function handler(req, res) {
       confirmationUrl: data.confirmation && data.confirmation.confirmation_url
     });
   } catch (e) {
-    return res.status(500).json({ error: 'Не удалось связаться с ЮKassa: ' + e.message });
+    return res.status(500).json({ error: 'Не удалось связаться с платёжным провайдером: ' + e.message });
   }
 }
