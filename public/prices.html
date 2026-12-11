@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Цены и оплата — Ёшкин кот</title>
 <meta property="og:title" content="Цены и оплата — Ёшкин кот">
-<meta property="og:description" content="Вся экономика студии на одной странице: модели, секунды, качество, способы оплаты. Без подписок и скрытых списаний">
+<meta property="og:description" content="Вся экономика студии на одной странице: модели, секунды, качество, способы оплаты. Без подписок и скрытых списаний.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>
+section[id]{scroll-margin-top:80px}
 .pw{max-width:960px;margin:110px auto 60px;padding:0 24px}
 .pw h1{font-family:'Space Grotesk';font-size:2.2rem;margin-bottom:10px}
 .pw .lead{color:var(--muted);line-height:1.7;margin-bottom:30px}
@@ -24,6 +25,7 @@
 .pt .soon{color:#fbbf24;font-size:.78rem}
 .payrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:6px 0 14px}
 .pay-ic{padding:5px 11px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.03em}
+.pay-ic.pri{background:rgba(163,230,53,.10);border-color:rgba(163,230,53,.35);color:var(--lime)}
 .ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .ul li{color:rgba(244,245,246,.85);font-size:.88rem;line-height:1.55;padding-left:24px;position:relative}
 .ul li::before{content:'✓';position:absolute;left:0;color:var(--lime)}
@@ -36,12 +38,15 @@
   <div class="container nav-in">
     <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg> Ёшкин кот</a>
     <nav class="menu">
-      <a href="/examples.html">Примеры</a>
+      <a href="/gen.html">Создать видео</a>
+      <a href="/images.html">Картинка</a>
+      <a href="/avatar.html">Аватар</a>
+      <a href="/chat.html">Чат</a>
+      <a href="/music.html">Музыка</a>
       <a href="/prices.html" style="color:var(--lime)">Цены</a>
-      <a href="/help.html">Помощь</a>
     </nav>
     <div style="display:flex;gap:10px;align-items:center">
-      <a class="btn btn-primary" href="/gen.html">Создать видео</a>
+      <a class="btn btn-primary" href="/account.html">Кабинет</a>
       <button class="burger" onclick="toggleSidebar()">☰</button>
     </div>
   </div>
@@ -51,29 +56,29 @@
   <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
+  <a href="/images.html">Картинка и правка</a>
   <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
+  <a href="/chat.html">Чат с моделями</a>
+  <a href="/music.html">Студия музыки</a>
   <a href="/examples.html">Примеры</a>
   <a href="/prices.html">Цены</a>
+  <a href="/account.html">Кабинет</a>
   <a href="/help.html">Помощь</a>
 </div>
 
 <main class="pw">
   <h1>Цены и оплата</h1>
-  <p class="lead">Вся экономика студии на одной странице. Одна оплата за один заказ: без подписок, без автосписаний, без скрытых строк. Не сгенерилось — вернём или перегенерируем.</p>
+  <p class="lead">Вся экономика студии на одной странице. Одна оплата за один заказ: без подписок, без автосписаний, без скрытых строк. Внутренняя валюта — мышки 🐭, 1 🐭 = 1 ₽; мышки не сгорают. Не сгенерилось — мышки возвращаются на счёт сразу.</p>
 
   <div class="blk">
-    <h2>Создать видео: четыре модели на выбор</h2>
-    <p class="sub">Цена зависит от модели: дешевле — проще и длиннее, дороже — флагманское качество. База включает 5 секунд, каждая следующая секунда стоит указанную цену.</p>
+    <h2>Создать видео: три модели на выбор</h2>
+    <p class="sub">Цена зависит от модели: дешевле — проще и длиннее, дороже — флагманское качество. База включает 5 секунд, каждая следующая секунда стоит указанную цену. Длительность до 45 секунд в HappyWan.</p>
     <table class="pt">
       <tr><th>Модель</th><th>База 5 сек</th><th>Доп. секунда</th><th>Предел</th><th>Характер</th></tr>
-      <tr><td><b>Wan 3.0</b></td><td><b>99 ₽</b></td><td>+10 ₽</td><td>30 сек</td><td class="dim">дёшево и длинно, 720p</td></tr>
-      <tr><td><b>Kling</b></td><td><b>129 ₽</b></td><td>+15 ₽</td><td>10 сек</td><td class="dim">народный выбор, умеет со звуком</td></tr>
+      <tr><td><b>HappyWan</b></td><td><b>99 ₽</b></td><td>+10 ₽</td><td>45 сек</td><td class="dim">быстро, дёшево, мемы и черновики</td></tr>
       <tr><td><b>Seedance 2.0</b></td><td><b>129 ₽</b></td><td>+15 ₽</td><td>15 сек</td><td class="dim">баланс цены и качества</td></tr>
       <tr><td><b>Seedance 2.5</b></td><td><b>199 ₽</b></td><td>+30 ₽</td><td>30 сек</td><td class="dim">флагман: качество и до 10 референсов</td></tr>
-      <tr><td class="soon">Kling 4.0</td><td class="soon">скоро</td><td class="soon">—</td><td class="soon">20 сек</td><td class="soon">новинка октября, откроем первой неделей</td></tr>
-      <tr><td class="soon">Veo 4</td><td class="soon">скоро</td><td class="soon">—</td><td class="soon">—</td><td class="soon">ждём цен и открытия</td></tr>
+      <tr><td class="soon">MAGI-2</td><td class="soon">ждём</td><td class="soon">—</td><td class="soon">—</td><td class="soon">появится, как только провайдеры откроют</td></tr>
     </table>
   </div>
 
@@ -89,31 +94,37 @@
   </div>
 
   <div class="blk">
-    <h2>Остальные услуги</h2>
-    <p class="sub">Каждая услуга — одна оплата за один заказ.</p>
+    <h2>Остальные студии</h2>
+    <p class="sub">Каждая студия — одна оплата за один заказ.</p>
     <table class="pt">
-      <tr><th>Услуга</th><th>Что входит</th><th>Цена</th></tr>
-      <tr><td><b>Говорящий аватар</b></td><td class="dim">фото говорит твоей озвучкой, губы синхронно, до 30 сек</td><td><b>499 ₽</b></td></tr>
-      <tr><td><b>Моушен контроль</b></td><td class="dim">персонаж с фото повторяет твои движения и речь, до 30 сек</td><td><b>от 199 ₽</b></td></tr>
-      <tr><td><b>Липсинк / дубляж</b></td><td class="dim">человек в видео говорит твоей озвучкой, до 30 сек</td><td><b>от 199 ₽</b></td></tr>
+      <tr><th>Студия</th><th>Что входит</th><th>Цена</th></tr>
+      <tr><td><b>Говорящий аватар</b></td><td class="dim">фото говорит твоей озвучкой или синтезом речи, губы синхронно, до 30 сек</td><td><b>499 ₽</b></td></tr>
+      <tr><td><b>Картинка и правка</b></td><td class="dim">генерация с нуля и правка словом, 6 моделей</td><td><b>цена в студии</b></td></tr>
+      <tr><td><b>Чат с моделями</b></td><td class="dim">6 моделей в одном окне, тарификация по токенам</td><td><b>цена в чате</b></td></tr>
+      <tr><td><b>Студия музыки</b></td><td class="dim">трек с вокалом за 1–2 минуты, Suno</td><td><b>цена в студии</b></td></tr>
     </table>
   </div>
 
   <div class="blk">
-    <h2>Оплата</h2>
+    <h2>Пополнение кошелька мышек</h2>
+    <p class="sub">Минимальное пополнение — <b style="color:var(--lime)">100 ₽</b>. Мышки не сгорают и не требуют подписки.</p>
     <div class="payrow">
-      <span class="pay-ic">МИР</span><span class="pay-ic">СБП</span><span class="pay-ic">SberPay</span><span class="pay-ic">ЮMoney</span>
+      <span class="pay-ic pri">СБП · без комиссии</span>
+      <span class="pay-ic">МИР</span>
+      <span class="pay-ic">Visa</span>
+      <span class="pay-ic">Mastercard</span>
     </div>
     <ul class="ul">
       <li>Одна оплата за один заказ — без подписок и автосписаний</li>
-      <li>Чек из «Мой налог» приходит на почту сразу после оплаты</li>
-      <li>Не сгенерилось по нашей вине — вернём деньги или перегенерируем бесплатно</li>
+      <li>Чек по 54-ФЗ приходит на почту сразу после оплаты</li>
+      <li>СБП приоритетнее карты: без комиссии, мгновенное зачисление</li>
+      <li>Не сгенерилось по нашей вине — мышки возвращаются на счёт сразу</li>
     </ul>
   </div>
 
   <div class="blk">
-    <h2>Слоты на день — честно</h2>
-    <p class="sub">Мы принимаем <b style="color:var(--lime)">15 заказов в день</b>, чтобы каждое видео делалось внимательно и в срок. Новые слоты открываются ежедневно в <b style="color:var(--lime)">12:00 по Москве</b>. Если слоты кончились — оплата закроется до завтра, деньги не спишутся.</p>
+    <h2>Хранение работ</h2>
+    <p class="sub">Готовые файлы хранятся <b style="color:var(--lime)">30 дней</b> с момента создания, затем удаляются без восстановления. Скачай результат заранее — плашка в кабинете напомнит. Исходники и черновики в лентах студий живут на твоём устройстве.</p>
   </div>
 
   <div class="blk" style="text-align:center">
@@ -123,12 +134,34 @@
   </div>
 </main>
 
-<footer>
-  <div class="container foot-in">
-    <div>© Ёшкин кот, 2026<br>Самозанятая Малкова О. А., ИНН 420900493994</div>
-    <div><a href="/legal.html#offer">Оферта</a> · <a href="/legal.html#policy">Конфиденциальность</a><br><a href="/help.html">Помощь</a> · <a href="/examples.html">Примеры</a></div>
+<footer class="footnew">
+  <div class="container fn-in" style="grid-template-columns:1fr 1fr">
+    <div class="fn-col">
+      <div class="fn-h">Документы</div>
+      <a href="/legal.html">Политики и соглашения</a>
+      <a href="/license.html">Оферта</a>
+      <a href="/privacy.html">Конфиденциальность</a>
+      <a href="/requisites.html">Реквизиты</a>
+    </div>
+    <div class="fn-col">
+      <div class="fn-h">Сервис</div>
+      <a href="/account.html">Личный кабинет</a>
+      <a href="/help.html">Помощь</a>
+      <a href="/faq.html">Вопросы и планы</a>
+      <a href="/examples.html">Примеры</a>
+    </div>
+  </div>
+  <div class="container fn-bottom">
+    <div>© 2026 Ёшкин кот · ИП Малков А. Н. · работы хранятся 30 дней</div>
+    <div class="slog">Все ведущие нейросети · один сервис</div>
   </div>
 </footer>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+</script>
 <script src="/help-widget.js"></script>
 </body>
 </html>
