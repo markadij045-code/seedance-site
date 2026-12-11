@@ -1,4 +1,12 @@
 (function(){
+  // ❄️ ЗИМНЯЯ ОДЕЖДА: подключаем winter.js, если он ещё не загружен
+  if(!document.querySelector('script[src="/winter.js"]')){
+    var ws=document.createElement('script');
+    ws.src='/winter.js';
+    ws.async=false;
+    document.head.appendChild(ws);
+  }
+
   // 🚚 ПЕРЕХВАТЧИК ЗАГРУЗКИ v3: возим файл коробками по 3 МБ, считаем проценты вслух
   function uploadShim(filename, file, opts){
     opts = opts || {};
