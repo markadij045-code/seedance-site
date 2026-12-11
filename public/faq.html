@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Вопросы и планы — Ёшкин кот</title>
+<meta name="description" content="Частые вопросы о студии Ёшкин кот: модели, цены, хранение работ, возвраты. Публичный план развития и гиды по выбору нейросети.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#0b0e09;--surface:#11150e;--line:#232b16;--line2:#3f4a2a;--lime:#A3E635;--amber:#fbbf24;--cyan:#22d3ee;--magenta:#f472b6;--text:#e6ecd8;--muted:#8b937c;--dim:#6d7560}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scrollbar-color:var(--line2) var(--bg);scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px}*::-webkit-scrollbar-track{background:var(--bg)}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,'Segoe UI',Roboto,sans-serif}
+.mesh{position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 460px at 85% -10%,rgba(163,230,53,.09),transparent 60%),radial-gradient(700px 400px at -10% 40%,rgba(34,211,238,.06),transparent 60%),radial-gradient(600px 360px at 60% 110%,rgba(244,114,182,.05),transparent 60%)}
+.top{position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;padding:12px 22px;background:rgba(11,14,9,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top a{color:var(--muted);text-decoration:none;font-size:13px}
+.top a.logo{color:#fff;font-weight:700;font-size:15px}
+.top a:hover{color:var(--lime)}
+.top .sp{flex:1}
+.wrap{position:relative;max-width:1020px;margin:0 auto;padding:34px 20px 70px}
+h1{font-size:2.2rem;color:#fff;margin:0 0 8px}
+h1 span{background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);margin:0 0 26px;max-width:70ch}
+.search{width:100%;padding:13px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;outline:none;margin-bottom:26px}
+.search:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.14)}
+h2{font-size:1.25rem;color:#fff;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2 i{width:8px;height:8px;border-radius:50%;background:var(--lime);font-style:normal}
+details{border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px;overflow:hidden;transition:border-color .15s}
+details[open]{border-color:var(--line2)}
+summary{cursor:pointer;padding:15px 18px;font-size:14px;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--lime);font-size:18px;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details .a{padding:0 18px 16px;color:var(--muted);font-size:13px}
+details .a a{color:var(--lime)}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rcol{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px}
+.rcol h3{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.rcol.live h3{color:var(--lime)}.rcol.work h3{color:var(--amber)}.rcol.plan h3{color:var(--cyan)}
+.rcol li{list-style:none;margin:0 0 10px;padding-left:18px;position:relative;color:var(--muted);font-size:13px}
+.rcol li::before{content:'';position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.rcol.live li::before{background:var(--lime)}.rcol.work li::before{background:var(--amber)}.rcol.plan li::before{background:var(--cyan)}
+.rcol ul{margin:0;padding:0}
+.guides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.guide{display:block;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px 18px;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+.guide:hover{border-color:var(--lime);transform:translateY(-2px)}
+.guide b{display:block;font-size:14px;margin-bottom:6px}
+.guide span{color:var(--muted);font-size:12px}
+.guide em{display:block;color:var(--lime);font-style:normal;font-size:12px;margin-top:8px}
+.legal{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px}
+.legal a{color:var(--dim);font-size:12px;text-decoration:none}
+.legal a:hover{color:var(--lime)}
+.copy{margin-top:14px;color:var(--dim);font-size:12px}
+.none{padding:26px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:14px;font-size:13px}
+@media(max-width:860px){.road{grid-template-columns:1fr}.guides{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mesh"></div>
+<header class="top">
+  <a class="logo" href="/">▶ Ёшкин кот</a>
+  <a href="/help.html">Помощь</a>
+  <a href="/prices.html">Цены</a>
+  <a href="/account.html">Кабинет</a>
+  <span class="sp"></span>
+  <a href="/">На главную</a>
+</header>
+<main class="wrap">
+  <h1>Вопросы и <span>планы студии</span></h1>
+  <p class="lead">Коротко о том, как всё устроено: модели, деньги, хранение и возвраты. Ниже — честный публичный план: что уже живое, что в работе и что запланировано.</p>
+  <input class="search" id="q" type="text" placeholder="поиск по вопросам и гид… например «хранятся» или «какую модель»">
+
+  <h2><i></i>Частые вопросы</h2>
+  <div id="faq">
+    <details><summary>Что такое Ёшкин кот?</summary><div class="a">Студия-агрегатор нейросетей: видео, картинки и правка, говорящий аватар, чат с моделями и музыка. Опиши задачу словами или загрузи свои материалы — получи готовый файл. Без монтажа и навыков.</div></details>
+    <details><summary>Нужна ли подписка?</summary><div class="a">Нет. Внутренняя валюта — мышки (🐭), 1 🐭 = 1 ₽. Покупаешь пакет мышек и тратишь на заказы. Мышки не сгорают, автосписаний нет.</div></details>
+    <details><summary>Какие модели доступны сейчас?</summary><div class="a">Видео: HappyWan и Seedance 2.0 / 2.5. Картинки: шесть моделей, включая Nano Banana 2 / 2.1, GPT Image 1.5, Grok Imagine, Qwen и Kling. Чат: шесть моделей. Музыка: Suno. Аватар: kling-avatar-20. Состав может пополняться — следи за разделом «планы» ниже.</div></details>
+    <details><summary>Сколько это стоит?</summary><div class="a">Видео — от 99 ₽ за 5 секунд, дальше по секундам и качеству. Картинки — от 5 🐭 за кадр. Точную цену студия показывает до отправки заказа. <a href="/prices.html">Все цены →</a></div></details>
+    <details><summary>Как долго хранятся мои работы?</summary><div class="a">Готовые файлы хранятся 7 дней после генерации, затем удаляются без восстановления. Скачай результат в этот срок. Исходники и черновики в лентах студий живут на твоём устройстве.</div></details>
+    <details><summary>Что если генерация сорвалась?</summary><div class="a">При техническом сбое оплата возвращается автоматически на карту в течение 1–3 рабочих дней, либо мышки возвращаются на баланс. При браке файла — бесплатная перегенерация или возврат стоимости попытки. <a href="/payments.html">Правила возвратов →</a></div></details>
+    <details><summary>Когда откроется оплата?</summary><div class="a">Приём платежей включится вместе с открытием ИП и подключением эквайринга Т-Банка. До этого момента услуги можно тестировать бесплатно, а оплата на сайте выключена — деньги не спишутся.</div></details>
+    <details><summary>Мои данные используют для обучения моделей?</summary><div class="a">Нет. Запросы, файлы и результаты используются только для выполнения заказа, безопасности и поддержки. Для развития сервиса — лишь обезличенная статистика. <a href="/privacy.html">Политика данных →</a></div></details>
+    <details><summary>Где принять оферту?</summary><div class="a">Согласие с офертой и политикой данных спрашивается один раз — перед первой оплатой, не при регистрации. Статус согласия виден в кабинете, в кошельке. <a href="/license.html">Оферта →</a></div></details>
+  </div>
+  <div class="none" id="faqNone" hidden>Ничего не нашлось. Попробуй другое слово или напиши в поддержку.</div>
+
+  <h2><i></i>Публичный план</h2>
+  <div class="road">
+    <div class="rcol live"><h3>Уже живое</h3><ul>
+      <li>Шесть услуг: видео, картинки, аватар, чат, музыка, правка</li>
+      <li>Личный кабинет: кошелёк, работы, безопасность</li>
+      <li>Авто-возврат при сбое генерации</li>
+      <li>Полка файлов 50 ГБ и память лент</li>
+    </ul></div>
+    <div class="rcol work"><h3>В работе</h3><ul>
+      <li>Лавка мышек: эквайринг Т-Банка и ИП</li>
+      <li>Аудит текстов: цены, помощь, оферта</li>
+      <li>Лоск главной и студий</li>
+      <li>Единое хранение работ и сроки</li>
+    </ul></div>
+    <div class="rcol plan"><h3>Запланировано</h3><ul>
+      <li>MAGI-2 — ждём появления у провайдеров</li>
+      <li>PRO-студия и диалоги двух ведущих</li>
+      <li>Память работ между устройствами</li>
+      <li>Галерея лучших работ по желанию автора</li>
+    </ul></div>
+  </div>
+
+  <h2><i></i>Какую модель выбрать</h2>
+  <div class="guides" id="guides">
+    <a class="guide" href="/gen.html"><b>HappyWan или Seedance 2.5</b><span>HappyWan — быстрые черновики и мемы. Seedance 2.5 — кино-свет, камера и длинные сцены до 30 секунд.</span><em>открыть студию видео →</em></a>
+    <a class="guide" href="/gen.html"><b>Seedance 2.0 или 2.5</b><span>2.0 дешевле и быстрее для простых сцен. 2.5 держит детали и движение в сложных кадрах.</span><em>открыть студию видео →</em></a>
+    <a class="guide" href="/images.html"><b>Nano Banana 2 или 2.1</b><span>2 — вау-детализация кадра. 2.1 — панорамы до 8:1, текст и инфографика, правки промптом.</span><em>открыть студию картинок →</em></a>
+    <a class="guide" href="/images.html"><b>GPT Image 1.5 или Grok Imagine</b><span>GPT — читаемый текст и точная композиция. Grok — сочные мемы и популярные форматы.</span><em>открыть студию картинок →</em></a>
+    <a class="guide" href="/images.html"><b>Qwen или Kling для картинок</b><span>Оба бюджетные: Qwen — крепкий середняк, Kling — дешёвый вход и правки. Для черновиков и серий.</span><em>открыть студию картинок →</em></a>
+    <a class="guide" href="/music.html"><b>Suno: с чего начать</b><span>Опиши жанр, настроение и instruments-настроение строкой. Куплет и припев словами — получишь трек с вокалом.</span><em>открыть студию музыки →</em></a>
+  </div>
+  <div class="none" id="guidesNone" hidden>По этому слову гидов нет — посмотри вопросы выше.</div>
+
+  <div class="legal">
+    <a href="/legal.html">Политики и соглашения</a>
+    <a href="/license.html">Публичная оферта</a>
+    <a href="/privacy.html">Политика конфиденциальности</a>
+    <a href="/privacy.html">Согласие на обработку ПДн</a>
+    <a href="/payments.html">Политика возвратов</a>
+    <a href="/pay-info.html">Оплата банковской картой</a>
+    <a href="/legal.html#requisites">Реквизиты</a>
+    <a href="/privacy.html">Файлы cookie</a>
+  </div>
+  <div class="copy">© 2026 Ёшкин кот · все ведущие нейросети — один сервис · работы хранятся 7 дней</div>
+</main>
+<script>
+var q = document.getElementById('q');
+function filter() {
+  var s = q.value.trim().toLowerCase();
+  var f = 0, g = 0;
+  document.querySelectorAll('#faq details').forEach(function (d) {
+    var hit = !s || d.textContent.toLowerCase().indexOf(s) !== -1;
+    d.hidden = !hit; if (hit) f++;
+    if (s && hit) d.open = true;
+  });
+  document.querySelectorAll('#guides .guide').forEach(function (a) {
+    var hit = !s || a.textContent.toLowerCase().indexOf(s) !== -1;
+    a.hidden = !hit; if (hit) g++;
+  });
+  document.getElementById('faqNone').hidden = f > 0;
+  document.getElementById('guidesNone').hidden = g > 0;
+}
+q.addEventListener('input', filter);
+</script>
+</body>
+</html>
