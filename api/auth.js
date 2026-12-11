@@ -38,13 +38,12 @@ export default async function handler(req, res) {
   if (action === 'register') {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Похоже, в email опечатка' });
     if (String(b.password || '').length < 8) return res.status(400).json({ error: 'Пароль минимум 8 символов' });
-    if (b.consent !== true) return res.status(400).json({ error: 'Нужно согласие с офертой и политикой данных' });
     if (U[email]) return res.status(409).json({ error: 'Такой email уже зарегистрирован — войди' });
     const salt = crypto.randomBytes(16).toString('hex');
-    U[email] = { salt, hash: hash(b.password, salt), createdAt: Date.now(), consentAt: Date.now(), mice: 0, topups: [] };
+    U[email] = { salt, hash: hash(b.password, salt), createdAt: Date.now(), consentAt: null, mice: 0, topups: [] };
     write('users.json', U);
     const t = newToken(); S[t] = { email, createdAt: Date.now() }; write('sessions.json', S);
-    return res.json({ token: t, email, createdAt: U[email].createdAt, mice: 0 });
+    return res.json({ token: t, email, createdAt: U[email].createdAt, mice: 0, consentAt: null });
   }
 
   if (action === 'login') {
@@ -53,7 +52,7 @@ export default async function handler(req, res) {
     if (!u || hash(b.password || '', u.salt) !== u.hash) { fail(email); return res.status(401).json({ error: 'Email или пароль не совпали' }); }
     delete attempts[email];
     const t = newToken(); S[t] = { email, createdAt: Date.now() }; write('sessions.json', S);
-    return res.json({ token: t, email, createdAt: u.createdAt, mice: u.mice || 0 });
+    return res.json({ token: t, email, createdAt: u.createdAt, mice: u.mice || 0, consentAt: u.consentAt || null });
   }
 
   const me = authUser(req);
@@ -61,7 +60,15 @@ export default async function handler(req, res) {
   const u = U[me.email];
   if (!u) return res.status(401).json({ error: 'Аккаунт удалён' });
 
-  if (action === 'me') return res.json({ email: me.email, createdAt: u.createdAt, mice: u.mice || 0, consentAt: u.consentAt, topups: u.topups || [] });
+  if (action === 'me') return res.json({ email: me.email, createdAt: u.createdAt, mice: u.mice || 0, consentAt: u.consentAt || null, topups: u.topups || [] });
+
+  // Принятие оферты и политики — в момент оплаты, не при регистрации.
+  if (action === 'accept') {
+    if (b.offer !== true || b.pd !== true) return res.status(400).json({ error: 'Нужны обе отметки: оферта и политика данных' });
+    u.consentAt = Date.now();
+    write('users.json', U);
+    return res.json({ ok: true, consentAt: u.consentAt });
+  }
 
   if (action === 'password') {
     if (hash(b.old || '', u.salt) !== u.hash) return res.status(401).json({ error: 'Текущий пароль не совпал' });
