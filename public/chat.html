@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="/style.css">
 <style>
 ::selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
-::-moz-selection{background:rgba(163,230,53,.28)!important;color:#e5e7eb!important}
 .rail{position:fixed;left:0;top:0;bottom:0;width:64px;background:rgba(5,6,7,.92);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:84px 0 16px;gap:6px;z-index:90}
 .rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;text-decoration:none;filter:grayscale(1);opacity:.5}
 .rail a:hover{opacity:1;filter:none;background:rgba(255,255,255,.06)}
@@ -29,44 +28,74 @@
 .rmenu button:hover{background:rgba(163,230,53,.12)}
 .rmenu button.dis{opacity:.5}
 .msv{width:15px;height:15px;color:var(--lime);display:inline-block;vertical-align:-2px}
-.wrap{max-width:1040px;margin:96px auto 60px;padding:0 24px 0 88px}
-.pagehead{text-align:center;margin:0 0 16px}
-.pagehead h1{font-family:'Space Grotesk';font-size:2rem;line-height:1.2;margin:0;color:var(--text)}
-#tapeSec{margin:0 0 14px}
-.wallbar{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
-.wallbar input{flex:1;min-width:200px;border:1px solid var(--border);border-radius:999px;background:rgba(0,0,0,.3);color:var(--text);font:400 .85rem 'Inter';padding:9px 16px;outline:none;transition:border-color .15s}
-.wallbar input:focus{border-color:rgba(163,230,53,.5)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:14px;max-width:1400px;margin:84px auto 16px;padding:0 16px 0 80px;height:calc(100vh - 100px)}
+.chat-sidebar{border:1px solid rgba(255,255,255,.06);border-radius:16px;background:linear-gradient(180deg,#101308,#0b0e09);padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.chat-new{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid rgba(163,230,53,.45);background:rgba(163,230,53,.08);color:var(--lime);font:600 .88rem 'Inter';cursor:pointer;width:100%}
+.chat-new:hover{background:rgba(163,230,53,.16);border-color:rgba(163,230,53,.7)}
+.chat-search{width:100%;border:1px solid var(--border);border-radius:10px;background:rgba(0,0,0,.25);color:var(--text);font:400 .85rem 'Inter';padding:8px 12px;outline:none}
+.chat-search:focus{border-color:rgba(163,230,53,.5)}
 .fchips{display:flex;gap:6px}
-.fchip{border:1px solid var(--border);border-radius:999px;background:none;color:var(--muted);font:600 .74rem 'Inter';padding:6px 12px;cursor:pointer;transition:border-color .15s,color .15s}
-.fchip:hover{color:var(--text)}
+.fchip{border:1px solid var(--border);border-radius:999px;background:none;color:var(--muted);font:600 .72rem 'Inter';padding:5px 11px;cursor:pointer}
 .fchip.on{border-color:var(--border-lime);color:var(--lime);background:rgba(163,230,53,.08)}
-.dgrid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-.dcard{position:relative;width:220px;border:1px solid #232b16;border-radius:14px;background:#11150e;padding:10px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
-.dcard:hover{border-color:#3f4a2a;transform:translateY(-2px)}
-.dcard.on{border-color:rgba(163,230,53,.5)}
-.dcard .dt{font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
-.dcard .dm{color:var(--muted);font-size:.68rem;margin-top:3px}
-.dcard .star,.dcard .del{position:absolute;top:8px;border:none;background:none;cursor:pointer;font-size:.8rem;line-height:1;padding:2px;opacity:0;transition:opacity .15s}
-.dcard:hover .star,.dcard:hover .del,.dcard .star.on{opacity:1}
-.dcard .star{right:26px;color:#fbbf24}
-.dcard .del{right:8px;color:#fca5a5}
-.tape-empty{padding:18px 16px;text-align:center;color:#6d7560;font-size:.82rem}
-.thread{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
+.chat-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
+.chat-list::-webkit-scrollbar{width:6px}
+.chat-list::-webkit-scrollbar-track{background:transparent}
+.chat-list::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
+.chat-list::-webkit-scrollbar-thumb:hover{background:rgba(163,230,53,.5)}
+.chat-item{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s;position:relative}
+.chat-item:hover{background:rgba(255,255,255,.04)}
+.chat-item.on{background:rgba(163,230,53,.12);box-shadow:inset 0 0 0 1px rgba(163,230,53,.3)}
+.ci-icon{width:32px;height:32px;border-radius:8px;background:rgba(163,230,53,.12);color:var(--lime);display:grid;place-items:center;font:700 .8rem 'Space Grotesk';flex:0 0 auto}
+.ci-body{flex:1;min-width:0}
+.ci-title{font:600 .84rem 'Inter';color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-sub{font:400 .7rem 'Inter';color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-star,.ci-del{border:none;background:none;cursor:pointer;font-size:.85rem;line-height:1;padding:2px;opacity:0;transition:opacity .15s;flex:0 0 auto}
+.chat-item:hover .ci-star,.chat-item:hover .ci-del,.ci-star.on{opacity:1}
+.ci-star{color:#fbbf24}
+.ci-del{color:#fca5a5}
+.side-empty{color:#6d7560;font-size:.78rem;text-align:center;padding:14px 8px;line-height:1.5}
+.side-foot{border-top:1px solid rgba(255,255,255,.06);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.side-trust{color:var(--muted);font-size:.7rem;text-align:center;line-height:1.5}
+.side-trust a{color:var(--lime);text-decoration:none}
+.chat-main{border:1px solid rgba(255,255,255,.06);border-radius:16px;background:linear-gradient(180deg,#101308,#0b0e09);display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.thread{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:20px 24px;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
 .thread::-webkit-scrollbar{width:8px}
 .thread::-webkit-scrollbar-track{background:transparent}
 .thread::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
-.msg{display:flex}
-.msg.u{justify-content:flex-end}
-.bubble{max-width:80%;border-radius:14px;padding:10px 12px;font-size:.9rem;line-height:1.55;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
-.msg.u .bubble{background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.4)}
-.msg.a .bubble{background:rgba(255,255,255,.06);border:1px solid var(--border)}
-.mmeta{color:var(--muted);font-size:.66rem;margin-top:4px}
+.thread::-webkit-scrollbar-thumb:hover{background:rgba(163,230,53,.5)}
+.msg{display:flex;gap:10px;max-width:88%}
+.msg.u{align-self:flex-end;flex-direction:row-reverse}
+.msg.a{align-self:flex-start}
+.msg-av{width:28px;height:28px;border-radius:50%;background:rgba(163,230,53,.12);color:var(--lime);display:grid;place-items:center;font:700 .72rem 'Space Grotesk';flex:0 0 auto}
+.msg.u .msg-av{background:rgba(255,255,255,.08);color:#e5e7eb}
+.msg-body{min-width:0}
+.bubble{border-radius:14px;padding:10px 14px;font-size:.92rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
+.msg.u .bubble{background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.4);color:var(--text)}
+.msg.a .bubble{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text)}
+.msg-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.msg-imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid rgba(163,230,53,.4);display:block}
+.mmeta{color:var(--muted);font-size:.66rem;margin-top:3px}
+.msg.u .mmeta{text-align:right}
 .bubble.typing{min-width:120px;background:linear-gradient(100deg,#11150e 30%,#1b2219 45%,#11150e 60%);background-size:220% 100%;animation:shim 1.4s linear infinite;border-color:#2c351d}
 @keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
-.studio{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:20px;background:radial-gradient(600px 220px at 50% 0,rgba(163,230,53,.05),transparent 70%),linear-gradient(180deg,#101308,#0b0e09);padding:12px 14px 8px}
-textarea.chatbox{width:100%;min-height:56px;max-height:220px;resize:vertical;border:none;border-radius:12px;background:rgba(0,0,0,.25);color:var(--text);font:400 .92rem/1.55 'Inter';padding:10px 12px;outline:none;transition:background .15s}
-textarea.chatbox:focus{background:rgba(0,0,0,.4)}
-.studio-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.06);margin-top:2px}
+.empty-state{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 20px;max-width:520px}
+.empty-av{width:60px;height:60px;border-radius:16px;background:rgba(163,230,53,.12);color:var(--lime);display:grid;place-items:center;font:700 1.5rem 'Space Grotesk';margin-bottom:14px;box-shadow:inset 0 0 0 1px rgba(163,230,53,.3)}
+.empty-name{font-family:'Space Grotesk';font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:6px}
+.empty-desc{color:var(--muted);font-size:.88rem;line-height:1.55;margin-bottom:16px}
+.empty-skills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.skill{border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:var(--lime);padding:5px 11px;border-radius:999px;font:500 .76rem 'Inter'}
+.empty-hint{color:var(--muted);font-size:.78rem;margin-top:16px;line-height:1.5}
+.empty-hint a{color:var(--lime)}
+.composer{border-top:1px solid rgba(255,255,255,.06);padding:12px 16px;background:rgba(0,0,0,.2);flex:0 0 auto}
+.attach-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.attach-row:empty{display:none;margin:0}
+.att{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid rgba(163,230,53,.4)}
+.att img{width:100%;height:100%;object-fit:cover;display:block}
+.att button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(0,0,0,.8);color:#fca5a5;font-size:.6rem;cursor:pointer;display:grid;place-items:center;line-height:1;padding:0}
+textarea.chatbox{width:100%;min-height:52px;max-height:180px;resize:vertical;border:none;border-radius:12px;background:rgba(0,0,0,.3);color:var(--text);font:400 .92rem/1.55 'Inter';padding:10px 14px;outline:none}
+textarea.chatbox:focus{background:rgba(0,0,0,.5)}
+.composer-bar{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:6px 0 0;margin-top:6px}
 .pchip{border:none;background:none;color:#d1d5db;font:500 .8rem 'Inter';cursor:pointer;white-space:nowrap;padding:7px 8px;border-radius:9px;flex:0 0 auto}
 .pchip:hover{background:rgba(255,255,255,.06);color:#fff}
 .pchip.mode{color:var(--lime);font-weight:600}
@@ -79,9 +108,6 @@ textarea.chatbox:focus{background:rgba(0,0,0,.4)}
 .sendbtn:disabled{opacity:.5;cursor:not-allowed}
 .popup{position:absolute;z-index:120;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:6px;min-width:250px;max-width:340px;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-height:min(420px,70vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
 .popup.open{display:block}
-.popup::-webkit-scrollbar{width:8px}
-.popup::-webkit-scrollbar-track{background:transparent}
-.popup::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
 .pu-lbl{padding:8px 10px 4px;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
 .pu-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:.84rem}
 .pu-item:hover{background:rgba(163,230,53,.12)}
@@ -89,20 +115,12 @@ textarea.chatbox:focus{background:rgba(0,0,0,.4)}
 .pu-item .pr{color:var(--lime);font-size:.74rem;font-weight:700;white-space:nowrap}
 .pu-item .tg{color:var(--muted);font-size:.66rem;border:1px solid var(--border);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .pu-item.sel{background:rgba(163,230,53,.12)}
-.rolehint{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:12px;text-align:center}
-.rolehint a{color:var(--lime)}
-#status{margin-top:10px;color:var(--muted);font-size:.84rem;text-align:center;min-height:18px}
-.footnote{margin:22px 0 0;display:flex;flex-direction:column;gap:10px;align-items:center}
-.trust{color:var(--muted);font-size:.76rem;text-align:center}
-.trust a{color:var(--lime);text-decoration:none}
+.sb-toggle{display:none;position:fixed;top:84px;left:16px;z-index:95;width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:rgba(5,6,7,.92);color:var(--lime);font-size:1.1rem;cursor:pointer;align-items:center;justify-content:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:10px 16px;color:var(--text);font-size:.84rem;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-width:90vw}
 .toast a{color:var(--lime)}
 .shopmask{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:410;display:none;align-items:center;justify-content:center;padding:20px}
 .shopmask.open{display:flex}
 .shop{display:grid;grid-template-columns:300px 1fr;gap:26px;background:#101308;border:1px solid var(--border-lime);border-radius:24px;padding:28px;max-width:880px;width:100%;max-height:88vh;overflow-y:auto;position:relative;scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.3) transparent}
-.shop::-webkit-scrollbar{width:8px}
-.shop::-webkit-scrollbar-track{background:transparent}
-.shop::-webkit-scrollbar-thumb{background:rgba(163,230,53,.28);border-radius:999px}
 .shop-x{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.4rem;cursor:pointer}
 .shop-l{text-align:center}
 .shop-l svg{width:100%;max-width:260px;height:auto}
@@ -128,10 +146,13 @@ textarea.chatbox:focus{background:rgba(0,0,0,.4)}
 button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 @media(max-width:900px){
   .rail{display:none}
-  .wrap{padding:0 16px;margin-top:84px}
+  .sb-toggle{display:flex}
+  .chat-layout{grid-template-columns:1fr;padding:76px 12px 12px;margin-top:0;height:calc(100vh - 88px)}
+  .chat-sidebar{display:none}
+  .chat-sidebar.open{display:flex;position:fixed;top:70px;left:12px;bottom:12px;width:min(320px,calc(100vw - 24px));z-index:200;box-shadow:0 12px 40px rgba(0,0,0,.7)}
   .shop{grid-template-columns:1fr}
   .packs{grid-template-columns:1fr}
-  .dcard{width:100%}
+  .msg{max-width:96%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -162,10 +183,6 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
       Ёшкин кот
     </a>
     <nav class="menu">
-      <a href="/gen.html">Создать видео</a>
-      <a href="/images.html">Картинки</a>
-      <a href="/chat.html">Чат</a>
-      <a href="/music.html">Музыка</a>
       <a href="/prices.html">Цены</a>
       <a href="/help.html">Помощь</a>
     </nav>
@@ -189,76 +206,51 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
   <a href="/help.html">Помощь</a>
 </div>
 
-<main class="wrap">
-  <div class="pagehead">
-    <h1>О чём спросим модели?</h1>
-  </div>
+<button class="sb-toggle" id="sbToggle" type="button" title="Диалоги">☰</button>
 
-  <section id="tapeSec" aria-label="Твои диалоги">
-    <div class="wallbar">
-      <input id="tapeSearch" type="search" placeholder="поиск по диалогам..." aria-label="Поиск по диалогам">
-      <div class="fchips" id="tapeFilter">
-        <button class="fchip on" data-f="all" type="button">Все</button>
-        <button class="fchip" data-f="fav" type="button">Избранные</button>
-      </div>
+<main class="chat-layout">
+  <h1 class="sr-only">Чат с моделями</h1>
+  <aside class="chat-sidebar" id="chatSidebar" aria-label="Твои диалоги">
+    <button class="chat-new" id="newChat" type="button">＋ Новый диалог</button>
+    <input class="chat-search" id="dlgSearch" type="search" placeholder="поиск по диалогам..." aria-label="Поиск по диалогам">
+    <div class="fchips" id="dlgFilter">
+      <button class="fchip on" data-f="all" type="button">Все</button>
+      <button class="fchip" data-f="fav" type="button">★ Избранные</button>
     </div>
-    <div class="tape-empty" id="tapeEmpty">Диалоги встанут сюда — напиши первый вопрос ниже</div>
-    <div class="dgrid" id="dialogGrid"></div>
-  </section>
+    <div class="chat-list" id="dlgList"></div>
+    <div class="side-foot">
+      <div id="wsNotice"></div>
+      <div class="side-trust">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a></div>
+    </div>
+  </aside>
 
-  <section class="thread" id="threadBox" aria-label="Переписка"></section>
-
-  <div class="studio" id="stage">
-    <textarea class="chatbox" id="chatBox" placeholder="Напиши вопрос или попроси промт / сценарий. Enter — отправить, Shift+Enter — новая строка."></textarea>
-    <div class="studio-bar">
-      <button class="pchip mode" id="pcModel" type="button">🤖 Claude Sonnet 5.5 ⌄</button>
-      <button class="pchip" id="pcNew" type="button">🧹 Новый диалог</button>
-      <div class="barRight">
-        <div class="priceBox" title="Цена включится в день запуска"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
-        <button class="sendbtn" id="sendBtn" type="button" title="Отправить">↑</button>
+  <section class="chat-main" id="stage" aria-label="Переписка">
+    <div class="thread" id="threadBox"></div>
+    <div class="composer">
+      <div class="attach-row" id="attachRow"></div>
+      <textarea class="chatbox" id="chatBox" placeholder="Напиши вопрос или попроси промт / сценарий. Enter — отправить, Shift+Enter — новая строка."></textarea>
+      <div class="composer-bar">
+        <button class="pchip" id="pcAttach" type="button" title="Прикрепить картинки">📎 Картинки</button>
+        <button class="pchip mode" id="pcModel" type="button">🤖 Claude Sonnet 5.5 ⌄</button>
+        <button class="pchip" id="pcNew" type="button">🧹 Новый</button>
+        <div class="barRight">
+          <div class="priceBox" title="Цена включится в день запуска"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
+          <button class="sendbtn" id="sendBtn" type="button" title="Отправить">↑</button>
+        </div>
       </div>
     </div>
     <div class="popup" id="popMenu"></div>
-  </div>
-
-  <div class="rolehint">💡 Модели пишут промты и сценарии для твоих генераций, разбирают картинки-референзы и отвечают на вопросы. Средняя — для повседневного, сильная — для сложного. · <a href="/help.html">Помощь →</a></div>
-
-  <div id="status"></div>
-
-  <div class="footnote">
-    <div id="wsNotice"></div>
-    <div class="trust">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a></div>
-  </div>
+  </section>
 </main>
 
+<input type="file" id="imgInput" accept="image/png,image/jpeg,image/webp" multiple style="display:none">
 <div class="toast" id="toast"></div>
 
 <div class="shopmask" id="shopMask">
   <div class="shop">
     <button class="shop-x" id="shopClose" type="button">✕</button>
     <div class="shop-l">
-      <svg viewBox="0 0 200 200">
-        <rect x="14" y="132" width="172" height="12" rx="6" fill="#a9764f"/>
-        <rect x="20" y="144" width="160" height="40" rx="6" fill="#8b5e3c"/>
-        <ellipse cx="100" cy="118" rx="52" ry="46" fill="#fb923c"/>
-        <path d="M62 108c0-20 17-34 38-34s38 14 38 34v26H62z" fill="#16a34a"/>
-        <path d="M78 78c6-8 38-8 44 0" stroke="#14532d" stroke-width="6" fill="none"/>
-        <rect x="84" y="110" width="32" height="18" rx="4" fill="#14532d"/>
-        <path d="M78 44l-6-18 16 8z" fill="#fb923c"/>
-        <path d="M122 44l6-18-16 8z" fill="#fb923c"/>
-        <circle cx="100" cy="60" r="30" fill="#fb923c"/>
-        <path d="M86 34c4-3 8-3 10 0M104 34c4-3 8-3 10 0" stroke="#ea580c" stroke-width="4" fill="none"/>
-        <ellipse cx="100" cy="70" rx="14" ry="10" fill="#fde68a"/>
-        <circle cx="88" cy="56" r="3" fill="#111"/>
-        <circle cx="112" cy="56" r="3" fill="#111"/>
-        <path d="M100 66l-3 3h6z" fill="#f9a8d4"/>
-        <path d="M92 74c5 4 11 4 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <path d="M70 62h-14M70 68h-13M130 62h14M130 68h13" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/>
-        <rect x="34" y="112" width="18" height="20" rx="4" fill="rgba(255,255,255,.28)"/>
-        <circle cx="40" cy="126" r="3" fill="#A3E635"/>
-        <circle cx="46" cy="124" r="3" fill="#A3E635"/>
-        <circle cx="43" cy="119" r="3" fill="#A3E635"/>
-      </svg>
+      <svg viewBox="0 0 200 200"><rect x="14" y="132" width="172" height="12" rx="6" fill="#a9764f"/><rect x="20" y="144" width="160" height="40" rx="6" fill="#8b5e3c"/><ellipse cx="100" cy="118" rx="52" ry="46" fill="#fb923c"/><path d="M62 108c0-20 17-34 38-34s38 14 38 34v26H62z" fill="#16a34a"/><path d="M78 78c6-8 38-8 44 0" stroke="#14532d" stroke-width="6" fill="none"/><rect x="84" y="110" width="32" height="18" rx="4" fill="#14532d"/><path d="M78 44l-6-18 16 8z" fill="#fb923c"/><path d="M122 44l6-18-16 8z" fill="#fb923c"/><circle cx="100" cy="60" r="30" fill="#fb923c"/><ellipse cx="100" cy="70" rx="14" ry="10" fill="#fde68a"/><circle cx="88" cy="56" r="3" fill="#111"/><circle cx="112" cy="56" r="3" fill="#111"/><path d="M100 66l-3 3h6z" fill="#f9a8d4"/><path d="M92 74c5 4 11 4 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M70 62h-14M70 68h-13M130 62h14M130 68h13" stroke="#fff7ed" stroke-width="2" stroke-linecap="round"/></svg>
       <div class="shop-say">«Неси рубли — дам мышек. Курс честный: один к одному, без фокусов. За крупный обмен подарочных мышей насыплю — это за мой счёт».</div>
       <div class="shop-name">Кот Палыч</div>
       <div class="shop-sub">поставщик мышек · при студии с первого дня</div>
@@ -267,9 +259,9 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
       <div class="shop-rate">1 🐭 = 1 ₽ · честный курс поставщика</div>
       <div class="shop-bal">В кошельке: <b>— 🐭</b><span class="soonbadge">баланс появится после запуска</span></div>
       <div class="packs">
-        <div class="pack"><div class="pn">100 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 100 ₽</div><div class="gift">хватит на черновик</div></div>
-        <div class="pack"><div class="pn">500 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 500 ₽</div><div class="gift">+25 🐭 в подарок</div></div>
-        <div class="pack"><div class="pn">1000 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 1000 ₽</div><div class="gift">+100 🐭 в подарок</div></div>
+        <div class="pack"><div class="pn">100</div><div class="pp">= 100 ₽</div><div class="gift">хватит на черновик</div></div>
+        <div class="pack"><div class="pn">500</div><div class="pp">= 500 ₽</div><div class="gift">+25 🐭 в подарок</div></div>
+        <div class="pack"><div class="pn">1000</div><div class="pp">= 1000 ₽</div><div class="gift">+100 🐭 в подарок</div></div>
       </div>
       <button class="shop-btn" id="shopBuy" type="button" disabled>Обменять рубли на мышек</button>
       <div class="shop-plate">🚧 Лавка откроется в день запуска — Палыч уже точит весы</div>
@@ -284,10 +276,8 @@ function toggleSidebar(){
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('sidebarBackdrop').classList.toggle('open');
 }
-
 function adminPw(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}}
 
-/* ЦЕНЫ И МОДЕЛИ — правится одним блоком здесь и в api/chat.js */
 var MODELS=[
   {id:'claude-sonnet-5-5',n:'Claude Sonnet 5.5',f:'Claude',m:6,s:0},
   {id:'claude-opus-5-5',n:'Claude Opus 5.5',f:'Claude',m:15,s:1},
@@ -296,18 +286,26 @@ var MODELS=[
   {id:'qwen3.8-omni-flash',n:'Qwen Omni Flash',f:'Qwen',m:3,s:0},
   {id:'qwen4-max',n:'Qwen4 Max',f:'Qwen',m:6,s:1}
 ];
+var INFO={
+  'claude-sonnet-5-5':{d:'Баланс скорости и ума: промты, сценарии и разбор прикреплённых картинок.',s:['промты','сценарии','картинки']},
+  'claude-opus-5-5':{d:'Сильная Claude: длинные тексты, сложные задачи и тонкие правки промтов.',s:['рассуждения','длинные тексты','картинки']},
+  'gpt-5.1':{d:'Быстрый GPT для повседневных вопросов и черновиков промтов.',s:['вопросы','черновики']},
+  'gpt-5.4':{d:'Сильная GPT: код, документы и многосоставные задачи.',s:['код','документы','картинки']},
+  'qwen3.8-omni-flash':{d:'Самая дешёвая: короткие вопросы и быстрые ответы за секунды.',s:['быстро','дёшево']},
+  'qwen4-max':{d:'Сильная Qwen: большой контекст, картинки и документы.',s:['большой контекст','картинки']}
+};
 var DIALOGS_KEY='seedgen_chat_dialogs', DRAFT_KEY='seedgen_chat_draft';
 var dialogs=[], curId=null, curModel='claude-sonnet-5-5', busy=false, tapeQuery='', tapeFilter='all';
+var pendingImgs=[];
 var $=function(id){return document.getElementById(id);};
-var pop=$('popMenu'), studio=$('stage'), statusEl=$('status'), sendBtn=$('sendBtn'), box=$('chatBox');
+var pop=$('popMenu'), studio=$('stage'), statusEl=null, sendBtn=$('sendBtn'), box=$('chatBox');
 var token=''; try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
 
-function setStatus(t){statusEl.textContent=t;}
 function showToast(m){var t=$('toast');t.innerHTML=m+' · <a href="/help.html">поддержка</a>';t.style.display='block';setTimeout(function(){t.style.display='none';},7000);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function modelOf(id){for(var i=0;i<MODELS.length;i++)if(MODELS[i].id===id)return MODELS[i];return MODELS[0];}
+function famLetter(f){return f==='Claude'?'C':(f==='GPT'?'G':'Q');}
 function uid(){return 'c'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
-
 function loadDialogs(){try{var d=JSON.parse(localStorage.getItem(DIALOGS_KEY)||'null');if(Array.isArray(d))return d;}catch(e){}return [];}
 function saveDialogs(){try{localStorage.setItem(DIALOGS_KEY,JSON.stringify(dialogs.slice(0,30)));}catch(e){}}
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({text:box.value,model:curModel,dialog:curId,savedAt:Date.now()}));}catch(e){}}
@@ -323,47 +321,100 @@ function visibleDialogs(){
     return true;
   });
 }
-function renderWall(){
+function renderList(){
   var list=visibleDialogs();
-  $('tapeEmpty').style.display=list.length?'none':'';
-  $('dialogGrid').innerHTML=list.map(function(d){
+  var el=$('dlgList');
+  if(!list.length){el.innerHTML='<div class="side-empty">'+(dialogs.length?'Ничего не нашлось — сбрось поиск или фильтр':'Диалогов пока нет.<br>Напиши первый вопрос справа — он появится здесь.')+'</div>';return;}
+  el.innerHTML=list.map(function(d){
     var m=modelOf(d.model);
-    return '<div class="dcard'+(d.id===curId?' on':'')+'" data-id="'+d.id+'">'
-      +'<button type="button" class="star'+(d.fav?' on':'')+'" data-star="'+d.id+'" title="В избранное">'+(d.fav?'★':'☆')+'</button>'
-      +'<button type="button" class="del" data-del="'+d.id+'" title="Удалить">✕</button>'
-      +'<div class="dt">'+esc(d.title||'Новый диалог')+'</div>'
-      +'<div class="dm">'+m.f+' · '+d.messages.length+' сообщ. · '+new Date(d.ts).toLocaleDateString('ru-RU')+'</div>'
+    return '<div class="chat-item'+(d.id===curId?' on':'')+'" data-id="'+d.id+'">'
+      +'<span class="ci-icon">'+famLetter(m.f)+'</span>'
+      +'<span class="ci-body"><span class="ci-title">'+esc(d.title||'Новый диалог')+'</span><br><span class="ci-sub">'+m.f+' · '+d.messages.length+' сообщ. · '+new Date(d.ts).toLocaleDateString('ru-RU')+'</span></span>'
+      +'<button type="button" class="ci-star'+(d.fav?' on':'')+'" data-star="'+d.id+'" title="В избранное">'+(d.fav?'★':'☆')+'</button>'
+      +'<button type="button" class="ci-del" data-del="'+d.id+'" title="Удалить">✕</button>'
       +'</div>';
   }).join('');
-  $('dialogGrid').querySelectorAll('.dcard').forEach(function(el){
-    el.onclick=function(){openDialog(el.getAttribute('data-id'));};
+  el.querySelectorAll('.chat-item').forEach(function(it){
+    it.onclick=function(){openDialog(it.getAttribute('data-id'));};
   });
-  $('dialogGrid').querySelectorAll('[data-star]').forEach(function(b){
-    b.onclick=function(ev){ev.stopPropagation();var d=null;for(var i=0;i<dialogs.length;i++)if(dialogs[i].id===b.getAttribute('data-star'))d=dialogs[i];if(!d)return;d.fav=!d.fav;saveDialogs();renderWall();};
+  el.querySelectorAll('[data-star]').forEach(function(b){
+    b.onclick=function(ev){ev.stopPropagation();var d=null;for(var i=0;i<dialogs.length;i++)if(dialogs[i].id===b.getAttribute('data-star'))d=dialogs[i];if(!d)return;d.fav=!d.fav;saveDialogs();renderList();};
   });
-  $('dialogGrid').querySelectorAll('[data-del]').forEach(function(b){
-    b.onclick=function(ev){ev.stopPropagation();var id=b.getAttribute('data-del');dialogs=dialogs.filter(function(x){return x.id!==id;});if(curId===id){curId=null;renderThread();}saveDialogs();renderWall();showToast('Диалог удалён');};
+  el.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(ev){ev.stopPropagation();var id=b.getAttribute('data-del');dialogs=dialogs.filter(function(x){return x.id!==id;});if(curId===id){curId=null;renderThread();}saveDialogs();renderList();showToast('Диалог удалён');};
   });
 }
+function emptyHTML(){
+  var m=modelOf(curModel), inf=INFO[m.id]||{d:'',s:[]};
+  return '<div class="empty-state"><div class="empty-av">'+famLetter(m.f)+'</div>'
+    +'<div class="empty-name">'+m.n+'</div>'
+    +'<div class="empty-desc">'+inf.d+'</div>'
+    +'<div class="empty-skills">'+inf.s.map(function(s){return '<span class="skill">'+s+'</span>';}).join('')+'</div>'
+    +'<div class="empty-hint">Напиши вопрос ниже или прикрепи картинку кнопкой 📎 — модель разберёт её и предложит промт. · <a href="/help.html">Помощь →</a></div></div>';
+}
 function renderThread(){
-  var d=curDialog();
-  var tb=$('threadBox');
-  if(!d||!d.messages.length){tb.innerHTML='';return;}
+  var d=curDialog(), tb=$('threadBox');
+  if(!d||!d.messages.length){tb.innerHTML=emptyHTML();return;}
   tb.innerHTML=d.messages.map(function(m){
-    if(m.r==='user')return '<div class="msg u"><div><div class="bubble">'+esc(m.c)+'</div><div class="mmeta" style="text-align:right">ты</div></div></div>';
-    return '<div class="msg a"><div style="max-width:80%"><div class="bubble">'+esc(m.c)+'</div><div class="mmeta">'+esc(modelOf(m.model||d.model).n)+'</div></div></div>';
+    var imgs=(m.imgs&&m.imgs.length)?'<div class="msg-imgs">'+m.imgs.map(function(u){return '<img src="'+u+'" alt="прикреплённая картинка">';}).join('')+'</div>':'';
+    if(m.r==='user')return '<div class="msg u"><span class="msg-av">ты</span><div class="msg-body">'+imgs+(m.c?'<div class="bubble">'+esc(m.c)+'</div>':'')+'<div class="mmeta">ты</div></div></div>';
+    return '<div class="msg a"><span class="msg-av">'+famLetter(modelOf(m.model||d.model).f)+'</span><div class="msg-body"><div class="bubble">'+esc(m.c)+'</div><div class="mmeta">'+esc(modelOf(m.model||d.model).n)+'</div></div></div>';
   }).join('');
   tb.scrollTop=tb.scrollHeight;
 }
 function pushTyping(){
   var tb=$('threadBox');
-  tb.insertAdjacentHTML('beforeend','<div class="msg a" id="typingRow"><div><div class="bubble typing">&nbsp;</div><div class="mmeta">печатает...</div></div></div>');
+  if(tb.querySelector('.empty-state'))tb.innerHTML='';
+  tb.insertAdjacentHTML('beforeend','<div class="msg a" id="typingRow"><span class="msg-av">'+famLetter(modelOf(curModel).f)+'</span><div class="msg-body"><div class="bubble typing">&nbsp;</div><div class="mmeta">думает...</div></div></div>');
   tb.scrollTop=tb.scrollHeight;
 }
 function popTyping(){var r=$('typingRow');if(r)r.remove();}
+function openDialog(id){curId=id;renderList();renderThread();$('chatSidebar').classList.remove('open');box.focus();}
+function newDialog(){curId=null;pendingImgs=[];renderAttach();renderList();renderThread();box.value='';$('chatSidebar').classList.remove('open');box.focus();saveDraft();}
 
-function openDialog(id){curId=id;renderWall();renderThread();box.focus();}
-function newDialog(){curId=null;renderWall();renderThread();box.value='';box.focus();saveDraft();}
+function renderAttach(){
+  $('attachRow').innerHTML=pendingImgs.map(function(p,i){
+    return '<span class="att"><img src="'+p.url+'" alt=""><button type="button" data-rm="'+i+'" title="Убрать">✕</button></span>';
+  }).join('');
+  $('attachRow').querySelectorAll('[data-rm]').forEach(function(b){
+    b.onclick=function(){pendingImgs.splice(parseInt(b.getAttribute('data-rm'),10),1);renderAttach();};
+  });
+}
+function shrink(dataUrl,cb){
+  var img=new Image();
+  img.onload=function(){var max=1024,w=img.width,h=img.height;if(w>max||h>max){var k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k);}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.85));};
+  img.onerror=function(){showToast('Не удалось прочитать картинку');};
+  img.src=dataUrl;
+}
+function uploadBlob(blob,name){
+  return fetch('/api/upload?put=1&name='+encodeURIComponent(name)+'&type='+encodeURIComponent(blob.type||'application/octet-stream'),{method:'POST',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob})
+    .then(function(r){return r.json();}).then(function(d){if(d.error)throw new Error(d.error);return d.url;});
+}
+$('pcAttach').onclick=function(){
+  if(pendingImgs.length>=4){showToast('Максимум 4 картинки за сообщение');return;}
+  $('imgInput').click();
+};
+$('imgInput').onchange=function(e){
+  var files=Array.prototype.slice.call(e.target.files||[]);
+  e.target.value='';
+  files.forEach(function(f){
+    if(pendingImgs.length>=4)return;
+    if(f.type.indexOf('image/')!==0){showToast('Только картинки: JPG, PNG, WebP');return;}
+    if(f.size>10*1024*1024){showToast('Картинка больше 10 МБ — выбери поменьше');return;}
+    var r=new FileReader();
+    r.onload=function(){
+      shrink(r.result,function(d){
+        var mime='image/jpeg',b64=d.split(',')[1];
+        var bin=atob(b64),arr=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+        uploadBlob(new Blob([arr],{type:mime}),'chat-img-'+Date.now()+'.jpg').then(function(url){
+          pendingImgs.push({url:url});renderAttach();
+        }).catch(function(){showToast('Полка не приняла картинку — попробуй ещё раз');});
+      });
+    };
+    r.readAsDataURL(f);
+  });
+};
 
 function closePop(){pop.classList.remove('open');}
 function openPopEl(el,html,mount){
@@ -389,11 +440,13 @@ function modelPopHTML(){
 $('pcModel').onclick=function(){
   openPopEl(this,modelPopHTML(),function(){
     pop.querySelectorAll('[data-m]').forEach(function(el){
-      el.onclick=function(){curModel=el.getAttribute('data-m');closePop();updateBar();saveDraft();};
+      el.onclick=function(){curModel=el.getAttribute('data-m');closePop();updateBar();renderThread();saveDraft();};
     });
   });
 };
 $('pcNew').onclick=function(){newDialog();};
+$('newChat').onclick=function(){newDialog();};
+$('sbToggle').onclick=function(){$('chatSidebar').classList.toggle('open');};
 function updateBar(){
   var m=modelOf(curModel);
   $('pcModel').textContent='🤖 '+m.n+' ⌄';
@@ -402,8 +455,10 @@ function updateBar(){
 document.addEventListener('mousedown',function(e){
   if(!pop.contains(e.target))closePop();
   var rm=$('rmenu');if(rm.classList.contains('open')&&!rm.contains(e.target)&&!e.target.closest('#rbUser'))rm.classList.remove('open');
+  var sb=$('chatSidebar');
+  if(sb.classList.contains('open')&&!sb.contains(e.target)&&!e.target.closest('#sbToggle'))sb.classList.remove('open');
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();$('shopMask').classList.remove('open');$('rmenu').classList.remove('open');}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePop();$('shopMask').classList.remove('open');$('rmenu').classList.remove('open');$('chatSidebar').classList.remove('open');}});
 
 box.addEventListener('input',saveDraft);
 box.addEventListener('keydown',function(e){
@@ -411,23 +466,34 @@ box.addEventListener('keydown',function(e){
 });
 sendBtn.addEventListener('click',send);
 
+function apiMessages(d){
+  return d.messages.slice(-24).map(function(m){
+    if(m.r==='user'&&m.imgs&&m.imgs.length){
+      var parts=[];
+      if(m.c)parts.push({type:'text',text:m.c});
+      m.imgs.forEach(function(u){parts.push({type:'image_url',image_url:{url:u}});});
+      return {role:'user',content:parts};
+    }
+    return {role:m.r==='user'?'user':'assistant',content:m.c};
+  });
+}
 function send(){
   if(busy)return;
   var text=box.value.trim();
-  if(!text){showToast('Напиши вопрос — и жми ↑');return;}
+  if(!text&&!pendingImgs.length){showToast('Напиши вопрос или прикрепи картинку — и жми ↑');return;}
   var d=curDialog();
   if(!d){
-    d={id:uid(),title:text.slice(0,48),model:curModel,fav:false,messages:[],ts:Date.now()};
+    d={id:uid(),title:(text||'Картинки').slice(0,48),model:curModel,fav:false,messages:[],ts:Date.now()};
     dialogs.unshift(d);curId=d.id;
   }
   d.model=curModel;
-  d.messages.push({r:'user',c:text,ts:Date.now()});
-  if(d.messages.length===1)d.title=text.slice(0,48);
+  d.messages.push({r:'user',c:text,imgs:pendingImgs.map(function(p){return p.url;}),ts:Date.now()});
+  if(d.messages.length===1)d.title=(text||'Картинки').slice(0,48);
+  pendingImgs=[];renderAttach();
   box.value='';
   busy=true;sendBtn.disabled=true;
-  saveDialogs();renderWall();renderThread();pushTyping();saveDraft();
-  setStatus('');
-  var reqBody={model:curModel,messages:d.messages.slice(-24).map(function(m){return {role:m.r,content:m.c};})};
+  saveDialogs();renderList();renderThread();pushTyping();saveDraft();
+  var reqBody={model:curModel,messages:apiMessages(d)};
   if(adminPw())reqBody.adminPassword=adminPw();
   fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reqBody)})
     .then(function(r){return r.json();})
@@ -437,20 +503,18 @@ function send(){
       if(res.error)throw new Error(res.error);
       d.messages.push({r:'a',c:res.reply,model:res.model||curModel,ts:Date.now()});
       d.ts=Date.now();
-      saveDialogs();renderWall();renderThread();
-      setStatus('');
+      saveDialogs();renderList();renderThread();
     })
     .catch(function(e){
       popTyping();
       showToast('Модель не ответила: '+e.message);
-      setStatus('');
     })
     .then(function(){busy=false;sendBtn.disabled=false;});
 }
 
-$('tapeSearch').addEventListener('input',function(){tapeQuery=this.value.trim().toLowerCase();renderWall();});
-$('tapeFilter').querySelectorAll('[data-f]').forEach(function(b){
-  b.onclick=function(){tapeFilter=b.getAttribute('data-f');$('tapeFilter').querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});renderWall();};
+$('dlgSearch').addEventListener('input',function(){tapeQuery=this.value.trim().toLowerCase();renderList();});
+$('dlgFilter').querySelectorAll('[data-f]').forEach(function(b){
+  b.onclick=function(){tapeFilter=b.getAttribute('data-f');$('dlgFilter').querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});renderList();};
 });
 
 function syncUserMenu(){$('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';$('rmOut').style.display=token?'flex':'none';}
@@ -478,7 +542,7 @@ dialogs=loadDialogs();
     if(s.text)box.value=s.text;
   }catch(e){}
 })();
-updateBar();renderWall();renderThread();syncUserMenu();
+updateBar();renderList();renderThread();renderAttach();syncUserMenu();
 window.addEventListener('beforeunload',saveDraft);
 </script>
 </body>
