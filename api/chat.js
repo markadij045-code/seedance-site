@@ -1,4 +1,4 @@
-/* Чат с моделями через CometAPI (OpenAI-совместимый).
+/* Чат с моделями через CometAPI (OpenAI-совместимый), теперь с картинками.
    ЦЕНЫ И МОДЕЛИ — правятся одним блоком здесь и в public/chat.html
    ЗАМОК ЗАПУСКА: пока оплаты нет, пишет только владелец по ADMIN_SECRET.
    На боевом запуске заменим этот блок на проверку paymentId через ЮKassa, по домовому образцу. */
@@ -10,7 +10,7 @@ var MICE={
   'qwen3.8-omni-flash':3,
   'qwen4-max':6
 };
-var SYSTEM='Ты — помощник студии «Ёшкин кот». Помогаешь писать промты и сценарии для генерации видео, картинок, аватаров и музыки, разбираешь описания референсов и отвечаешь на общие вопросы. Отвечай по-русски, кратко и по делу, без воды. Если просят промт — давай готовый промт блоком без лишних пояснений.';
+var SYSTEM='Ты — помощник студии «Ёшкин кот». Помогаешь писать промты и сценарии для генерации видео, картинок, аватаров и музыки, разбираешь описания референсов и отвечаешь на общие вопросы. Отвечай по-русски, кратко и по делу, без воды. Если просят промт — давай готовый промт блоком без лишних пояснений. Если пользователь приложил картинки — внимательно смотри на них и учитывай в ответе.';
 
 function key(){
   return process.env.COMETAPI_KEY||process.env.COMET_API_KEY||process.env.COMET_KEY||process.env.API_KEY||process.env.COMETAPI_TOKEN||'';
@@ -29,7 +29,25 @@ export default async function handler(req,res){
   }
   var model=MICE[body.model]?body.model:'claude-sonnet-5-5';
   var raw=Array.isArray(body.messages)?body.messages:[];
-  var msgs=raw.slice(-24).map(function(m){return {role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,8000)};});
+  var msgs=raw.slice(-24).map(function(m){
+    var text=String((m&&m.content)||'').slice(0,8000);
+    var imgs=Array.isArray(m&&m.images)?m.images.slice(0,4):[];
+    var role=(m&&m.role==='user')?'user':'assistant';
+    if(role==='user'&&imgs.length){
+      var content=[{type:'text',text:text||'Посмотри на картинки и скажи, что на них.'}];
+      for(var i=0;i<imgs.length;i++){
+        content.push({type:'image_url',image_url:{url:imgs[i]}});
+      }
+      return {role:role,content:content};
+    }
+    return {role:role,content:text};
+  });
+  // Картинки оставляем только в последнем сообщении, историю держим текстовой.
+  for(var k=0;k<msgs.length-1;k++){
+    if(Array.isArray(msgs[k].content)){
+      msgs[k].content=msgs[k].content[0].text;
+    }
+  }
   if(!msgs.length){res.status=400;return res.json({error:'Пустой запрос'});}
   var payload={model:model,messages:[{role:'system',content:SYSTEM}].concat(msgs),max_tokens:1200,temperature:0.8};
   var ctrl=new AbortController();
