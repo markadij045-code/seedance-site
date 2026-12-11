@@ -56,6 +56,10 @@
   var LAUNCH_MODE = true;
   var LAUNCH_MESSAGE = 'Запуск сайта совсем скоро! 🚀 Оплата откроется в ближайшие дни. А пока можешь потестить интерфейс — нажми кнопку и увидишь, как будет работать.';
 
+  // ⚖️ ЮРИДИЧЕСКАЯ СТРОКА: после регистрации ИП вписать сюда ИНН/ОГРНИП одной строкой.
+  var LEGAL_LINE = 'ИП Малков Аркадий Николаевич';
+  var LEGAL_LINKS = '<a href="/requisites.html">реквизиты</a> · <a href="/license.html">оферта</a>';
+
   var MAINURL='https://www.yoshkin-kot.online';
   var ogu=document.querySelector('meta[property="og:url"]');
   if(ogu)ogu.setAttribute('content',MAINURL+'/');
@@ -78,7 +82,7 @@
 
   var GUIDE_ANCHOR = {create:'video', avatar:'avatar'};
 
-  var PHOTONOTE='📸 <b>Про фото и видео:</b> загружай только свои материалы или с согласия владельца. Нейросеть проверяет контент по правилам безопасности и может отклонить его (знаменитости, чужие фото, насилие, 18+). Тогда заказ не выполняется, а деньги автоматически возвращаются на карту в течение 1–3 дней.';
+  var PHOTONOTE='📸 <b>Про фото и видео:</b> загружай только свои материалы или с согласия владельца. Нейросеть проверяет контент по правилам безопасности и может отклонить его (знаменитости, чужие фото, насилие, 18+). Тогда заказ не выполняется, а мышки возвращаются сразу.';
 
   var DATA={
     create:{t:'Создать видео',s:['Опиши видео словами в поле — это твой промпт для нейросети.','Кружком 「+」 загрузи референсы: до 10 фото, 1 видео (до 15 сек) и 1 звук (до 15 сек). Наведи на миниатюру — увидишь превью.','Напечатай @ — всплывёт список загруженного, клик вставит упоминание прямо в текст. Так нейросеть поймёт, кто где в сцене.','Через всплывающие чипы выбери стиль, формат кадра и длительность (5–30 сек).','Оплати — ролик появится за 1–5 минут.']},
@@ -92,9 +96,9 @@
   var FAQ=[
     ['Как оплатить?','Карта, Мир, СБП, SberPay, ЮMoney. Без подписки — одна оплата за один заказ.'],
     ['Когда придёт результат?','Картинки — через минуту после оплаты, видео — через 1–5 минут. Всё появится прямо на странице услуги. Скачивай кнопкой 「Скачать」 — выкладывай куда хочешь.'],
-    ['Сколько хранится результат?','Видео и картинки сохраняются в твои работы — смотри и скачивай когда угодно.'],
-    ['А если результат не пришёл из-за сбоя?','Напиши в MAX (ссылка внизу страницы): проверим чек и запустим генерацию заново или вернём деньги по оферте.'],
-    ['А если нейросеть отклонила контент?','Деньги вернутся автоматически на ту же карту в течение 1–3 рабочих дней. Подробности — в оферте, раздел 「Политика контента и возврата」.'],
+    ['Сколько хранится результат?','Работы хранятся 30 дней в твоём кабинете — смотри и скачивай когда угодно в этом окне.'],
+    ['А если результат не пришёл из-за сбоя?','Мышки возвращаются сразу, автоматически. Если что-то пошло не так — напиши в MAX (ссылка внизу страницы), проверим и починим.'],
+    ['А если нейросеть отклонила контент?','Мышки возвращаются сразу на твой баланс. Подробности — в оферте и политике ИИ-контента.'],
     ['Можно фото с людьми?','Да, если у тебя есть согласие человека — это прописано в оферте. Защита от дипфейков встроена в сам движок: он отличает честные сцены от подделок и отказывается снимать вторые. Нам не нужно ничего запрещать руками — движок следит за этим сам.'],
     ['Кто такие ведущие-пресеты?','Алина, Макс, Ева и кот Барсик — иллюстрации-заглушки, чтобы попробовать аватар без своего фото. Их можно использовать свободно. После запуска добавим ИИ-ведущих и озвучку текстом.'],
     ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах.']
@@ -189,7 +193,11 @@
   function fixFooter(){
     var ft=document.querySelector('footer');
     if(!ft)return;
-    ft.innerHTML=ft.innerHTML.replace('Малкова Ольга Аркадьевна','Малкова О. А.');
+    ft.innerHTML=ft.innerHTML
+      .replace(/Малкова Ольга Аркадьевна/g,'Малков Аркадий Николаевич')
+      .replace(/Малкова О\.\s?А\./g,'Малков А. Н.')
+      .replace(/самозанятая/gi,'ИП')
+      .replace(/,?\s*ИНН\s*420900493994/g,'');
     if(ft.innerHTML.indexOf('Написать в MAX')===-1){
       ft.innerHTML+='<br><a href="'+MAXURL+'" target="_blank" rel="noopener">💬 Написать в MAX — поддержка</a>';
     }
@@ -410,15 +418,8 @@
   if(!WS&&payBtn&&!document.getElementById('trustBlock')&&!document.querySelector('.trust')){
     var trust=document.createElement('div');
     trust.id='trustBlock';
-    trust.innerHTML='🔒 Официально: самозанятая Малкова О. А., ИНН 420900493994 · <a href="/legal.html">оферта и реквизиты</a>';
+    trust.innerHTML='🔒 Официально: '+LEGAL_LINE+' · '+LEGAL_LINKS;
     payBtn.parentNode.insertBefore(trust,payBtn);
-  }
-  if(!WS&&payBtn&&!document.getElementById('contentConfirm')){
-    var cc=document.createElement('div');
-    cc.id='contentConfirm';
-    cc.style.cssText='margin:14px 0 0;padding:14px 16px;background:rgba(255,140,0,.08);border:1px solid rgba(255,140,0,.3);border-radius:12px;color:#e5e7eb;font-size:.88rem;line-height:1.6';
-    cc.innerHTML='<b style="color:#ffb066">⚠️ Перед оплатой</b><br>Нейросеть может отклонить контент по правилам безопасности (знаменитости, насилие, чужие фото). Тогда деньги автоматически вернутся на карту в течение 1–3 дней. Подробности — в <a href="/legal.html#content-policy" style="color:#A3E635">оферте</a>.<label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer"><input type="checkbox" id="contentAgree" style="width:18px;height:18px;margin-top:2px;accent-color:#A3E635;flex:0 0 auto"><span>Я понимаю, что нейросеть может отклонить контент, и тогда деньги вернутся автоматически</span></label>';
-    payBtn.parentNode.insertBefore(cc,payBtn);
   }
 
   if(LAUNCH_MODE){
@@ -500,14 +501,4 @@
       v.parentNode.insertBefore(note,dl.nextSibling);
     }
   },1000);
-
-  window.addEventListener('load',function(){
-    if(!WS&&payBtn&&!document.getElementById('agreeWrap')){
-      var wrap=document.createElement('div');
-      wrap.id='agreeWrap';
-      wrap.style.cssText='margin:16px 0 0;color:#9ca3af;font-size:.9rem;line-height:1.5';
-      wrap.innerHTML='<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="agree" style="width:18px;height:18px;margin-top:2px;accent-color:#A3E635;flex:0 0 auto"><span>Я принимаю условия <a href="/legal.html#offer">публичной оферты</a> и даю согласие на <a href="/legal.html#policy">обработку персональных данных</a></span></label>';
-      payBtn.parentNode.insertBefore(wrap,payBtn);
-    }
-  });
 })();
