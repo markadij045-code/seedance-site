@@ -9,10 +9,11 @@
 <style>
 :root{
  --bg:#0b0e09; --surface:#11150e; --surface2:#161b10; --line:#232b16; --line2:#3f4a2a;
- --lime:#A3E635; --lime-dim:#65a30d; --amber:#fbbf24; --magenta:#f472b6; --cyan:#22d3ee;
+ --lime:#A3E635; --amber:#fbbf24; --magenta:#f472b6; --cyan:#22d3ee;
  --text:#e6ecd8; --muted:#8b937c; --dim:#6d7560; --danger:#f87171;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scrollbar-color:var(--line2) var(--bg);scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:var(--bg)}
@@ -42,7 +43,6 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
 .btn.danger:hover{border-color:var(--danger);box-shadow:0 6px 18px rgba(248,113,113,.2)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:26px 20px 80px}
-/* auth */
 .auth{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;min-height:72vh;animation:rise .5s ease both}
 .brand h1{font-size:2.5rem;line-height:1.12;margin:0 0 14px;color:#fff}
 .brand h1 span{background:linear-gradient(92deg,var(--lime),var(--cyan) 60%,var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -62,21 +62,19 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
 .field input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.15)}
 .meter{height:5px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--danger);transition:width .25s,background .25s}
-.cons{display:flex;gap:9px;align-items:flex-start;margin:6px 0 10px;color:var(--muted);font-size:12px;cursor:pointer}
-.cons input{margin-top:2px;accent-color:var(--lime)}
-.cons a{color:var(--lime)}
+.note{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line2);background:rgba(163,230,53,.05);color:var(--muted);font-size:12px}
+.note a{color:var(--lime)}
 .err{display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);color:#fecaca;font-size:12px}
 .err.show{display:block;animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .wide{width:100%;padding:13px}
-/* app */
 .app{display:grid;grid-template-columns:220px 1fr;gap:26px;animation:rise .45s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .nav{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:6px}
-.nav button{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;text-align:left;transition:background .15s,color .15s,border-color .15s}
-.nav button:hover{background:var(--surface);color:var(--text)}
+.nav button,.nav a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;text-align:left;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.nav button:hover,.nav a:hover{background:var(--surface);color:var(--text)}
 .nav button.on{background:rgba(163,230,53,.1);border-color:var(--line2);color:var(--lime);font-weight:600}
-.nav button svg{width:16px;height:16px;flex:none}
+.nav svg{width:16px;height:16px;flex:none}
 .panel{display:none}
 .panel.on{display:block;animation:rise .35s ease both}
 .h2{font-size:1.5rem;color:#fff;margin:0 0 6px}
@@ -104,6 +102,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
 .pack .g{color:var(--amber);font-size:12px}
 .pack .lock{position:absolute;inset:auto 0 0 0;padding:7px;text-align:center;font-size:11px;color:var(--dim);background:rgba(11,14,9,.8);border-top:1px solid var(--line)}
 .plate{padding:12px 16px;border-radius:12px;border:1px dashed rgba(251,191,36,.5);background:rgba(251,191,36,.07);color:var(--amber);font-size:12px;margin-bottom:18px}
+.plate.ok{border-color:rgba(163,230,53,.5);background:rgba(163,230,53,.07);color:var(--lime)}
 .empty{padding:40px 20px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:16px;font-size:13px}
 .empty b{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
 .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
@@ -132,7 +131,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
 .modal .box{width:min(440px,92vw);padding:24px;border-radius:18px;border:1px solid rgba(248,113,113,.4);background:var(--surface);animation:rise .3s ease both}
 .modal h3{margin:0 0 8px;color:var(--danger)}
 .modal p{color:var(--muted);font-size:13px;margin:0 0 14px}
-@media(max-width:900px){.auth{grid-template-columns:1fr;min-height:auto}.app{grid-template-columns:1fr}.nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.nav button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}.packs{grid-template-columns:1fr}}
+@media(max-width:900px){.auth{grid-template-columns:1fr;min-height:auto}.app{grid-template-columns:1fr}.nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.nav button,.nav a{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}.packs{grid-template-columns:1fr}}
 @media(max-width:560px){.stats{grid-template-columns:1fr}.balance{flex-direction:column;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -181,10 +180,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
       <div class="field"><label>Пароль</label><input id="aPass" type="password" autocomplete="current-password" placeholder="минимум 8 символов">
         <div class="meter" id="meter" hidden><i id="meterBar"></i></div>
       </div>
-      <div id="consents" hidden>
-        <label class="cons"><input type="checkbox" id="cOffer"> Принимаю <a href="/license.html" target="_blank">лицензионный договор (оферту)</a> и <a href="/payments.html" target="_blank">правила платежей</a></label>
-        <label class="cons"><input type="checkbox" id="cPd"> Даю согласие на <a href="/privacy.html" target="_blank">обработку персональных данных</a> (152-ФЗ)</label>
-      </div>
+      <p class="note" id="regNote" hidden>Регистрация бесплатна и ни к чему не обязывает. Принятие <a href="/license.html" target="_blank">оферты</a> и <a href="/privacy.html" target="_blank">политики данных</a> мы спросим один раз — перед первой оплатой.</p>
       <button class="btn primary wide" id="authGo" type="button">Войти</button>
     </div>
   </section>
@@ -196,6 +192,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
       <button type="button" data-sec="works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg>Мои работы</button>
       <button type="button" data-sec="security"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>Безопасность</button>
       <button type="button" data-sec="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>Документы</button>
+      <a href="/faq.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7M12 17h.01"/></svg>Вопросы и планы</a>
     </nav>
     <div>
       <div class="panel on" id="sec-overview">
@@ -228,6 +225,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
             <p id="balRub">≈ 0 ₽ · курс 1 🐭 = 1 ₽</p>
           </div>
         </div>
+        <div class="plate" id="consentPlate"></div>
         <div class="plate">🚧 Лавка откроется вместе с эквайрингом Т-Банка и ИП. До запуска тестируем услуги бесплатно через студии.</div>
         <div class="packs" id="packs"></div>
         <div class="sec-card"><h3>История пополнений</h3><div id="topups"></div></div>
@@ -272,6 +270,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
           <a href="/privacy.html">Политика обработки персональных данных <span>читать →</span></a>
           <a href="/payments.html">Правила платежей и возвратов <span>читать →</span></a>
           <a href="/pay-info.html">Информация об оплатах <span>читать →</span></a>
+          <a href="/faq.html">Вопросы и планы студии <span>читать →</span></a>
         </div>
       </div>
     </div>
@@ -360,6 +359,14 @@ function renderWallet(w) {
   $('topups').innerHTML = tp.length
     ? tp.map(function (t) { return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>' + esc(fmtDate(t.ts)) + ' · +' + t.mice + ' 🐭</span><span style="color:var(--muted)">' + t.rub + ' ₽</span></div>'; }).join('')
     : '<div class="empty"><b>Пополнений ещё не было</b>Первая покупка мышек появится здесь вместе с чеком.</div>';
+  var cp = $('consentPlate');
+  if (me && me.consentAt) {
+    cp.className = 'plate ok';
+    cp.textContent = '✓ Оферта и политика данных приняты ' + fmtDate(me.consentAt) + '. Спасибо — это было один раз, перед первой оплатой.';
+  } else {
+    cp.className = 'plate';
+    cp.textContent = 'Оферта и политика данных ещё не приняты. Мы спросим согласие один раз — в момент первой оплаты, не при регистрации.';
+  }
 }
 function showApp() {
   $('authView').hidden = true;
@@ -368,8 +375,10 @@ function showApp() {
   $('btnOut').hidden = false;
   $('whoEmail').textContent = me.email;
   $('hello').textContent = 'Привет, ' + me.email.split('@')[0] + '!';
-  $('sinceLine').textContent = 'В студии с ' + fmtDate(me.createdAt) + ' · согласия даны ' + fmtDate(me.consentAt || me.createdAt);
-  $('consentLine').textContent = 'Согласие с офертой и политикой данных дано ' + fmtDate(me.consentAt || me.createdAt) + '. Отозвать можно удалением аккаунта или письмом в поддержку.';
+  $('sinceLine').textContent = 'В студии с ' + fmtDate(me.createdAt) + (me.consentAt ? ' · условия приняты ' + fmtDate(me.consentAt) : ' · условия будут приняты перед первой оплатой');
+  $('consentLine').textContent = me.consentAt
+    ? 'Согласие с офертой и политикой данных дано ' + fmtDate(me.consentAt) + '. Отозвать можно удалением аккаунта или письмом в поддержку.'
+    : 'Согласие ещё не дано: оно потребуется один раз перед первой оплатой. Отозвать потом можно удалением аккаунта или письмом в поддержку.';
   $('stDays').textContent = Math.max(1, Math.round((Date.now() - me.createdAt) / 86400000));
   renderWorks();
   api('/api/wallet', { action: 'balance' }, true).then(function (r) {
@@ -393,7 +402,7 @@ function setMode(m) {
   mode = m;
   $('tabIn').classList.toggle('on', m === 'in');
   $('tabUp').classList.toggle('on', m === 'up');
-  $('consents').hidden = m !== 'up';
+  $('regNote').hidden = m !== 'up';
   $('meter').hidden = m !== 'up';
   $('authGo').textContent = m === 'in' ? 'Войти' : 'Создать аккаунт';
   $('aPass').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
@@ -414,9 +423,8 @@ $('aPass').addEventListener('input', function () {
 $('authGo').addEventListener('click', function () {
   var email = $('aEmail').value.trim(), pass = $('aPass').value;
   if (!email || !pass) { authError('Заполни email и пароль'); return; }
-  if (mode === 'up' && (!$('cOffer').checked || !$('cPd').checked)) { authError('Отметь оба согласия — без них аккаунт не создать'); return; }
   var btn = this; btn.disabled = true; btn.textContent = 'Секунду…';
-  api('/api/auth', { action: mode === 'in' ? 'login' : 'register', email: email, password: pass, consent: mode === 'up' ? true : undefined }).then(function (r) {
+  api('/api/auth', { action: mode === 'in' ? 'login' : 'register', email: email, password: pass }).then(function (r) {
     btn.disabled = false; setMode(mode);
     if (!r.ok) { authError(r.j.error || 'Не получилось'); return; }
     setToken(r.j.token); me = r.j;
