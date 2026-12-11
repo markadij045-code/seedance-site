@@ -72,15 +72,13 @@ audio{width:100%;margin:6px 0 2px;height:38px;color-scheme:dark}
 .mu-go:disabled{opacity:.5;cursor:default}
 .mu-note{font-size:11px;color:#6d7560;margin-top:8px}
 #muToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid var(--border-lime);border-radius:12px;padding:10px 16px;color:var(--text);font-size:.84rem;box-shadow:0 12px 32px rgba(0,0,0,.6);display:none;max-width:90vw}
-#muLegal{margin:18px 0 0;display:flex;flex-direction:column;gap:12px}
-#muLegal .launchBadge{margin:0}
 @media(max-width:900px){
   .rail{display:none}
   .mu-wrap{padding:0 16px 260px;margin-top:84px}
 }
 </style>
 </head>
-<body>
+<body data-ws="1">
 
 <nav class="rail">
   <a href="/gen.html" title="Создать видео">🎬</a>
@@ -137,7 +135,6 @@ audio{width:100%;margin:6px 0 2px;height:38px;color-scheme:dark}
   </div>
   <div class="mu-wall" id="muWall"></div>
   <div class="mu-empty" id="muEmpty">Пока тихо. Создай первую песню пилюлей ниже.</div>
-  <div id="muLegal"></div>
   <div class="footnote">
     <div id="wsNotice"></div>
     <div class="trust">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a></div>
@@ -166,7 +163,7 @@ audio{width:100%;margin:6px 0 2px;height:38px;color-scheme:dark}
     <span class="mu-price">30🐭 · за генерацию, в ней два трека</span>
     <button class="mu-go" id="muGo">Создать песню</button>
   </div>
-  <div class="mu-note">Оплата в тестовом режиме не берётся. Генерация идёт минуту-две, карточка появится в стене и доготовится сама.</div>
+  <div class="mu-note">Оплата в тестовом режиме не берётся. Готовые треки сохраняются в наше хранилище на 30 дней и играют даже после того, как ссылка провайдера умрёт.</div>
 </div>
 
 <script src="/help-widget.js"></script>
@@ -232,7 +229,7 @@ function poll(it,once){
     if(j.status==='done'&&j.tracks&&j.tracks.length){
       it.tracks=j.tracks;it.status='done';
       if(j.tracks[0]&&j.tracks[0].title)it.title=j.tracks[0].title;
-      muSave();render();toast('Песня готова! Слушай в стене.');
+      muSave();render();toast('Песня готова и сохранена у нас! Слушай в стене.');
     }else if(j.status==='done'){
       it.status='error';it.error=j.note||'Провайдер сказал готово, но ссылок не дал';muSave();render();
     }else if(j.status==='error'){
@@ -283,7 +280,7 @@ document.getElementById('muGo').onclick=function(){
       if(j.tracks&&j.tracks.length){
         var src0=mode==='simple'?body.prompt:(body.lyrics||body.style);
         var it0={id:String(Date.now()),taskId:'',mode:mode,instrumental:body.instrumental===true,prompt:body.prompt||'',style:body.style||'',lyrics:body.lyrics||'',title:String((j.tracks[0]&&j.tracks[0].title)||src0).split('\n')[0].slice(0,60)||'Песня',tracks:j.tracks,status:'done',created:Date.now(),mice:j.mice||30};
-        tape.unshift(it0);muSave();render();toast('Песня готова! Слушай в стене.');
+        tape.unshift(it0);muSave();render();toast('Песня готова и сохранена у нас! Слушай в стене.');
         return;
       }
       if(!j.taskId){toast(j.note||'Провайдер ответил неожиданно — пришли скрин ассистенту');return}
@@ -294,20 +291,6 @@ document.getElementById('muGo').onclick=function(){
     })
     .catch(function(e){btn.disabled=false;btn.textContent='Создать песню';toast('Не ушло: '+e.message)});
 };
-// Юридическая мебель виджета живёт под стеной в обычном потоке, а не внутри пилюли.
-function muMoveLegal(){
-  var pill=document.getElementById('muPill');
-  var box=document.getElementById('muLegal');
-  if(!pill||!box)return;
-  ['trustBlock','contentConfirm','hwInline','agreeWrap'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el&&pill.contains(el))box.appendChild(el);
-  });
-}
-window.addEventListener('load',muMoveLegal);
-setTimeout(muMoveLegal,300);
-setTimeout(muMoveLegal,1200);
-// Рельс: мышки и аккаунт
 var token='';try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
 function syncUserMenu(){document.getElementById('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';document.getElementById('rmOut').style.display=token?'flex':'none';}
 document.getElementById('rbUser').onclick=function(){document.getElementById('rmenu').classList.toggle('open');syncUserMenu();};
