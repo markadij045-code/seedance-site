@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Помощь и частые вопросы — Ёшкин кот</title>
 <meta property="og:title" content="Помощь — Ёшкин кот">
-<meta property="og:description" content="Инструкции по услугам и ответы на частые вопросы студии Ёшкин кот.">
+<meta property="og:description" content="Инструкции по студиям и ответы на частые вопросы Ёшкин кот.">
 <meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>
+section[id]{scroll-margin-top:80px}
 .pagehead{padding:130px 24px 40px;text-align:center}
 .pagehead h1{font-size:clamp(2rem,4vw,2.8rem);letter-spacing:-.03em;margin-bottom:12px}
 .pagehead p{color:var(--muted);max-width:560px;margin:0 auto;line-height:1.6}
@@ -24,6 +25,7 @@
 .faqitem:last-child{margin-bottom:0}
 .faqitem b{display:block;color:var(--text);font-size:.95rem;margin-bottom:5px}
 .faqitem span{color:var(--muted);font-size:.88rem;line-height:1.65}
+.faqitem span b{color:var(--lime);font-weight:600}
 </style>
 </head>
 <body data-ws="1">
@@ -36,13 +38,14 @@
     </a>
     <nav class="menu">
       <a href="/gen.html">Создать видео</a>
+      <a href="/images.html">Картинка</a>
       <a href="/avatar.html">Аватар</a>
-      <a href="/motion.html">Моушен</a>
-      <a href="/lipsync.html">Липсинк</a>
-      <a href="/help.html">Помощь</a>
+      <a href="/chat.html">Чат</a>
+      <a href="/music.html">Музыка</a>
+      <a href="/help.html" style="color:var(--lime)">Помощь</a>
     </nav>
     <div style="display:flex;gap:10px;align-items:center">
-      <a class="btn btn-ghost" href="/">На главную</a>
+      <a class="btn btn-ghost" href="/account.html">Кабинет</a>
       <button class="burger" onclick="toggleSidebar()">☰</button>
     </div>
   </div>
@@ -52,16 +55,19 @@
   <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
+  <a href="/images.html">Картинка и правка</a>
   <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
+  <a href="/chat.html">Чат с моделями</a>
+  <a href="/music.html">Студия музыки</a>
   <a href="/examples.html">Примеры</a>
+  <a href="/prices.html">Цены</a>
+  <a href="/account.html">Кабинет</a>
   <a href="/help.html">Помощь</a>
 </div>
 
 <div class="pagehead">
   <h1>Помощь</h1>
-  <p>Короткие инструкции по каждой услуге и ответы на частые вопросы. Если чего-то не хватает — напиши в MAX, ссылка внизу страницы.</p>
+  <p>Короткие инструкции по каждой студии и ответы на частые вопросы. Если чего-то не хватает — напиши в виджет помощи в правом нижнем углу.</p>
 </div>
 
 <div class="helpwrap">
@@ -72,53 +78,87 @@
       <li>Опиши видео словами в поле — это твой промпт для нейросети.</li>
       <li>Кружком 「+」 загрузи референсы: до 10 фото, 1 видео (до 15 сек), 1 звук (до 15 сек). Наведи на миниатюру — увидишь превью.</li>
       <li>Напечатай @ — всплывёт список загруженного, клик вставит упоминание прямо в текст. Так нейросеть поймёт, кто где в сцене.</li>
-      <li>Через всплывающие чипы выбери формат кадра, качество (480p / 720p / 1080p) и длительность (5–30 сек).</li>
-      <li>Отметь согласие и оплати — ⚡ Seedance 2.5 создаст ролик за 1–5 минут.</li>
+      <li>Через всплывающие чипы выбери формат кадра, качество (480p / 720p / 1080p) и длительность (5–45 сек).</li>
+      <li>Прими оферту (один раз) и оплати мышками — HappyWan или Seedance создаст ролик за 1–5 минут.</li>
     </ol>
     <div class="tip">💡 Референсы и упоминания @ — секрет хороших сцен: чем точнее подскажешь, кто в кадре, тем чище результат.</div>
   </div>
 
   <div class="helpblock">
+    <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 4-4 5 5"/></svg></span>Картинка и правка</h3>
+    <ol>
+      <li>Открой студию картинок и введи промпт — получи кадр с нуля.</li>
+      <li>Загрузи свою картинку, опиши словом, что поправить — фон, свет, стиль, детали.</li>
+      <li>Выбери модель (шесть на выбор) и соотношение сторон.</li>
+      <li>Оплати мышками — результат готов за 10–40 секунд.</li>
+    </ol>
+    <div class="tip">💡 Правка словом работает лучше всего с короткими точными формулировками: 「сделай ночной свет」 или 「убери фон」.</div>
+  </div>
+
+  <div class="helpblock">
     <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="12" r="4"/><path d="M17 9c1.5 1.8 1.5 4.2 0 6"/><path d="M20 7c2.5 3 2.5 7 0 10"/></svg></span>Говорящий аватар</h3>
     <ol>
-      <li>Загрузи фото — лицо крупно (люди разрешены).</li>
-      <li>Загрузи свою озвучку: MP3/WAV, до 30 секунд, чистый голос без музыки.</li>
+      <li>Загрузи фото — лицо крупно, без очков и шарфов.</li>
+      <li>Выбери способ озвучки: загрузить свою MP3/WAV (до 30 секунд) или написать текст и выбрать голос.</li>
       <li>Выбери формат видео: 9:16, 16:9 или 1:1.</li>
-      <li>Оплати 499 ₽ — видео будет длиться столько, сколько твоя озвучка.</li>
+      <li>Оплати 499 ₽ — аватар будет длиться столько, сколько твоя озвучка или синтез речи.</li>
     </ol>
   </div>
 
   <div class="helpblock">
-    <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12a8 8 0 0 1 13.6-5.6"/><path d="M20 12a8 8 0 0 1-13.6 5.6"/><path d="M17.5 3v3.5H14"/><path d="M6.5 21v-3.5H10"/></svg></span>Моушен контроль</h3>
+    <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Чат с моделями</h3>
     <ol>
-      <li>Загрузи фото персонажа (своё или с согласия).</li>
-      <li>Загрузи видео с движением: MP4, до 20 МБ, до 30 секунд, человек крупно.</li>
-      <li>Выбери длительность и оплати.</li>
-      <li>Персонаж с фото повторит движения, речь и губы из видео — через 1–5 минут.</li>
+      <li>Открой чат и выбери модель: GPT, Gemini, Claude, Grok, Qwen, DeepSeek.</li>
+      <li>Пиши вопрос — получай ответ. Переключай модель на лету для сравнения.</li>
+      <li>История диалогов сохраняется в кабинете.</li>
+      <li>Оплата — за токены, по факту использования, без подписок.</li>
     </ol>
   </div>
 
   <div class="helpblock">
-    <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4"/></svg></span>Липсинк (дубляж)</h3>
+    <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Студия музыки</h3>
     <ol>
-      <li>Загрузи видео с человеком: MP4, до 20 МБ, до 30 секунд, лицо крупно.</li>
-      <li>Загрузи свою озвучку: MP3/WAV, до 5 МБ, до 30 секунд.</li>
-      <li>Выбери длительность и оплати.</li>
-      <li>Губы и мимика синхронизируются с твоим голосом — через 1–5 минут.</li>
+      <li>Опиши жанр и настроение строкой: 「бодрый синти-поп о лете」.</li>
+      <li>Добавь пару строк для припева, если нужен вокал.</li>
+      <li>Suno соберёт трек с вокалом и аранжировкой за 1–2 минуты.</li>
+      <li>Скачай в MP3 и используй для мемов, рилс или своих альбомов.</li>
     </ol>
   </div>
 
   <div class="helpblock">
     <h3><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/><path d="M8 15h4"/></svg></span>Оплата и возврат</h3>
-    <div class="faqitem"><b>Как оплатить?</b><span>Карта, Мир, СБП, SberPay, ЮMoney. Без подписки — одна оплата за один заказ. Чек по 54-ФЗ приходит на почту сразу.</span></div>
-    <div class="faqitem"><b>Когда придёт видео?</b><span>Через 1–5 минут после оплаты, прямо на странице услуги в правой панели. Тариф 1080p готовится на ~1 минуту дольше из-за улучшения качества.</span></div>
-    <div class="faqitem"><b>Сколько хранится результат?</b><span>Видео сохраняется в твои работы — смотри и скачивай когда угодно.</span></div>
-    <div class="faqitem"><b>А если видео не пришло из-за сбоя?</b><span>Напиши в MAX (ссылка внизу страницы): проверим чек и запустим генерацию заново или вернём деньги по оферте.</span></div>
-    <div class="faqitem"><b>Можно фото и видео с людьми?</b><span>Да, если у тебя есть согласие человека — это прописано в оферте. Защита от дипфейков встроена в сам движок Seedance 2.5: он отличает честные сцены от подделок и отказывается снимать вторые. Нам не нужно ничего запрещать руками — движок следит за этим сам.</span></div>
+    <div class="faqitem"><b>Как оплатить?</b><span>Мышки 🐭 — внутренняя валюта, 1 🐭 = 1 ₽. Пополнение через СБП или карту МИР/Visa/Mastercard в эквайринге Т-Банка. <b>Минимальное пополнение — 100 ₽.</b> Одна оплата за один заказ, без подписок и автосписаний. Чек по 54-ФЗ приходит на почту сразу.</span></div>
+    <div class="faqitem"><b>Когда придёт результат?</b><span>Через 1–5 минут после оплаты, прямо на странице студии или в чате. Тариф 1080p готовится на ~1 минуту дольше из-за улучшения качества.</span></div>
+    <div class="faqitem"><b>Сколько хранится результат?</b><span>Готовые файлы хранятся <b>30 дней</b> с момента создания, затем удаляются без восстановления. Скачай результат заранее — плашка в кабинете напомнит. Исходники и черновики в лентах студий живут на твоём устройстве.</span></div>
+    <div class="faqitem"><b>А если видео не пришло из-за сбоя?</b><span>Мышки возвращаются на твой счёт в кабинете <b>сразу и автоматически</b> — ждать не нужно. Если оплата была напрямую рублями с карты, возврат на карту занимает 1–3 рабочих дня. При браке (файл не открывается, повреждён, не соответствует параметрам заказа) — бесплатная перегенерация или возврат мышек на счёт сразу. Обращение только если авто-возврат не сработал: виджет помощи внизу страницы.</span></div>
+    <div class="faqitem"><b>Можно фото и видео с людьми?</b><span>Да, если у тебя есть согласие изображённого — это прописано в оферте. Для биометрических данных (лицо, голос) в аватаре и чате применяется отдельное согласие. Сервис не используется для дипфейков и обхода проверок личности — см. <a href="/ai-content.html" style="color:var(--lime)">Политику ИИ-контента</a>.</span></div>
     <div class="faqitem"><b>Почему сайт иногда просит адрес с www?</b><span>У некоторых провайдеров фильтр режет 「голый」 адрес yoshkin-kot.online. Адрес www.yoshkin-kot.online работает везде — пользуйся им, если что-то не открывается.</span></div>
   </div>
 
 </div>
+
+<footer class="footnew" style="margin-top:0">
+  <div class="container fn-in" style="grid-template-columns:1fr 1fr">
+    <div class="fn-col">
+      <div class="fn-h">Документы</div>
+      <a href="/legal.html">Политики и соглашения</a>
+      <a href="/license.html">Оферта</a>
+      <a href="/privacy.html">Конфиденциальность</a>
+      <a href="/requisites.html">Реквизиты</a>
+    </div>
+    <div class="fn-col">
+      <div class="fn-h">Сервис</div>
+      <a href="/account.html">Личный кабинет</a>
+      <a href="/prices.html">Цены</a>
+      <a href="/faq.html">Вопросы и планы</a>
+      <a href="/examples.html">Примеры</a>
+    </div>
+  </div>
+  <div class="container fn-bottom">
+    <div>© 2026 Ёшкин кот · ИП Малков А. Н.</div>
+    <div class="slog">Все ведущие нейросети · один сервис</div>
+  </div>
+</footer>
 
 <script>
 function toggleSidebar(){
