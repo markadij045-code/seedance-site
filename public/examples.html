@@ -1,101 +1,205 @@
-/* Витрина работ: публикация результатов студий + модерация владельцем.
-   Медиа копируется на нашу полку public/works/showcase (30 дней, как оферта).
-   Публикация только с согласием по publish.html; снять может только ADMIN_SECRET. */
-import fsp from 'fs/promises';
-import path from 'path';
-import { fileURLToPath } from 'url';
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Витрина работ — Ёшкин кот</title>
+<meta name="description" content="Реальные работы студии Ёшкин кот: видео, картинки и озвучки от владельцев и посетителей. Наведи — оживёт, нажми 「Повтори」 — получишь такой же.">
+<meta property="og:title" content="Витрина работ — Ёшкин кот">
+<meta property="og:description" content="Реальные работы, снятые нейросетью на нашей студии. Наведи — и смотри, повтори — и получишь своё.">
+<meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+<style>
+.ex-main{max-width:1240px;margin:0 auto;padding:110px 24px 60px}
+.ex-main h1{font-family:'Space Grotesk';font-size:2rem;font-weight:700;color:#fff;margin:0 0 10px}
+.ex-sub{color:#9ca3af;margin:0 0 28px;line-height:1.6}
+.ex-h2{font-family:'Space Grotesk';font-size:1.3rem;color:#fff;margin:34px 0 14px}
+.ex-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;grid-auto-flow:dense;gap:14px}
+.ex-tile{position:relative;grid-row:span 2;border-radius:18px;overflow:hidden;background:#0b0e09;border:1px solid rgba(163,230,53,.12);transition:.25s}
+.ex-tile:hover{border-color:var(--border-lime);box-shadow:0 10px 34px rgba(163,230,53,.1)}
+.ex-tile.w2{grid-column:span 2}
+.ex-tile video,.ex-tile img{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.ex-tile audio{position:absolute;left:10px;right:10px;bottom:52px;width:calc(100% - 20px);height:36px;color-scheme:dark}
+.ex-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);display:grid;place-items:center;pointer-events:none;transition:.25s}
+.ex-play::after{content:'';border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.ex-tile.playing .ex-play{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+.ex-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));pointer-events:none}
+.ex-cap .t{color:#fff;font-weight:700;font-size:.95rem;line-height:1.3}
+.ex-cap .s{color:rgba(255,255,255,.65);font-size:.74rem;margin-top:3px}
+.ex-badge{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;backdrop-filter:blur(6px)}
+.ex-badge.gen{color:var(--lime);background:rgba(163,230,53,.16);border:1px solid rgba(163,230,53,.5)}
+.ex-badge.img{color:#93c5fd;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.5)}
+.ex-badge.aud{color:#fdba74;background:rgba(251,146,60,.16);border:1px solid rgba(251,146,60,.5)}
+.ex-rep{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(163,230,53,.5);background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:var(--lime);font:700 .7rem 'Inter',sans-serif;cursor:pointer;opacity:0;transition:.2s;z-index:3}
+.ex-tile:hover .ex-rep{opacity:1}
+.ex-rep:hover{background:rgba(163,230,53,.25)}
+.ex-del{position:absolute;top:44px;right:10px;padding:6px 12px;border-radius:999px;border:1px solid rgba(248,113,113,.5);background:rgba(0,0,0,.55);color:#f87171;font:700 .7rem 'Inter',sans-serif;cursor:pointer;z-index:3}
+.ex-ctatile{grid-column:span 4;grid-row:span 1;border-radius:18px;border:1px solid var(--border-lime);background:radial-gradient(500px 160px at 50% 0,rgba(163,230,53,.12),transparent 70%),rgba(163,230,53,.05);display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:16px}
+.ex-ctatile .txt{color:#e5e7eb;font-size:1rem;font-weight:600}
+.ex-ctatile .txt small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
+.ex-note{color:#6b7280;font-size:.85rem;text-align:center;margin-top:18px}
+.ex-empty{color:#6d7560;text-align:center;padding:26px 0;border:1px dashed rgba(255,255,255,.12);border-radius:16px}
+.ex-admin{display:none;margin:0 0 22px;padding:16px;border:1px solid rgba(163,230,53,.35);border-radius:16px;background:rgba(163,230,53,.05)}
+.ex-admin.on{display:block}
+.ex-admin h3{margin:0 0 10px;color:var(--lime);font-size:1rem}
+.ex-admin input[type=text],.ex-admin textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);color:#e5e7eb;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:.88rem;outline:none;margin-bottom:8px}
+.ex-admin textarea{min-height:70px;resize:vertical}
+.ex-admin .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ex-admin button{padding:10px 18px;border-radius:999px;border:none;background:var(--lime);color:#0a0c08;font-weight:700;font-size:.85rem;cursor:pointer}
+.ex-admin .hint{color:var(--muted);font-size:.76rem;margin-top:8px}
+#exToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid rgba(163,230,53,.4);border-radius:12px;padding:10px 16px;color:#e5e7eb;font-size:.84rem;display:none;max-width:90vw}
+footer{padding:28px 20px 90px;color:#6b7280;font-size:.85rem;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
+footer a{color:#A3E635}
+@media(max-width:900px){.ex-grid{grid-template-columns:1fr;grid-auto-rows:230px}.ex-tile,.ex-tile.w2{grid-column:span 1;grid-row:span 1}.ex-ctatile{grid-column:span 1}.ex-rep{opacity:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="container nav-in">
+    <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg> Ёшкин кот</a>
+    <nav class="menu">
+      <a href="/prices.html">Цены</a>
+      <a href="/help.html">Помощь</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn btn-ghost" href="/">На главную</a>
+      <button class="burger" onclick="toggleSidebar()">☰</button>
+    </div>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+  <a href="/">Главная</a>
+  <a href="/gen.html">Создать видео</a>
+  <a href="/images.html">Картинки и правка</a>
+  <a href="/avatar.html">Аватар</a>
+  <a href="/voice.html">Озвучка</a>
+  <a href="/music.html">Музыка</a>
+  <a href="/chat.html">Чат с моделями</a>
+  <a href="/examples.html">Витрина</a>
+  <a href="/help.html">Помощь</a>
+</div>
 
-var DIR = fileURLToPath(new URL('../public/works/showcase/', import.meta.url));
-var KEEP_MS = 30 * 24 * 60 * 60 * 1000;
-var ORIGIN = 'https://www.yoshkin-kot.online';
+<main class="ex-main">
+<h1>Витрина работ</h1>
+<p class="ex-sub">Реальные работы студии и её владельцев. Наведи курсор — ролик оживёт без звука, кликни — смотри со звуком. Кнопка 「Повтори сценарий」 копирует промпт и ведёт в нужную студию.</p>
 
-async function readIndex() {
-  try { var j = JSON.parse(await fsp.readFile(path.join(DIR, 'index.json'), 'utf8')); return Array.isArray(j) ? j : []; } catch (e) { return []; }
+<div class="ex-admin" id="exAdmin">
+  <h3>🛠 Режим владельца: публикация и модерация</h3>
+  <input type="text" id="exAdmUrl" placeholder="Ссылка на результат (mp4/png/mp3) — или выбери файл ниже">
+  <div class="row"><input type="file" id="exAdmFile" accept="video/mp4,video/webm,image/png,image/jpeg,audio/mpeg,audio/wav"></div>
+  <input type="text" id="exAdmTitle" placeholder="Название работы">
+  <textarea id="exAdmPrompt" placeholder="Промпт или сценарий по секундам — по нему другие нажмут 「Повтори」"></textarea>
+  <div class="row"><button id="exAdmGo" type="button">Опубликовать в Витрину</button></div>
+  <div class="hint">Файл любого размера уезжает на нашу полку коробками по 3 МБ. На плитках работ появится красная кнопка 「Снять」 — это модерация.</div>
+</div>
+
+<div class="ex-grid" id="exStatic">
+<div class="ex-tile w2" data-target="/gen.html" data-prompt="кот в скафандре плывёт сквозь звёзды"><video src="/cat-space.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><button class="ex-rep" type="button">Повтори сценарий</button><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-космонавт на орбите</div><div class="s">сделано из фразы: 「кот в скафандре плывёт сквозь звёзды」 · 5 сек · 480p</div></div></div>
+<div class="ex-tile" data-target="/gen.html" data-prompt="гигантский кот идёт по ночному городу"><video src="/cat-city.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><button class="ex-rep" type="button">Повтори сценарий</button><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот гуляет по неоновому городу</div><div class="s">「гигантский кот идёт по ночному городу」 · 5 сек</div></div></div>
+<div class="ex-tile" data-target="/gen.html" data-prompt="кот-рыцарь идёт на дракона"><video src="/cat-knight.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><button class="ex-rep" type="button">Повтори сценарий</button><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-рыцарь в доспехах</div><div class="s">「кот-рыцарь идёт на дракона」 · 5 сек</div></div></div>
+<div class="ex-tile" data-target="/gen.html" data-prompt="котёнок танцует под весёлую музыку"><video src="/cat-dance.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><button class="ex-rep" type="button">Повтори сценарий</button><span class="ex-play"></span><div class="ex-cap"><div class="t">Танцующий кот</div><div class="s">「котёнок танцует под весёлую музыку」 · 5 сек</div></div></div>
+<div class="ex-tile" data-target="/gen.html" data-prompt="рыцарь в доспехах танцует под бит"><video src="/cat-knight-dance.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><button class="ex-rep" type="button">Повтори сценарий</button><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-рыцарь отжигает</div><div class="s">「рыцарь в доспехах танцует под бит」 · 5 сек</div></div></div>
+<div class="ex-ctatile"><div class="txt">Хочешь такое же? Одна оплата мышками — и ролик твой.<small>Карта, Мир, СБП · результат за 1–5 минут · работы хранятся 30 дней</small></div><a class="btn btn-primary" href="/gen.html">Создать видео</a></div>
+</div>
+
+<h2 class="ex-h2">Свежие работы владельцев</h2>
+<div class="ex-grid" id="exLive"></div>
+<div class="ex-empty" id="exLiveEmpty">Пока пусто. Первая работа появится здесь после публикации из студии: 「⋯」 → 「Опубликовать」.</div>
+
+<p class="ex-note">Каждая работа сделана из обычного текстового описания. Публикация — только с согласия автора по условиям публикации; снять работу можно в любой момент.</p>
+</main>
+
+<div id="exToast"></div>
+
+<footer>© 2026 Ёшкин кот · ИП Малков Аркадий Николаевич · <a href="/requisites.html">реквизиты</a> · <a href="/license.html">оферта</a> · <a href="/publish.html">условия публикации</a></footer>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
 }
-async function writeIndex(list) {
-  await fsp.mkdir(DIR, { recursive: true });
-  await fsp.writeFile(path.join(DIR, 'index.json'), JSON.stringify(list.slice(0, 200)));
+function toast(t){var el=document.getElementById('exToast');el.textContent=t;el.style.display='block';clearTimeout(el._h);el._h=setTimeout(function(){el.style.display='none'},4500);}
+function adminPw(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t);}
+  return new Promise(function(res){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();res();});
 }
-async function pruneOld() {
-  try {
-    var names = await fsp.readdir(DIR); var now = Date.now();
-    for (var i = 0; i < names.length; i++) {
-      if (names[i] === 'index.json') continue;
-      var fp = path.join(DIR, names[i]);
-      try { var st = await fsp.stat(fp); if (st.isFile() && now - st.mtimeMs > KEEP_MS) await fsp.unlink(fp); } catch (e) {}
-    }
-  } catch (e) {}
-}
-function extOf(ct) {
-  ct = String(ct || '');
-  if (ct.indexOf('mp4') !== -1) return 'mp4';
-  if (ct.indexOf('webm') !== -1) return 'webm';
-  if (ct.indexOf('png') !== -1) return 'png';
-  if (ct.indexOf('jpeg') !== -1 || ct.indexOf('jpg') !== -1) return 'jpg';
-  if (ct.indexOf('mpeg') !== -1) return 'mp3';
-  if (ct.indexOf('wav') !== -1) return 'wav';
-  if (ct.indexOf('ogg') !== -1) return 'ogg';
-  return 'mp4';
-}
-
-export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    var list = await readIndex();
-    res.status = 200;
-    return res.json({ works: list.filter(function (w) { return w.status === 'published'; }).slice(0, 60) });
-  }
-  if (req.method !== 'POST') { res.status = 405; return res.json({ error: 'Метод не поддерживается' }); }
-  var b = {};
-  try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) {}
-  var isAdmin = !!process.env.ADMIN_SECRET && b.adminPassword === process.env.ADMIN_SECRET;
-
-  if (b.action === 'remove') {
-    if (!isAdmin) { res.status = 403; return res.json({ error: 'Снимать работы может только владелец' }); }
-    var list2 = await readIndex();
-    var hit = null;
-    list2.forEach(function (w) { if (w.id === b.id) { w.status = 'removed'; hit = w; } });
-    await writeIndex(list2);
-    if (hit && hit.url) { try { await fsp.unlink(path.join(DIR, path.basename(hit.url))); } catch (e) {} }
-    res.status = 200; return res.json({ ok: true });
-  }
-
-  if (!isAdmin && !(b.consent === true && b.consentDate)) {
-    res.status = 403; return res.json({ error: 'Нужно согласие на публикацию по publish.html' });
-  }
-  var url = String(b.url || '');
-  if (url.indexOf('/') === 0) url = ORIGIN + url;
-  if (url.indexOf('http') !== 0) { res.status = 400; return res.json({ error: 'Нет ссылки на результат' }); }
-  var ctrl = new AbortController();
-  var t = setTimeout(function () { ctrl.abort(); }, 120000);
-  try {
-    var r = await fetch(url, { signal: ctrl.signal });
-    if (!r.ok) { res.status = 502; return res.json({ error: 'Не удалось скачать результат: HTTP ' + r.status }); }
-    var buf = Buffer.from(await r.arrayBuffer());
-    if (buf.length < 500 || buf.length > 80 * 1024 * 1024) { res.status = 400; return res.json({ error: 'Файл пустой или больше 80 МБ' }); }
-    var ext = extOf(r.headers.get('content-type'));
-    var id = 's' + Date.now();
-    await fsp.mkdir(DIR, { recursive: true });
-    await pruneOld();
-    var name = id + '.' + ext;
-    await fsp.writeFile(path.join(DIR, name), buf);
-    var meta = {
-      id: id, url: '/works/showcase/' + name, kind: ext,
-      title: String(b.title || '').slice(0, 80) || 'Работа студии',
-      prompt: String(b.prompt || '').slice(0, 3000),
-      script: String(b.script || '').slice(0, 4000),
-      service: String(b.service || 'video').slice(0, 20),
-      model: String(b.model || '').slice(0, 40),
-      seconds: Number(b.seconds) || 0,
-      aspect: String(b.aspect || '').slice(0, 10),
-      created: Date.now(), status: 'published',
-      consentDate: b.consentDate || new Date().toISOString(),
-      by: isAdmin ? 'owner' : 'user'
+function bindTile(tile){
+  var v=tile.querySelector('video');
+  var rep=tile.querySelector('.ex-rep');
+  if(rep){
+    rep.onclick=function(ev){
+      ev.stopPropagation();ev.preventDefault();
+      var p=tile.dataset.prompt||'';
+      copyText(p).then(function(){
+        toast('Промпт скопирован. Открываю студию — вставь его в поле.');
+        setTimeout(function(){location.href=tile.dataset.target||'/gen.html';},900);
+      });
     };
-    var list3 = await readIndex();
-    list3.unshift(meta);
-    await writeIndex(list3);
-    res.status = 200; return res.json(meta);
-  } catch (e) {
-    res.status = 502; return res.json({ error: 'Не удалось скопировать результат на полку: ' + (e && e.message ? e.message : 'ошибка') });
-  } finally { clearTimeout(t); }
+  }
+  var del=tile.querySelector('.ex-del');
+  if(del){
+    del.onclick=function(ev){
+      ev.stopPropagation();ev.preventDefault();
+      fetch('/api/examples',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:adminPw(),action:'remove',id:tile.dataset.id})})
+        .then(function(r){return r.json()})
+        .then(function(j){if(j.error){toast(j.error);return;}toast('Работа снята с витрины.');loadLive();});
+    };
+  }
+  if(!v)return;
+  tile.addEventListener('mouseenter',function(){ if(window.matchMedia('(hover:hover)').matches){ v.play().then(function(){tile.classList.add('playing');}).catch(function(){}); } });
+  tile.addEventListener('mouseleave',function(){ if(!v.controls){ v.pause(); v.currentTime=0; tile.classList.remove('playing'); } });
+  v.addEventListener('click',function(){ if(v.paused){ v.controls=true; v.muted=false; v.play(); tile.classList.add('playing'); } });
+  v.addEventListener('pause',function(){ if(!v.controls) tile.classList.remove('playing'); });
 }
+document.querySelectorAll('#exStatic .ex-tile').forEach(bindTile);
+var SVC={video:['gen','Создать видео','/gen.html'],image:['img','Картинки','/images.html'],audio:['aud','Аудио','/voice.html']};
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function loadLive(){
+  fetch('/api/examples').then(function(r){return r.json()}).then(function(j){
+    var box=document.getElementById('exLive');box.innerHTML='';
+    var list=(j&&j.works)||[];
+    document.getElementById('exLiveEmpty').style.display=list.length?'none':'block';
+    list.forEach(function(w){
+      var s=SVC[w.service]||SVC.video;
+      var tile=document.createElement('div');
+      tile.className='ex-tile'+(w.kind==='mp4'||w.kind==='webm'?' w2':'');
+      tile.dataset.prompt=w.prompt||w.script||'';
+      tile.dataset.target=s[2];
+      tile.dataset.id=w.id;
+      var media='';
+      if(w.kind==='mp4'||w.kind==='webm')media='<video src="'+w.url+'" muted loop preload="metadata" playsinline></video><span class="ex-play"></span>';
+      else if(w.kind==='png'||w.kind==='jpg')media='<img src="'+w.url+'" alt="">';
+      else media='<audio controls src="'+w.url+'" preload="metadata"></audio>';
+      tile.innerHTML=media+'<span class="ex-badge '+s[0]+'">'+s[1]+'</span><button class="ex-rep" type="button">Повтори сценарий</button>'+(adminPw()?'<button class="ex-del" type="button">Снять</button>':'')+'<div class="ex-cap"><div class="t">'+escapeHtml(w.title)+'</div><div class="s">'+(w.model?escapeHtml(w.model)+' · ':'')+(w.seconds?w.seconds+' сек · ':'')+new Date(w.created).toLocaleDateString('ru-RU')+'</div></div>';
+      box.appendChild(tile);
+      bindTile(tile);
+    });
+  }).catch(function(){});
+}
+loadLive();
+if(adminPw()){
+  document.getElementById('exAdmin').classList.add('on');
+  document.getElementById('exAdmGo').onclick=function(){
+    var b=this;b.disabled=true;b.textContent='Публикую…';
+    var url=document.getElementById('exAdmUrl').value.trim();
+    var f=document.getElementById('exAdmFile').files[0];
+    var payload={adminPassword:adminPw(),title:document.getElementById('exAdmTitle').value.trim(),prompt:document.getElementById('exAdmPrompt').value.trim(),service:'video',consent:true,consentDate:new Date().toISOString()};
+    function send(u){
+      payload.url=u;
+      fetch('/api/examples',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){return r.json()})
+        .then(function(j){b.disabled=false;b.textContent='Опубликовать в Витрину';if(j.error){toast(j.error);return;}toast('Опубликовано! Работа в витрине.');loadLive();})
+        .catch(function(e){b.disabled=false;b.textContent='Опубликовать в Витрину';toast('Не ушло: '+e.message);});
+    }
+    if(f){window.blobUpload(f.name,f).then(function(d){send(d.url);}).catch(function(e){b.disabled=false;b.textContent='Опубликовать в Витрину';toast('Загрузка: '+e.message);});}
+    else if(url){send(url);}
+    else{b.disabled=false;b.textContent='Опубликовать в Витрину';toast('Дай ссылку или файл');}
+  };
+}
+</script>
+<script src="/help-widget.js"></script>
+</body>
+</html>
