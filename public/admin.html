@@ -65,6 +65,13 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 .res a.dl:hover{background:var(--lime-dim)}
 .res .cap{color:var(--muted);font-size:.78rem}
 .res .txt{white-space:pre-wrap;word-wrap:break-word;border:1px solid var(--line);background:rgba(0,0,0,.3);border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.6;color:var(--text)}
+.vline{padding:10px 14px;border-radius:12px;font-size:.9rem;font-weight:600;border:1px solid}
+.vok{color:var(--green);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.07)}
+.vbad{color:var(--red);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.vwrk{color:var(--amber);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+details.raw{border:1px dashed rgba(255,255,255,.15);border-radius:12px;padding:8px 12px;color:var(--muted);font-size:.78rem}
+details.raw summary{cursor:pointer;font-weight:600}
+details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui-monospace,monospace;margin:8px 0 0;color:var(--muted)}
 .warn{color:var(--amber);font-size:.78rem;margin-top:10px}
 #log{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.6 ui-monospace,monospace;min-height:140px;max-height:420px;overflow-y:auto;color:var(--muted)}
 #log .ok{color:var(--green)} #log .bad{color:var(--red)} #log .wrk{color:var(--amber)} #log .inf{color:var(--blue)}
@@ -80,19 +87,26 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
     <input type="password" id="pw" placeholder="Админ-пароль: вставь и нажми Enter" autocomplete="off">
   </div>
   <nav class="chips">
-    <a href="#cVideo">Видео</a><a href="#cImages">Картинки</a><a href="#cAnim">Оживление</a><a href="#cAvatar">Аватар</a><a href="#cChat">Чат</a><a href="#cMusic">Музыка</a><a href="#cDiag">Диагностика</a>
+    <a href="#cDiag">Связь</a><a href="#cVideo">Видео</a><a href="#cImages">Картинки</a><a href="#cAnim">Оживление</a><a href="#cAvatar">Аватар</a><a href="#cChat">Чат</a><a href="#cMusic">Музыка</a>
   </nav>
 </div>
 
 <div class="wrap">
 <p class="sub">Боевые тесты всех студий через админ-режим. Тратит баланс CometAPI и Ranvik, не трогает оплаты клиентов. Пароль живёт в этой вкладке; чат на chat.html в той же вкладке отвечает тебе как владельцу.</p>
 
+<div class="card" id="cDiag">
+  <h2>🩺 Проверка связи <span class="stat" id="stDiag">ждёт</span></h2>
+  <p class="hint">Одна кнопка стучится во все двери и говорит по-русски, кто жив и стоят ли замки. Ничего не генерирует и не тратит. Красная строка = пришли скрин ассистенту.</p>
+  <button class="go" id="bPing">🩺 Проверить связь<small>можно даже без пароля</small></button>
+  <div class="res" id="rDiag"></div>
+</div>
+
 <div class="card" id="cVideo">
   <h2>🎬 Создать видео <span class="stat" id="stVideo">ждёт</span></h2>
-  <p class="hint">Text2video: промпт + необязательные референсы. Референс-видео = болванка для движения камеры.</p>
+  <p class="hint">Seedance живёт на CometAPI, HappyWan — на Ranvik (до 45 сек, со звуком). Опрос сам выберет правильную дверь. Референс-видео = болванка для движения камеры.</p>
   <div class="grid">
-    <div><label>Модель</label><select id="vModel"><option value="seedance-2.5">Seedance 2.5</option><option value="seedance-2.0">Seedance 2.0</option><option value="wan-3.0">HappyWan / Wan 3.0</option></select></div>
-    <div><label>Длина, сек</label><input type="number" id="vSec" value="5" min="5" max="30"></div>
+    <div><label>Модель</label><select id="vModel"><option value="seedance-2.5">Seedance 2.5 · CometAPI</option><option value="seedance-2.0">Seedance 2.0 · CometAPI</option><option value="wan-3.0">HappyWan · Ranvik</option></select></div>
+    <div><label>Длина, сек</label><input type="number" id="vSec" value="5" min="5" max="45"></div>
     <div><label>Качество</label><select id="vQual"><option>480p</option><option>720p</option><option>1080p</option></select></div>
     <div><label>Формат</label><select id="vAspect"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></div>
   </div>
@@ -108,9 +122,9 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 
 <div class="card" id="cImages">
   <h2>🖼 Картинки и правка <span class="stat" id="stImages">ждёт</span></h2>
-  <p class="hint">Генерация с нуля или правка загруженной картинки промптом.</p>
+  <p class="hint">Генерация с нуля или правка загруженной картинки промптом. Провайдер — CometAPI.</p>
   <div class="grid">
-    <div><label>Модель</label><select id="iModel"><option value="nano-banana-2">Nano Banana 2</option><option value="nano-banana">Nano Banana</option><option value="nano-banana-2.1">Nano Banana 2.1</option><option value="kling-image">Kling Image</option><option value="gpt-image-1.5">GPT Image 1.5</option><option value="grok-image">Grok Imagine</option><option value="qwen-image">Qwen Image</option><option value="gen4-image">Gen4 Image</option></select></div>
+    <div><label>Модель</label><select id="iModel"><option value="nano-banana-2">Nano Banana 2</option><option value="nano-banana">Nano Banana</option><option value="nano-banana-2.1">Nano Banana 2.1</option><option value="gpt-image-1.5">GPT Image 1.5</option><option value="grok-image">Grok Imagine</option><option value="qwen-image">Qwen Image</option></select></div>
     <div><label>Количество</label><select id="iCount"><option>1</option><option>2</option><option value="4">4 (пакет)</option></select></div>
     <div><label>Пропорции</label><select id="iAspect"><option>16:9</option><option>1:1</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
   </div>
@@ -123,10 +137,11 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 
 <div class="card" id="cAnim">
   <h2>✨ Оживление и мультфильм <span class="stat" id="stAnim">ждёт</span></h2>
-  <p class="hint">Animate — оживить фото сценой; cartoon — превратить фото в 3D-персонажа.</p>
+  <p class="hint">Animate — оживить фото сценой (Seedance на CometAPI или HappyWan на Ranvik); cartoon — превратить фото в 3D-персонажа.</p>
   <div class="grid">
     <div><label>Режим</label><select id="aService"><option value="animate">Оживить картинку</option><option value="cartoon">Мультфильм / Pixar</option></select></div>
-    <div><label>Длина, сек</label><input type="number" id="aSec" value="5" min="5" max="15"></div>
+    <div><label>Модель для оживления</label><select id="aModel"><option value="seedance-2.5">Seedance 2.5 · CometAPI</option><option value="wan-3.0">HappyWan · Ranvik</option></select></div>
+    <div><label>Длина, сек</label><input type="number" id="aSec" value="5" min="5" max="45"></div>
   </div>
   <label>Картинка: файл или ссылка</label>
   <div class="grid">
@@ -141,7 +156,7 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 
 <div class="card" id="cAvatar">
   <h2>🗣 Говорящий аватар <span class="stat" id="stAvatar">ждёт</span></h2>
-  <p class="hint">Фото + озвучка файлом, либо фото + текст с голосом студии.</p>
+  <p class="hint">Фото + озвучка файлом, либо фото + текст с голосом студии. Провайдер — Ranvik (kling-avatar).</p>
   <label>Фото ведущего: файл или ссылка</label>
   <div class="grid">
     <div><input type="file" id="avImg" accept="image/*"></div>
@@ -160,7 +175,7 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 
 <div class="card" id="cChat">
   <h2>💬 Чат с моделями <span class="stat" id="stChat">ждёт</span></h2>
-  <p class="hint">Сценарии, промпты, разбор референсов. Ответ приходит в рамку ниже.</p>
+  <p class="hint">Сценарии, промпты, разбор референсов. Ответ приходит в рамку ниже. Провайдер — CometAPI.</p>
   <div class="grid"><div><label>Модель</label><select id="chModel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 · 6🐭</option><option value="claude-opus-5-5">Claude Opus 5.5 · 15🐭</option><option value="gpt-5.1">GPT-5.1 · 5🐭</option><option value="gpt-5.4">GPT-5.4 · 8🐭</option><option value="qwen3.8-omni-flash">Qwen Omni Flash · 3🐭</option><option value="qwen4-max">Qwen4 Max · 6🐭</option></select></div></div>
   <label>Сообщение</label>
   <textarea id="chMsg">Напиши сценарий рекламного ролика на 30 секунд для студии Ёшкин кот: три сцены с таймингами, описанием кадра и текстом закадрового голоса.</textarea>
@@ -170,7 +185,7 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
 
 <div class="card" id="cMusic">
   <h2>🎵 Студия музыки <span class="stat" id="stMusic">ждёт</span></h2>
-  <p class="hint">Suno v6: два трека за генерацию. Готовые mp3 сохраняются на нашу полку на 30 дней.</p>
+  <p class="hint">Suno v6 на Ranvik: два трека за генерацию. Готовые mp3 сохраняются на нашу полку на 30 дней.</p>
   <div class="grid">
     <div><label>Режим</label><select id="mMode"><option value="simple">Придумай по описанию</option><option value="custom">Спой мой текст</option></select></div>
     <div id="mDurBox" style="display:none"><label>Длина, сек</label><input type="number" id="mDur" value="120" min="30" max="240" step="10"></div>
@@ -178,17 +193,10 @@ button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem
   <div id="mSimpleBox"><label>Описание песни</label><input type="text" id="mPrompt" value="Бодрый джингл для рекламы студии генерации: коты, мышки, нейросети, весело и тепло, поп-рок"></div>
   <div id="mLyricsBox" style="display:none"><label>Свой текст песни</label><textarea id="mLyrics" placeholder="Куплеты и припев своими словами"></textarea></div>
   <label>Стиль</label>
-  <input type="text" id="mStyle" value="поп-рок, бодро, синтезаторы и гитара, мужской вокал,Advertising jingle">
+  <input type="text" id="mStyle" value="поп-рок, бодро, синтезаторы и гитара, мужской вокал, advertising jingle">
   <div class="row"><label><input type="checkbox" id="mInst"> Только музыка, без голоса</label></div>
   <button class="go" id="bMusic">🎵 Создать песню<small>минута-две, плееры появятся ниже</small></button>
   <div class="res" id="rMusic"></div>
-</div>
-
-<div class="card" id="cDiag">
-  <h2>🩺 Диагностика <span class="stat" id="stDiag">ждёт</span></h2>
-  <p class="hint">Сырой ответ сервера дословно: кто отвечает, JSON или нет.</p>
-  <button class="go" id="bPing">🩺 Пропинговать generate<small>GET и POST без оплаты</small></button>
-  <div class="res" id="rDiag"></div>
 </div>
 
 <div class="card">
@@ -208,20 +216,23 @@ try{var saved=sessionStorage.getItem('yk_admin_pw');if(saved){pwEl.value=saved;d
 function needPw(){if(!pw()){alert('Сначала введи админ-пароль и нажми Enter');return false;}remember();return true;}
 function stat(id,state,text){var el=document.getElementById(id);el.className='stat'+(state?' '+state:'');el.textContent=text;}
 function res(id){var el=document.getElementById(id);el.className='res show';el.innerHTML='';return el;}
+function vline(box,ok,text){var d=document.createElement('div');d.className='vline '+(ok?'vok':'vbad');d.textContent=(ok?'✅ ':'❌ ')+text;box.appendChild(d);log((ok?'✅ ':'❌ ')+text,ok?'ok':'bad');return ok;}
 function fileData(input,cb){var f=input.files&&input.files[0];if(!f){cb(null);return;}if(f.size>45*1024*1024){alert('Файл больше 45 МБ — возьми поменьше');cb(null);return;}var r=new FileReader();r.onload=function(){cb(r.result);};r.onerror=function(){cb(null);};r.readAsDataURL(f);}
 function api(path,payload){payload.adminPassword=pw();return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json();});}
 function dlLink(url,name){var a=document.createElement('a');a.className='dl';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='⬇ скачать';if(name)a.download=name;return a;}
 function showVideo(box,url,cap){box.innerHTML='';var v=document.createElement('video');v.controls=true;v.src=url;box.appendChild(v);var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent=cap||url;line.appendChild(c);line.appendChild(dlLink(url));box.appendChild(line);}
-function pollVideo(taskId,boxId,statId,label){
+function pollVideo(taskId,provider,boxId,statId,label){
   var n=0;stat(statId,'work','считает');
+  var door='/api/status?taskId='+encodeURIComponent(taskId)+(provider==='ranvik'?'&provider=ranvik':'');
   var t=setInterval(function(){
     n++;
-    fetch('/api/status?taskId='+encodeURIComponent(taskId)).then(function(r){return r.json();}).then(function(d){
-      if(d.status==='succeeded'){clearInterval(t);stat(statId,'done','готово');showVideo(res(boxId),d.videoUrl,label+' · готово');log('🎉 '+label+' готово: '+d.videoUrl,'ok');}
-      else if(d.status==='failed'){clearInterval(t);stat(statId,'err','ошибка');log('💥 '+label+': '+(d.error||'ошибка'),'bad');}
-      else if(n%4===0){log('… '+label+': ещё считаем ('+n*8+' сек)','wrk');}
-      if(n>90){clearInterval(t);stat(statId,'err','таймаут');log('⏰ '+label+': таймаут опроса','bad');}
-    }).catch(function(){});
+    fetch(door).then(function(r){return r.json().catch(function(){return {error:'ответ не JSON'};});}).then(function(d){
+      if(d.status==='succeeded'&&d.videoUrl){clearInterval(t);stat(statId,'done','готово');showVideo(res(boxId),d.videoUrl,label+' · готово');log('🎉 '+label+' готово: '+d.videoUrl,'ok');return;}
+      if(d.status==='failed'){clearInterval(t);stat(statId,'err','ошибка');vline(res(boxId),false,label+': провайдер сообщил сбой — '+(d.error||'без деталей')+'. Проверь баланс провайдера: при сбое задачи списание обычно возвращается.');return;}
+      if(d.error){clearInterval(t);stat(statId,'err','задача потеряна');vline(res(boxId),false,label+': провайдер потерял задачу ('+d.error+'). Деньги списаны при создании — загляни в историю баланса провайдера, при сбое возврат обычно автоматический; если нет — тикет в поддержку с taskId '+taskId+'.');return;}
+      if(n%4===0){log('… '+label+': ещё считаем ('+n*8+' сек)','wrk');}
+      if(n>90){clearInterval(t);stat(statId,'err','таймаут');vline(res(boxId),false,label+': 12 минут без ответа. Задача могла зависнуть у провайдера — проверь его кабинет или повтори запрос.');}
+    }).catch(function(e){clearInterval(t);stat(statId,'err','сеть');vline(res(boxId),false,label+': сеть не достучалась до опроса — '+e.message);});
   },8000);
 }
 document.getElementById('bVideo').onclick=function(){
@@ -233,9 +244,9 @@ document.getElementById('bVideo').onclick=function(){
       log('── Видео: отправляю…','inf');
       api('/api/generate',p).then(function(j){
         b.disabled=false;
-        if(j.error){stat('stVideo','err','ошибка');log('❌ Видео: '+j.error,'bad');return;}
-        log('✅ Видео: задача '+j.taskId,'ok');pollVideo(j.taskId,'rVideo','stVideo','Видео');
-      }).catch(function(e){b.disabled=false;stat('stVideo','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+        if(j.error){stat('stVideo','err','ошибка');vline(res('rVideo'),false,'Видео: '+j.error);return;}
+        log('✅ Видео: задача '+j.taskId+' ('+(j.provider||'cometapi')+')','ok');pollVideo(j.taskId,j.provider||'cometapi','rVideo','stVideo','Видео');
+      }).catch(function(e){b.disabled=false;stat('stVideo','err','ошибка');vline(res('rVideo'),false,'Сеть: '+e.message);});
     });
   });
 };
@@ -247,7 +258,7 @@ document.getElementById('bImages').onclick=function(){
     log('── Картинки: отправляю…','inf');
     api('/api/generate',p).then(function(j){
       b.disabled=false;
-      if(j.error){stat('stImages','err','ошибка');log('❌ Картинки: '+j.error,'bad');return;}
+      if(j.error){stat('stImages','err','ошибка');vline(res('rImages'),false,'Картинки: '+j.error);return;}
       var list=j.images||(j.image?[j.image]:[]);var box=res('rImages');
       list.forEach(function(b64,i){
         var url='data:'+(j.mime||'image/png')+';base64,'+b64;
@@ -255,7 +266,7 @@ document.getElementById('bImages').onclick=function(){
         var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent='вариант '+(i+1);line.appendChild(c);line.appendChild(dlLink(url,'image-'+(i+1)+'.png'));box.appendChild(line);
       });
       stat('stImages','done','готово');log('🎉 Картинки: '+list.length+' шт','ok');
-    }).catch(function(e){b.disabled=false;stat('stImages','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+    }).catch(function(e){b.disabled=false;stat('stImages','err','ошибка');vline(res('rImages'),false,'Сеть: '+e.message);});
   });
 };
 document.getElementById('bAnim').onclick=function(){
@@ -263,14 +274,14 @@ document.getElementById('bAnim').onclick=function(){
   fileData(document.getElementById('aImg'),function(img){
     var image=img||document.getElementById('aUrl').value.trim();
     if(!image){b.disabled=false;stat('stAnim','err','нет фото');alert('Дай картинку файлом или ссылкой');return;}
-    var p={service:document.getElementById('aService').value,image:image,prompt:document.getElementById('aPrompt').value.trim(),seconds:Number(document.getElementById('aSec').value)||5};
+    var p={service:document.getElementById('aService').value,image:image,prompt:document.getElementById('aPrompt').value.trim(),seconds:Number(document.getElementById('aSec').value)||5,model:document.getElementById('aModel').value};
     log('── Оживление: отправляю…','inf');
     api('/api/generate',p).then(function(j){
       b.disabled=false;
-      if(j.error){stat('stAnim','err','ошибка');log('❌ Оживление: '+j.error,'bad');return;}
+      if(j.error){stat('stAnim','err','ошибка');vline(res('rAnim'),false,'Оживление: '+j.error);return;}
       if(j.image){var box=res('rAnim');var im=document.createElement('img');im.src='data:'+(j.mime||'image/png')+';base64,'+j.image;box.appendChild(im);box.appendChild(dlLink(im.src,'toon.png'));stat('stAnim','done','готово');log('🎉 Мультфильм готов','ok');return;}
-      log('✅ Оживление: задача '+j.taskId,'ok');pollVideo(j.taskId,'rAnim','stAnim','Оживление');
-    }).catch(function(e){b.disabled=false;stat('stAnim','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+      log('✅ Оживление: задача '+j.taskId+' ('+(j.provider||'cometapi')+')','ok');pollVideo(j.taskId,j.provider||'cometapi','rAnim','stAnim','Оживление');
+    }).catch(function(e){b.disabled=false;stat('stAnim','err','ошибка');vline(res('rAnim'),false,'Сеть: '+e.message);});
   });
 };
 document.getElementById('bAvatar').onclick=function(){
@@ -286,9 +297,9 @@ document.getElementById('bAvatar').onclick=function(){
       log('── Аватар: отправляю…','inf');
       api('/api/generate',p).then(function(j){
         b.disabled=false;
-        if(j.error){stat('stAvatar','err','ошибка');log('❌ Аватар: '+j.error,'bad');return;}
-        log('✅ Аватар: задача '+j.taskId,'ok');pollVideo(j.taskId,'rAvatar','stAvatar','Аватар');
-      }).catch(function(e){b.disabled=false;stat('stAvatar','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+        if(j.error){stat('stAvatar','err','ошибка');vline(res('rAvatar'),false,'Аватар: '+j.error);return;}
+        log('✅ Аватар: задача '+j.taskId+' ('+(j.provider||'ranvik')+')','ok');pollVideo(j.taskId,j.provider||'ranvik','rAvatar','stAvatar','Аватар');
+      }).catch(function(e){b.disabled=false;stat('stAvatar','err','ошибка');vline(res('rAvatar'),false,'Сеть: '+e.message);});
     });
   });
 };
@@ -299,10 +310,10 @@ document.getElementById('bChat').onclick=function(){
   log('── Чат ('+document.getElementById('chModel').value+'): отправляю…','inf');
   api('/api/chat',{model:document.getElementById('chModel').value,messages:[{role:'user',content:msg}]}).then(function(j){
     b.disabled=false;
-    if(j.error){stat('stChat','err','ошибка');log('❌ Чат: '+j.error,'bad');return;}
+    if(j.error){stat('stChat','err','ошибка');vline(res('rChat'),false,'Чат: '+j.error);return;}
     var box=res('rChat');var t=document.createElement('div');t.className='txt';t.textContent=j.reply||'(пусто)';box.appendChild(t);
     stat('stChat','done','ответил');log('✅ Чат ответил: '+String(j.reply||'').length+' символов','ok');
-  }).catch(function(e){b.disabled=false;stat('stChat','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+  }).catch(function(e){b.disabled=false;stat('stChat','err','ошибка');vline(res('rChat'),false,'Сеть: '+e.message);});
 };
 document.getElementById('mMode').onchange=function(){
   var custom=this.value==='custom';
@@ -324,10 +335,10 @@ function pollMusic(tid){
     n++;
     fetch('/api/music?taskId='+encodeURIComponent(tid)).then(function(r){return r.json();}).then(function(j){
       if(j.status==='done'&&j.tracks&&j.tracks.length){clearInterval(t);stat('stMusic','done','готово');showTracks(res('rMusic'),j.tracks);}
-      else if(j.status==='error'||j.status==='unknown'){clearInterval(t);stat('stMusic','err','ошибка');log('❌ Музыка: '+(j.error||j.note||'ошибка'),'bad');}
+      else if(j.status==='error'||j.status==='unknown'||j.error){clearInterval(t);stat('stMusic','err','ошибка');vline(res('rMusic'),false,'Музыка: '+(j.error||j.note||'ошибка опроса'));}
       else if(n%4===0){log('… музыка ещё считается ('+n*5+' сек)','wrk');}
-      if(n>72){clearInterval(t);stat('stMusic','err','таймаут');log('⏰ таймаут музыки','bad');}
-    }).catch(function(){});
+      if(n>72){clearInterval(t);stat('stMusic','err','таймаут');vline(res('rMusic'),false,'Музыка: 6 минут без ответа — проверь задачу в Ranvik или повтори.');}
+    }).catch(function(e){clearInterval(t);stat('stMusic','err','сеть');vline(res('rMusic'),false,'Сеть: '+e.message);});
   },5000);
 }
 document.getElementById('bMusic').onclick=function(){
@@ -339,19 +350,64 @@ document.getElementById('bMusic').onclick=function(){
   log('── Музыка: отправляю…','inf');
   api('/api/music',p).then(function(j){
     b.disabled=false;
-    if(j.error){stat('stMusic','err','ошибка');log('❌ Музыка: '+j.error,'bad');return;}
+    if(j.error){stat('stMusic','err','ошибка');vline(res('rMusic'),false,'Музыка: '+j.error);return;}
     if(j.tracks&&j.tracks.length){stat('stMusic','done','готово');showTracks(res('rMusic'),j.tracks);return;}
     if(j.taskId){log('✅ Музыка: задача '+j.taskId,'ok');pollMusic(j.taskId);return;}
-    stat('stMusic','err','неожиданно');log('❌ неожиданный ответ: '+JSON.stringify(j).slice(0,200),'bad');
-  }).catch(function(e){b.disabled=false;stat('stMusic','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+    stat('stMusic','err','неожиданно');vline(res('rMusic'),false,'Неожиданный ответ: '+JSON.stringify(j).slice(0,200));
+  }).catch(function(e){b.disabled=false;stat('stMusic','err','ошибка');vline(res('rMusic'),false,'Сеть: '+e.message);});
 };
+// 🩺 Проверка связи: бесплатные стуки с заведомо неверным паролем, вердикты по-русски
 document.getElementById('bPing').onclick=function(){
-  if(!needPw())return;stat('stDiag','work','пинг');
-  var box=res('rDiag');box.innerHTML='';
-  function put(t){var d=document.createElement('div');d.className='txt';d.textContent=t;box.appendChild(d);}
-  fetch('/api/generate',{method:'GET'}).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){put('GET: статус '+x.r.status+'\n'+x.t.slice(0,300));log('GET ответ: '+x.r.status,'inf');});
-  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw(),service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})})
-    .then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){put('POST: статус '+x.r.status+'\n'+x.t.slice(0,300));stat('stDiag','done','ответил');log('POST ответ: '+x.r.status,'inf');});
+  var b=this;b.disabled=true;stat('stDiag','work','стучусь');
+  var box=res('rDiag');
+  var raw=document.createElement('details');raw.className='raw';
+  raw.innerHTML='<summary>сырой ответ (для ассистента)</summary><pre></pre>';
+  var pre=raw.querySelector('pre');
+  var bad=0;
+  function verdict(ok,text){if(!vline(box,ok,text))bad++;}
+  function note(t){pre.textContent+=t+'\n\n';}
+  function isJson(t){try{return JSON.parse(t);}catch(e){return null;}}
+  fetch('/api/generate',{method:'GET'}).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
+    note('GET /api/generate → '+x.r.status+'\n'+x.t.slice(0,400));
+    var j=isJson(x.t);
+    if(x.r.status===405&&j&&j.error)verdict(true,'Видео-дверь: наш сервер жив и отвечает правильно.');
+    else if(j&&j.error)verdict(true,'Видео-дверь: сервер жив (ответил ошибкой метода — это нормально).');
+    else verdict(false,'Видео-дверь: отвечает не наш сервер или молчит. Пришли скрин ассистенту.');
+    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:'diagnostic-probe-wrong',service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})});
+  }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
+    note('POST /api/generate (неверный пароль) → '+x.r.status+'\n'+x.t.slice(0,400));
+    var j=isJson(x.t);
+    if(j&&j.taskId)verdict(false,'Внимание: замок видео пускает без пароля! Срочно ассистенту.');
+    else if(j&&j.error)verdict(true,'Замок видео на месте: без пароля никого не пускает.');
+    else verdict(false,'Замок видео: ответ непонятный. Пришли скрин ассистенту.');
+    return fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:'diagnostic-probe-wrong',model:'claude-sonnet-5-5',messages:[{role:'user',content:'тест'}]})});
+  }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
+    note('POST /api/chat (неверный пароль) → '+x.r.status+'\n'+x.t.slice(0,400));
+    var j=isJson(x.t);
+    if(j&&j.reply)verdict(false,'Внимание: чат отвечает без пароля! Срочно ассистенту.');
+    else if(j&&(j.error||j.code))verdict(true,'Замок чата на месте: без пароля не отвечает.');
+    else verdict(false,'Замок чата: ответ непонятный. Пришли скрин ассистенту.');
+    return fetch('/api/music?taskId=probe');
+  }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
+    note('GET /api/music?taskId=probe → '+x.r.status+'\n'+x.t.slice(0,400));
+    var j=isJson(x.t);
+    if(j&&j.error)verdict(true,'Музыкальная дверь наша: сервер жив, полка на месте.');
+    else verdict(false,'Музыкальная дверь: ответ непонятный. Пришли скрин ассистенту.');
+    return fetch('/api/status?taskId=probe');
+  }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
+    note('GET /api/status?taskId=probe → '+x.r.status+'\n'+x.t.slice(0,400));
+    var j=isJson(x.t);
+    if(j&&j.error)verdict(true,'Дверь опроса жива: обе provider-дороги на месте.');
+    else verdict(false,'Дверь опроса: ответ непонятный. Пришли скрин ассистенту.');
+    box.appendChild(raw);
+    stat('stDiag',bad?'err':'done',bad?'есть красное':'всё зелёное');
+    b.disabled=false;
+  }).catch(function(e){
+    verdict(false,'Сеть не достучалась: '+e.message);
+    box.appendChild(raw);
+    stat('stDiag','err','ошибка');
+    b.disabled=false;
+  });
 };
 </script>
 </body>
