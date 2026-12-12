@@ -1,103 +1,101 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Примеры работ — Ёшкин кот</title>
-<meta name="description" content="Реальные примеры видео, сгенерированных на Ёшкин кот: коты, мемы. Наведи на плитку — видео оживёт.">
-<meta property="og:title" content="Примеры работ — Ёшкин кот">
-<meta property="og:description" content="Реальные видео, снятые нейросетью на нашей студии. Наведи — и смотри.">
-<meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css">
-<style>
-.ex-main{max-width:1240px;margin:0 auto;padding:110px 24px 60px}
-.ex-main h1{font-family:'Space Grotesk';font-size:2rem;font-weight:700;color:#fff;margin:0 0 10px}
-.ex-sub{color:#9ca3af;margin:0 0 28px;line-height:1.6}
-.ex-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;grid-auto-flow:dense;gap:14px}
-.ex-tile{position:relative;grid-row:span 2;border-radius:18px;overflow:hidden;background:#0b0e09;border:1px solid rgba(163,230,53,.12);transition:.25s}
-.ex-tile:hover{border-color:var(--border-lime);box-shadow:0 10px 34px rgba(163,230,53,.1)}
-.ex-tile.w2{grid-column:span 2}
-.ex-tile video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
-.ex-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);display:grid;place-items:center;pointer-events:none;transition:.25s}
-.ex-play::after{content:'';border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
-.ex-tile.playing .ex-play{opacity:0;transform:translate(-50%,-50%) scale(.7)}
-.ex-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));pointer-events:none}
-.ex-cap .t{color:#fff;font-weight:700;font-size:.95rem;line-height:1.3}
-.ex-cap .s{color:rgba(255,255,255,.65);font-size:.74rem;margin-top:3px}
-.ex-badge{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;backdrop-filter:blur(6px)}
-.ex-badge.gen{color:var(--lime);background:rgba(163,230,53,.16);border:1px solid rgba(163,230,53,.5)}
-.ex-badge.motion{color:#fdba74;background:rgba(251,146,60,.16);border:1px solid rgba(251,146,60,.5)}
-.ex-ctatile{grid-column:span 4;grid-row:span 1;border-radius:18px;border:1px solid var(--border-lime);background:radial-gradient(500px 160px at 50% 0,rgba(163,230,53,.12),transparent 70%),rgba(163,230,53,.05);display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:16px}
-.ex-ctatile .txt{color:#e5e7eb;font-size:1rem;font-weight:600}
-.ex-ctatile .txt small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
-.ex-note{color:#6b7280;font-size:.85rem;text-align:center;margin-top:18px}
-footer{padding:28px 20px 90px;color:#6b7280;font-size:.85rem;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
-footer a{color:#A3E635}
-@media(max-width:900px){.ex-grid{grid-template-columns:1fr;grid-auto-rows:230px}.ex-tile,.ex-tile.w2{grid-column:span 1;grid-row:span 1}.ex-ctatile{grid-column:span 1}}
-</style>
-</head>
-<body>
-<header class="top">
-  <div class="container nav-in">
-    <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg> Ёшкин кот</a>
-    <nav class="menu">
-      <a href="/gen.html">Создать видео</a>
-      <a href="/avatar.html">Аватар</a>
-      <a href="/motion.html">Моушен</a>
-      <a href="/lipsync.html">Липсинк</a>
-      <a href="/help.html">Помощь</a>
-    </nav>
-    <div style="display:flex;gap:10px;align-items:center">
-      <a class="btn btn-ghost" href="/">На главную</a>
-      <button class="burger" onclick="toggleSidebar()">☰</button>
-    </div>
-  </div>
-</header>
-<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
-<div class="sidebar" id="sidebar">
-  <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
-  <a href="/">Главная</a>
-  <a href="/gen.html">Создать видео</a>
-  <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
-  <a href="/examples.html">Примеры</a>
-  <a href="/help.html">Помощь</a>
-</div>
+/* Витрина работ: публикация результатов студий + модерация владельцем.
+   Медиа копируется на нашу полку public/works/showcase (30 дней, как оферта).
+   Публикация только с согласием по publish.html; снять может только ADMIN_SECRET. */
+import fsp from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-<main class="ex-main">
-<h1>Примеры работ</h1>
-<p class="ex-sub">Реальные видео, сгенерированные на Ёшкин кот. Наведи курсор — ролик оживёт без звука. Кликни — смотри со звуком и управлением.</p>
+var DIR = fileURLToPath(new URL('../public/works/showcase/', import.meta.url));
+var KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+var ORIGIN = 'https://www.yoshkin-kot.online';
 
-<div class="ex-grid">
-<div class="ex-tile w2"><video src="/cat-space.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-космонавт на орбите</div><div class="s">сделано из фразы: 「кот в скафандре плывёт сквозь звёзды」 · 5 сек · 480p</div></div></div>
-<div class="ex-tile"><video src="/cat-city.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот гуляет по неоновому городу</div><div class="s">「гигантский кот идёт по ночному городу」 · 5 сек</div></div></div>
-<div class="ex-tile"><video src="/cat-knight.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge gen">Создать видео</span><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-рыцарь в доспехах</div><div class="s">「кот-рыцарь идёт на дракона」 · 5 сек</div></div></div>
-<div class="ex-tile"><video src="/cat-dance.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge motion">Моушен</span><span class="ex-play"></span><div class="ex-cap"><div class="t">Танцующий кот</div><div class="s">「котёнок танцует под весёлую музыку」 · 5 сек</div></div></div>
-<div class="ex-tile"><video src="/cat-knight-dance.mp4.mp4" muted loop preload="metadata" playsinline></video><span class="ex-badge motion">Моушен</span><span class="ex-play"></span><div class="ex-cap"><div class="t">Кот-рыцарь отжигает</div><div class="s">「рыцарь в доспехах танцует под бит」 · 5 сек</div></div></div>
-<div class="ex-ctatile"><div class="txt">Хочешь такое же? Одна оплата — и ролик твой.<small>От 199 ₽ · карта, Мир, СБП · результат за 1–5 минут</small></div><a class="btn btn-primary" href="/gen.html">Создать видео</a></div>
-</div>
-<p class="ex-note">Каждое видео сделано из обычного текстового описания. Звук включается кнопкой на плеере после клика.</p>
-</main>
-
-<footer>© 2026 Ёшкин кот · Самозанятая Малкова О. А. · ИНН 420900493994 · <a href="/legal.html">оферта и реквизиты</a></footer>
-<script>
-function toggleSidebar(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('sidebarBackdrop').classList.toggle('open');
+async function readIndex() {
+  try { var j = JSON.parse(await fsp.readFile(path.join(DIR, 'index.json'), 'utf8')); return Array.isArray(j) ? j : []; } catch (e) { return []; }
 }
-document.querySelectorAll('.ex-tile').forEach(function(tile){
-  var v=tile.querySelector('video');
-  if(!v)return;
-  tile.addEventListener('mouseenter',function(){ if(window.matchMedia('(hover:hover)').matches){ v.play().then(function(){tile.classList.add('playing');}).catch(function(){}); } });
-  tile.addEventListener('mouseleave',function(){ if(!v.controls){ v.pause(); v.currentTime=0; tile.classList.remove('playing'); } });
-  v.addEventListener('click',function(){
-    if(v.paused){ v.controls=true; v.muted=false; v.play(); tile.classList.add('playing'); }
-  });
-  v.addEventListener('pause',function(){ if(!v.controls) tile.classList.remove('playing'); });
-});
-</script>
-<script src="/help-widget.js"></script>
-</body>
-</html>
+async function writeIndex(list) {
+  await fsp.mkdir(DIR, { recursive: true });
+  await fsp.writeFile(path.join(DIR, 'index.json'), JSON.stringify(list.slice(0, 200)));
+}
+async function pruneOld() {
+  try {
+    var names = await fsp.readdir(DIR); var now = Date.now();
+    for (var i = 0; i < names.length; i++) {
+      if (names[i] === 'index.json') continue;
+      var fp = path.join(DIR, names[i]);
+      try { var st = await fsp.stat(fp); if (st.isFile() && now - st.mtimeMs > KEEP_MS) await fsp.unlink(fp); } catch (e) {}
+    }
+  } catch (e) {}
+}
+function extOf(ct) {
+  ct = String(ct || '');
+  if (ct.indexOf('mp4') !== -1) return 'mp4';
+  if (ct.indexOf('webm') !== -1) return 'webm';
+  if (ct.indexOf('png') !== -1) return 'png';
+  if (ct.indexOf('jpeg') !== -1 || ct.indexOf('jpg') !== -1) return 'jpg';
+  if (ct.indexOf('mpeg') !== -1) return 'mp3';
+  if (ct.indexOf('wav') !== -1) return 'wav';
+  if (ct.indexOf('ogg') !== -1) return 'ogg';
+  return 'mp4';
+}
+
+export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    var list = await readIndex();
+    res.status = 200;
+    return res.json({ works: list.filter(function (w) { return w.status === 'published'; }).slice(0, 60) });
+  }
+  if (req.method !== 'POST') { res.status = 405; return res.json({ error: 'Метод не поддерживается' }); }
+  var b = {};
+  try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) {}
+  var isAdmin = !!process.env.ADMIN_SECRET && b.adminPassword === process.env.ADMIN_SECRET;
+
+  if (b.action === 'remove') {
+    if (!isAdmin) { res.status = 403; return res.json({ error: 'Снимать работы может только владелец' }); }
+    var list2 = await readIndex();
+    var hit = null;
+    list2.forEach(function (w) { if (w.id === b.id) { w.status = 'removed'; hit = w; } });
+    await writeIndex(list2);
+    if (hit && hit.url) { try { await fsp.unlink(path.join(DIR, path.basename(hit.url))); } catch (e) {} }
+    res.status = 200; return res.json({ ok: true });
+  }
+
+  if (!isAdmin && !(b.consent === true && b.consentDate)) {
+    res.status = 403; return res.json({ error: 'Нужно согласие на публикацию по publish.html' });
+  }
+  var url = String(b.url || '');
+  if (url.indexOf('/') === 0) url = ORIGIN + url;
+  if (url.indexOf('http') !== 0) { res.status = 400; return res.json({ error: 'Нет ссылки на результат' }); }
+  var ctrl = new AbortController();
+  var t = setTimeout(function () { ctrl.abort(); }, 120000);
+  try {
+    var r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) { res.status = 502; return res.json({ error: 'Не удалось скачать результат: HTTP ' + r.status }); }
+    var buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length < 500 || buf.length > 80 * 1024 * 1024) { res.status = 400; return res.json({ error: 'Файл пустой или больше 80 МБ' }); }
+    var ext = extOf(r.headers.get('content-type'));
+    var id = 's' + Date.now();
+    await fsp.mkdir(DIR, { recursive: true });
+    await pruneOld();
+    var name = id + '.' + ext;
+    await fsp.writeFile(path.join(DIR, name), buf);
+    var meta = {
+      id: id, url: '/works/showcase/' + name, kind: ext,
+      title: String(b.title || '').slice(0, 80) || 'Работа студии',
+      prompt: String(b.prompt || '').slice(0, 3000),
+      script: String(b.script || '').slice(0, 4000),
+      service: String(b.service || 'video').slice(0, 20),
+      model: String(b.model || '').slice(0, 40),
+      seconds: Number(b.seconds) || 0,
+      aspect: String(b.aspect || '').slice(0, 10),
+      created: Date.now(), status: 'published',
+      consentDate: b.consentDate || new Date().toISOString(),
+      by: isAdmin ? 'owner' : 'user'
+    };
+    var list3 = await readIndex();
+    list3.unshift(meta);
+    await writeIndex(list3);
+    res.status = 200; return res.json(meta);
+  } catch (e) {
+    res.status = 502; return res.json({ error: 'Не удалось скопировать результат на полку: ' + (e && e.message ? e.message : 'ошибка') });
+  } finally { clearTimeout(t); }
+}
