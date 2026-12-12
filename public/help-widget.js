@@ -7,7 +7,7 @@
     document.head.appendChild(ws);
   }
 
-  // 🚚 ПЕРЕХВАТЧИК ЗАГРУЗКИ v3: возим файл коробками по 3 МБ, считаем проценты вслух
+  // 🚚 ПЕРЕХВАТЧИК ЗАГРУЗКИ v4: коробки по 6 МБ (хранилище требует минимум 5), проценты вслух
   function uploadShim(filename, file, opts){
     opts = opts || {};
     var name = filename || (file && file.name) || ('file-' + Date.now());
@@ -18,7 +18,7 @@
       if (statusEl) statusEl.textContent = 'Загружаем файл: ' + Math.round(p) + '%';
     }
     function fail(t){ throw new Error('Загрузка не удалась: ' + t); }
-    var CHUNK = 3 * 1024 * 1024;
+    var CHUNK = 6 * 1024 * 1024;
     return file.arrayBuffer().then(function(ab){
       var total = ab.byteLength;
       if (total <= CHUNK) {
