@@ -6,270 +6,352 @@
 <title>Служебная панель — Ёшкин кот</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
-body{background:#0b0e09;color:#e5e7eb;font:400 .95rem/1.6 'Inter',system-ui,sans-serif;margin:0;padding:40px 20px}
-.wrap{max-width:760px;margin:0 auto}
-h1{font-size:1.5rem;margin:0 0 6px}
-.sub{color:#9ca3af;font-size:.85rem;margin:0 0 24px}
-.card{border:1px solid rgba(255,255,255,.1);border-radius:16px;background:#101308;padding:20px;margin-bottom:16px}
-label{display:block;color:#9ca3af;font-size:.78rem;margin-bottom:6px}
-input[type=password],input[type=text],input[type=number],textarea,select{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0b0e09;color:#e5e7eb;font-size:.95rem;outline:none;font-family:inherit;margin-bottom:10px}
-input:focus,textarea:focus,select:focus{border-color:#A3E635}
-textarea{min-height:96px;resize:vertical}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{padding:13px 16px;border-radius:12px;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:#A3E635;font:600 .88rem 'Inter',system-ui,sans-serif;cursor:pointer;text-align:left}
-button:hover{background:rgba(163,230,53,.16)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button small{display:block;color:#9ca3af;font-weight:400;font-size:.7rem;margin-top:3px}
-#log,#cLog{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.5 monospace;min-height:120px;max-height:420px;overflow-y:auto;color:#9ca3af}
-#log a,#cLog a{color:#A3E635}
-.warn{color:#fbbf24;font-size:.78rem;margin-top:10px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.row label{margin:0;display:flex;gap:8px;align-items:center;cursor:pointer}
-.row input[type=checkbox]{width:18px;height:18px;accent-color:#A3E635;margin:0}
-.row input[type=number]{width:110px;margin:0}
-#mResult audio{width:100%;margin:6px 0}
-#mResult a{color:#A3E635;font-size:.8rem}
-#cOut{margin-top:10px;padding:12px 14px;border:1px solid rgba(163,230,53,.3);background:rgba(163,230,53,.05);border-radius:12px;color:#e5e7eb;font-size:.88rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;display:none}
-#cOut.show{display:block}
-@media(max-width:600px){.btns{grid-template-columns:1fr}}
+:root{
+  --bg:#0b0e09; --surface:#101308; --surface2:#161b10; --line:rgba(163,230,53,.18);
+  --lime:#A3E635; --lime-dim:rgba(163,230,53,.08); --text:#e5e7eb; --muted:#9ca3af;
+  --amber:#fbbf24; --red:#f87171; --blue:#60a5fa; --green:#4ade80;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:400 .95rem/1.6 'Inter',system-ui,sans-serif;margin:0;
+  background-image:radial-gradient(800px 400px at 90% -80px,rgba(163,230,53,.07),transparent 60%),radial-gradient(600px 400px at -100px 30%,rgba(96,165,250,.05),transparent 60%);background-attachment:fixed}
+::selection{background:var(--lime);color:#0a0c08}
+*{scrollbar-width:thin;scrollbar-color:rgba(163,230,53,.35) rgba(255,255,255,.04)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+::-webkit-scrollbar-thumb{background:rgba(163,230,53,.3);border-radius:999px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:rgba(163,230,53,.55)}
+.abar{position:sticky;top:0;z-index:50;background:rgba(11,14,9,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.abar h1{font:700 1.05rem 'Space Grotesk','Inter',sans-serif;margin:0;color:var(--lime);white-space:nowrap}
+.abar .pwbox{display:flex;gap:8px;align-items:center;flex:1;min-width:240px}
+.abar input[type=password]{flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:var(--surface);color:var(--text);font-size:.9rem;outline:none}
+.abar input[type=password]:focus{border-color:var(--lime)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:0 0 auto;transition:background .2s}
+.dot.on{background:var(--green);box-shadow:0 0 10px rgba(74,222,128,.6)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips a{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:600;transition:all .15s}
+.chips a:hover{color:var(--lime);border-color:var(--lime);background:var(--lime-dim)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 80px}
+.sub{color:var(--muted);font-size:.85rem;margin:0 0 18px}
+.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--surface),var(--surface2));padding:20px;margin-bottom:18px;scroll-margin-top:86px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.card h2{font:700 1.05rem 'Space Grotesk','Inter',sans-serif;margin:0 0 4px;color:var(--text);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .hint{color:var(--muted);font-size:.78rem;margin:0 0 14px}
+.stat{font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.stat.work{color:var(--amber);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.stat.done{color:var(--green);border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.08)}
+.stat.err{color:var(--red);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+label{display:block;color:var(--muted);font-size:.72rem;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+input[type=text],input[type=number],input[type=url],textarea,select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:var(--text);font-size:.92rem;outline:none;font-family:inherit;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--lime)}
+textarea{min-height:88px;resize:vertical;line-height:1.55}
+select{cursor:pointer}
+input[type=file]{width:100%;color:var(--muted);font-size:.8rem;padding:8px 0}
+input[type=file]::file-selector-button{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--lime-dim);color:var(--lime);font:600 .78rem 'Inter',sans-serif;cursor:pointer;margin-right:10px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.row label{margin:0;display:flex;gap:8px;align-items:center;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--text)}
+.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--lime);margin:0}
+button.go{padding:13px 22px;border-radius:12px;border:1px solid rgba(163,230,53,.45);background:linear-gradient(180deg,rgba(163,230,53,.16),rgba(163,230,53,.06));color:var(--lime);font:700 .9rem 'Inter',sans-serif;cursor:pointer;transition:all .15s;text-align:left}
+button.go:hover{background:rgba(163,230,53,.24);transform:translateY(-1px)}
+button.go:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.go small{display:block;color:var(--muted);font-weight:400;font-size:.7rem;margin-top:3px}
+.res{margin-top:14px;display:none;flex-direction:column;gap:10px}
+.res.show{display:flex}
+.res video,.res img{width:100%;border-radius:12px;border:1px solid var(--line);background:#000}
+.res img{max-height:420px;object-fit:contain}
+.res audio{width:100%;height:40px;color-scheme:dark}
+.res .line{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.res a.dl{color:var(--lime);font-size:.82rem;font-weight:600;text-decoration:none;border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+.res a.dl:hover{background:var(--lime-dim)}
+.res .cap{color:var(--muted);font-size:.78rem}
+.res .txt{white-space:pre-wrap;word-wrap:break-word;border:1px solid var(--line);background:rgba(0,0,0,.3);border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.6;color:var(--text)}
+.warn{color:var(--amber);font-size:.78rem;margin-top:10px}
+#log{white-space:pre-wrap;word-break:break-all;background:#000;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;font:400 .78rem/1.6 ui-monospace,monospace;min-height:140px;max-height:420px;overflow-y:auto;color:var(--muted)}
+#log .ok{color:var(--green)} #log .bad{color:var(--red)} #log .wrk{color:var(--amber)} #log .inf{color:var(--blue)}
+@media(max-width:640px){.abar{padding:10px 14px}.wrap{padding:16px 14px 60px}}
 </style>
 </head>
 <body>
+
+<div class="abar">
+  <h1>🛠 Служебная панель</h1>
+  <div class="pwbox">
+    <span class="dot" id="pwDot" title="Пароль принят"></span>
+    <input type="password" id="pw" placeholder="Админ-пароль: вставь и нажми Enter" autocomplete="off">
+  </div>
+  <nav class="chips">
+    <a href="#cVideo">Видео</a><a href="#cImages">Картинки</a><a href="#cAnim">Оживление</a><a href="#cAvatar">Аватар</a><a href="#cChat">Чат</a><a href="#cMusic">Музыка</a><a href="#cDiag">Диагностика</a>
+  </nav>
+</div>
+
 <div class="wrap">
-<h1>🛠 Служебная панель</h1>
-<p class="sub">Боевые тесты конвейера через админ-режим. Тратит баланс CometAPI и Ranvik, не трогает оплаты клиентов.</p>
+<p class="sub">Боевые тесты всех студий через админ-режим. Тратит баланс CometAPI и Ranvik, не трогает оплаты клиентов. Пароль живёт в этой вкладке; чат на chat.html в той же вкладке отвечает тебе как владельцу.</p>
 
-<div class="card">
-<label>Админ-пароль (ADMIN_SECRET из .env на машине)</label>
-<input type="password" id="pw" placeholder="вставь пароль и нажми Enter" autocomplete="off">
-<div class="warn">⚠️ Пароль живёт только в этой вкладке до закрытия. Никому его не показывай и не присылай в чат.</div>
-</div>
-
-<div class="card">
-<div class="btns">
-<button id="tAvatar">🗣 Аватар: текст + голос Nova<small>проверка вставки TTS, ~30 сек речи</small></button>
-<button id="tVideo">🎬 Видео: кот на троне, 5 сек<small>Seedance 2.5, проверка промпт-мастера</small></button>
-<button id="tMotion">🕺 Моушен: фото + танец, 5 сек<small>Kling, проверка переноса движений</small></button>
-<button id="tPing">🩺 Диагностика: кто отвечает<small>покажет сырой ответ сервера дословно</small></button>
-</div>
-</div>
-
-<div class="card">
-<label>🤖 Чат с моделями (CometAPI)</label>
-<select id="cModel">
-<option value="claude-sonnet-5-5">Claude Sonnet 5.5 · 6 🐭</option>
-<option value="claude-opus-5-5">Claude Opus 5.5 · 15 🐭 (сильная)</option>
-<option value="gpt-5.1">GPT-5.1 · 5 🐭</option>
-<option value="gpt-5.4">GPT-5.4 · 8 🐭 (сильная)</option>
-<option value="qwen3.8-omni-flash">Qwen Omni Flash · 3 🐭</option>
-<option value="qwen4-max">Qwen4 Max · 6 🐭 (сильная)</option>
-</select>
-<textarea id="cMsg" placeholder="Сообщение модели: напиши промт для видео, сценарий клипа или просто вопрос"></textarea>
-<button id="tChat">🤖 Отправить в чат<small>ответ придёт в рамке ниже</small></button>
-<div id="cOut"></div>
+<div class="card" id="cVideo">
+  <h2>🎬 Создать видео <span class="stat" id="stVideo">ждёт</span></h2>
+  <p class="hint">Text2video: промпт + необязательные референсы. Референс-видео = болванка для движения камеры.</p>
+  <div class="grid">
+    <div><label>Модель</label><select id="vModel"><option value="seedance-2.5">Seedance 2.5</option><option value="seedance-2.0">Seedance 2.0</option><option value="wan-3.0">HappyWan / Wan 3.0</option></select></div>
+    <div><label>Длина, сек</label><input type="number" id="vSec" value="5" min="5" max="30"></div>
+    <div><label>Качество</label><select id="vQual"><option>480p</option><option>720p</option><option>1080p</option></select></div>
+    <div><label>Формат</label><select id="vAspect"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option><option>3:4</option><option>21:9</option></select></div>
+  </div>
+  <label>Промпт сцены</label>
+  <textarea id="vPrompt">Рыжий кот в золотой короне сидит на троне из клубков и важно кивает, тёплый кинематографичный свет, камера медленно облетает слева направо</textarea>
+  <div class="grid">
+    <div><label>Референс-картинка (необязательно)</label><input type="file" id="vImg" accept="image/*"></div>
+    <div><label>Референс-видео / болванка (необязательно)</label><input type="file" id="vVid" accept="video/mp4,video/webm"></div>
+  </div>
+  <button class="go" id="bVideo">🎬 Сгенерировать видео<small>задача крутится 1–5 минут, плеер появится ниже</small></button>
+  <div class="res" id="rVideo"></div>
 </div>
 
-<div class="card">
-<label>🎵 Музыка: своя песня владельца (Ranvik Suno v6, ~8.84 ₽ за генерацию, два трека)</label>
-<select id="mMode">
-<option value="simple">Придумай по описанию</option>
-<option value="custom">Спой мой текст</option>
-</select>
-<input type="text" id="mPrompt" placeholder="Описание песни: о чём, настроение, кто поёт (режим «по описанию»)">
-<textarea id="mLyrics" placeholder="Свой текст песни: куплеты, припев (режим «мой текст»)" style="display:none"></textarea>
-<div class="row" id="mDurRow" style="display:none">
-<label>Длина, сек</label>
-<input type="number" id="mDur" value="120" min="30" max="240" step="10">
+<div class="card" id="cImages">
+  <h2>🖼 Картинки и правка <span class="stat" id="stImages">ждёт</span></h2>
+  <p class="hint">Генерация с нуля или правка загруженной картинки промптом.</p>
+  <div class="grid">
+    <div><label>Модель</label><select id="iModel"><option value="nano-banana-2">Nano Banana 2</option><option value="nano-banana">Nano Banana</option><option value="nano-banana-2.1">Nano Banana 2.1</option><option value="kling-image">Kling Image</option><option value="gpt-image-1.5">GPT Image 1.5</option><option value="grok-image">Grok Imagine</option><option value="qwen-image">Qwen Image</option><option value="gen4-image">Gen4 Image</option></select></div>
+    <div><label>Количество</label><select id="iCount"><option>1</option><option>2</option><option value="4">4 (пакет)</option></select></div>
+    <div><label>Пропорции</label><select id="iAspect"><option>16:9</option><option>1:1</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
+  </div>
+  <label>Промпт</label>
+  <textarea id="iPrompt">Постер студии Ёшкин кот: рыжий кот в короне держит лапу на горке мышек-монеток, лаймовый неон на тёмном фоне, сверху место под заголовок, кинематографичный свет</textarea>
+  <div class="grid"><div><label>Картинка для правки (необязательно)</label><input type="file" id="iRef" accept="image/*"></div></div>
+  <button class="go" id="bImages">🖼 Нарисовать<small>синхронно, до минуты</small></button>
+  <div class="res" id="rImages"></div>
 </div>
-<input type="text" id="mStyle" placeholder="Стиль: жанр, настроение, инструменты — например, рок, бодро, гитары">
-<div class="row">
-<label><input type="checkbox" id="mInst"> Только музыка, без голоса</label>
+
+<div class="card" id="cAnim">
+  <h2>✨ Оживление и мультфильм <span class="stat" id="stAnim">ждёт</span></h2>
+  <p class="hint">Animate — оживить фото сценой; cartoon — превратить фото в 3D-персонажа.</p>
+  <div class="grid">
+    <div><label>Режим</label><select id="aService"><option value="animate">Оживить картинку</option><option value="cartoon">Мультфильм / Pixar</option></select></div>
+    <div><label>Длина, сек</label><input type="number" id="aSec" value="5" min="5" max="15"></div>
+  </div>
+  <label>Картинка: файл или ссылка</label>
+  <div class="grid">
+    <div><input type="file" id="aImg" accept="image/*"></div>
+    <div><input type="url" id="aUrl" placeholder="https://… если без файла" value="https://www.yoshkin-kot.online/og-image.png"></div>
+  </div>
+  <label>Промпт сцены</label>
+  <textarea id="aPrompt">Кот оживает: потягивается, оглядывается и подмигивает в камеру, плавное движение камеры</textarea>
+  <button class="go" id="bAnim">✨ Оживить<small>задача 1–5 минут</small></button>
+  <div class="res" id="rAnim"></div>
 </div>
-<button id="tMusic">🎵 Создать песню<small>задача крутится минуту-две, плееры появятся ниже</small></button>
-<div id="mResult"></div>
+
+<div class="card" id="cAvatar">
+  <h2>🗣 Говорящий аватар <span class="stat" id="stAvatar">ждёт</span></h2>
+  <p class="hint">Фото + озвучка файлом, либо фото + текст с голосом студии.</p>
+  <label>Фото ведущего: файл или ссылка</label>
+  <div class="grid">
+    <div><input type="file" id="avImg" accept="image/*"></div>
+    <div><input type="url" id="avUrl" value="https://www.yoshkin-kot.online/og-image.png"></div>
+  </div>
+  <div class="grid">
+    <div><label>Озвучка</label><select id="avMode"><option value="text">Текст + голос студии</option><option value="audio">Своё аудио файлом</option></select></div>
+    <div><label>Голос</label><select id="avVoice"><option>nova</option><option>alloy</option><option>echo</option><option>fable</option><option>onyx</option><option>shimmer</option></select></div>
+    <div><label>Аудиофайл (для режима «своё аудио»)</label><input type="file" id="avAud" accept="audio/*"></div>
+  </div>
+  <label>Текст речи (до 480 символов)</label>
+  <textarea id="avText">Привет! Я Барсик, ведущий студии Ёшкин кот. Опиши сцену словами — нейросеть снимет ролик за пять минут. А песню для клипа споёт наша студия музыки.</textarea>
+  <button class="go" id="bAvatar">🗣 Оживить ведущего<small>задача 1–5 минут, длина по озвучке</small></button>
+  <div class="res" id="rAvatar"></div>
+</div>
+
+<div class="card" id="cChat">
+  <h2>💬 Чат с моделями <span class="stat" id="stChat">ждёт</span></h2>
+  <p class="hint">Сценарии, промпты, разбор референсов. Ответ приходит в рамку ниже.</p>
+  <div class="grid"><div><label>Модель</label><select id="chModel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 · 6🐭</option><option value="claude-opus-5-5">Claude Opus 5.5 · 15🐭</option><option value="gpt-5.1">GPT-5.1 · 5🐭</option><option value="gpt-5.4">GPT-5.4 · 8🐭</option><option value="qwen3.8-omni-flash">Qwen Omni Flash · 3🐭</option><option value="qwen4-max">Qwen4 Max · 6🐭</option></select></div></div>
+  <label>Сообщение</label>
+  <textarea id="chMsg">Напиши сценарий рекламного ролика на 30 секунд для студии Ёшкин кот: три сцены с таймингами, описанием кадра и текстом закадрового голоса.</textarea>
+  <button class="go" id="bChat">💬 Отправить в чат<small>ответ за секунды</small></button>
+  <div class="res" id="rChat"></div>
+</div>
+
+<div class="card" id="cMusic">
+  <h2>🎵 Студия музыки <span class="stat" id="stMusic">ждёт</span></h2>
+  <p class="hint">Suno v6: два трека за генерацию. Готовые mp3 сохраняются на нашу полку на 30 дней.</p>
+  <div class="grid">
+    <div><label>Режим</label><select id="mMode"><option value="simple">Придумай по описанию</option><option value="custom">Спой мой текст</option></select></div>
+    <div id="mDurBox" style="display:none"><label>Длина, сек</label><input type="number" id="mDur" value="120" min="30" max="240" step="10"></div>
+  </div>
+  <div id="mSimpleBox"><label>Описание песни</label><input type="text" id="mPrompt" value="Бодрый джингл для рекламы студии генерации: коты, мышки, нейросети, весело и тепло, поп-рок"></div>
+  <div id="mLyricsBox" style="display:none"><label>Свой текст песни</label><textarea id="mLyrics" placeholder="Куплеты и припев своими словами"></textarea></div>
+  <label>Стиль</label>
+  <input type="text" id="mStyle" value="поп-рок, бодро, синтезаторы и гитара, мужской вокал,Advertising jingle">
+  <div class="row"><label><input type="checkbox" id="mInst"> Только музыка, без голоса</label></div>
+  <button class="go" id="bMusic">🎵 Создать песню<small>минута-две, плееры появятся ниже</small></button>
+  <div class="res" id="rMusic"></div>
+</div>
+
+<div class="card" id="cDiag">
+  <h2>🩺 Диагностика <span class="stat" id="stDiag">ждёт</span></h2>
+  <p class="hint">Сырой ответ сервера дословно: кто отвечает, JSON или нет.</p>
+  <button class="go" id="bPing">🩺 Пропинговать generate<small>GET и POST без оплаты</small></button>
+  <div class="res" id="rDiag"></div>
 </div>
 
 <div class="card">
-<label>Журнал</label>
-<div id="log">Готов к работе. Введи пароль и нажми кнопку теста.
+  <h2>📓 Журнал</h2>
+  <div id="log">Готов к работе. Введи пароль и нажми Enter, потом любую кнопку.
 </div>
 </div>
 </div>
 
 <script>
-var pwEl=document.getElementById('pw');
-var logEl=document.getElementById('log');
-function log(t){ logEl.textContent+=t+'\n'; logEl.scrollTop=logEl.scrollHeight; }
-function pw(){ return pwEl.value.trim(); }
-pwEl.addEventListener('keydown',function(e){ if(e.key==='Enter'&&pw()) log('Пароль принят в этой вкладке.'); });
-
-function dumpResponse(r,text){
-  log('── Сырой ответ: статус '+r.status+', адрес: '+r.url);
-  log(text.slice(0,500));
+var pwEl=document.getElementById('pw'), logEl=document.getElementById('log'), dot=document.getElementById('pwDot');
+function pw(){return pwEl.value.trim();}
+function remember(){try{sessionStorage.setItem('yk_admin_pw',pw());}catch(e){} dot.classList.add('on');}
+function log(t,cls){var s=document.createElement('span');if(cls)s.className=cls;s.textContent=t+'\n';logEl.appendChild(s);logEl.scrollTop=logEl.scrollHeight;}
+pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&pw()){remember();log('Пароль принят в этой вкладке.','ok');}});
+try{var saved=sessionStorage.getItem('yk_admin_pw');if(saved){pwEl.value=saved;dot.classList.add('on');}}catch(e){}
+function needPw(){if(!pw()){alert('Сначала введи админ-пароль и нажми Enter');return false;}remember();return true;}
+function stat(id,state,text){var el=document.getElementById(id);el.className='stat'+(state?' '+state:'');el.textContent=text;}
+function res(id){var el=document.getElementById(id);el.className='res show';el.innerHTML='';return el;}
+function fileData(input,cb){var f=input.files&&input.files[0];if(!f){cb(null);return;}if(f.size>45*1024*1024){alert('Файл больше 45 МБ — возьми поменьше');cb(null);return;}var r=new FileReader();r.onload=function(){cb(r.result);};r.onerror=function(){cb(null);};r.readAsDataURL(f);}
+function api(path,payload){payload.adminPassword=pw();return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json();});}
+function dlLink(url,name){var a=document.createElement('a');a.className='dl';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='⬇ скачать';if(name)a.download=name;return a;}
+function showVideo(box,url,cap){box.innerHTML='';var v=document.createElement('video');v.controls=true;v.src=url;box.appendChild(v);var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent=cap||url;line.appendChild(c);line.appendChild(dlLink(url));box.appendChild(line);}
+function pollVideo(taskId,boxId,statId,label){
+  var n=0;stat(statId,'work','считает');
+  var t=setInterval(function(){
+    n++;
+    fetch('/api/status?taskId='+encodeURIComponent(taskId)).then(function(r){return r.json();}).then(function(d){
+      if(d.status==='succeeded'){clearInterval(t);stat(statId,'done','готово');showVideo(res(boxId),d.videoUrl,label+' · готово');log('🎉 '+label+' готово: '+d.videoUrl,'ok');}
+      else if(d.status==='failed'){clearInterval(t);stat(statId,'err','ошибка');log('💥 '+label+': '+(d.error||'ошибка'),'bad');}
+      else if(n%4===0){log('… '+label+': ещё считаем ('+n*8+' сек)','wrk');}
+      if(n>90){clearInterval(t);stat(statId,'err','таймаут');log('⏰ '+label+': таймаут опроса','bad');}
+    }).catch(function(){});
+  },8000);
 }
-
-function startTest(name,payload){
-  if(!pw()){ alert('Сначала введи админ-пароль'); return; }
-  log('── '+name+': отправляю запрос...');
-  payload.adminPassword=pw();
-  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){ return r.text().then(function(t){ return {r:r,t:t}; }); })
-    .then(function(res){
-      var j=null;
-      try{ j=JSON.parse(res.t); }catch(e){}
-      if(!j){
-        log('❌ '+name+': ответ не JSON.');
-        dumpResponse(res.r,res.t);
-        return;
-      }
-      if(j.error){ log('❌ Ошибка сервера: '+j.error); return; }
-      var tid=j.taskId;
-      log('✅ Задача создана, taskId='+tid);
-      poll(tid,name);
-    })
-    .catch(function(e){ log('❌ Сеть: '+e.message); });
-}
-
-function pingTest(){
-  log('── Диагностика: шлю простой GET и POST без тела...');
-  fetch('/api/generate',{method:'GET'})
-    .then(function(r){ return r.text().then(function(t){ return {r:r,t:t}; }); })
-    .then(function(res){ log('GET ответ: статус '+res.r.status); log(res.t.slice(0,200)); });
-  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw()||'x',service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})})
-    .then(function(r){ return r.text().then(function(t){ return {r:r,t:t}; }); })
-    .then(function(res){
-      var j=null; try{ j=JSON.parse(res.t); }catch(e){}
-      if(j){ log('POST ответ: статус '+res.r.status+', JSON: '+res.t.slice(0,200)); }
-      else { log('POST ответ: статус '+res.r.status+', НЕ JSON:'); log(res.t.slice(0,200)); }
-    })
-    .catch(function(e){ log('❌ Сеть: '+e.message); });
-}
-
-function poll(tid,name){
-  var tries=0;
-  var timer=setInterval(function(){
-    tries++;
-    fetch('/api/status?taskId='+encodeURIComponent(tid))
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        if(d.status==='succeeded'){
-          clearInterval(timer);
-          log('🎉 '+name+' ГОТОВО: '+d.videoUrl);
-        }else if(d.status==='failed'){
-          clearInterval(timer);
-          log('💥 '+name+' ОШИБКА: '+(d.error||'неизвестно'));
-        }else{
-          log('... '+name+': ещё считаем ('+tries*10+' сек)');
-        }
-        if(tries>90){ clearInterval(timer); log('⏰ '+name+': таймаут опроса'); }
-      })
-      .catch(function(){});
-  },10000);
-}
-
-var IMG='https://www.yoshkin-kot.online/og-image.png';
-var VID='https://www.yoshkin-kot.online/cat-dance.mp4';
-
-document.getElementById('tAvatar').onclick=function(){
-  startTest('Аватар TTS',{service:'avatar',voiceMode:'text',voice:'nova',
-    text:'Привет! Я Мурзик, ведущий студии Ёшкин кот. Нейросеть снимает видео и рисует картинки по твоим словам.',
-    image:IMG});
+document.getElementById('bVideo').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stVideo','work','отправка');
+  fileData(document.getElementById('vImg'),function(img){
+    fileData(document.getElementById('vVid'),function(vid){
+      var p={service:'text2video',model:document.getElementById('vModel').value,seconds:Number(document.getElementById('vSec').value)||5,quality:document.getElementById('vQual').value,aspect:document.getElementById('vAspect').value,prompt:document.getElementById('vPrompt').value.trim()};
+      if(img)p.refs=[img];if(vid)p.refVideo=vid;
+      log('── Видео: отправляю…','inf');
+      api('/api/generate',p).then(function(j){
+        b.disabled=false;
+        if(j.error){stat('stVideo','err','ошибка');log('❌ Видео: '+j.error,'bad');return;}
+        log('✅ Видео: задача '+j.taskId,'ok');pollVideo(j.taskId,'rVideo','stVideo','Видео');
+      }).catch(function(e){b.disabled=false;stat('stVideo','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+    });
+  });
 };
-document.getElementById('tVideo').onclick=function(){
-  startTest('Видео',{service:'text2video',model:'seedance-2.5',seconds:5,quality:'480p',aspect:'16:9',
-    prompt:'Рыжий кот в золотой короне сидит на троне и важно кивает, тёплый кинематографичный свет'});
+document.getElementById('bImages').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stImages','work','рисует');
+  fileData(document.getElementById('iRef'),function(ref){
+    var p={service:'text2image',model:document.getElementById('iModel').value,count:Number(document.getElementById('iCount').value)||1,aspect:document.getElementById('iAspect').value,prompt:document.getElementById('iPrompt').value.trim()};
+    if(ref)p.refImage=ref;
+    log('── Картинки: отправляю…','inf');
+    api('/api/generate',p).then(function(j){
+      b.disabled=false;
+      if(j.error){stat('stImages','err','ошибка');log('❌ Картинки: '+j.error,'bad');return;}
+      var list=j.images||(j.image?[j.image]:[]);var box=res('rImages');
+      list.forEach(function(b64,i){
+        var url='data:'+(j.mime||'image/png')+';base64,'+b64;
+        var im=document.createElement('img');im.src=url;box.appendChild(im);
+        var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent='вариант '+(i+1);line.appendChild(c);line.appendChild(dlLink(url,'image-'+(i+1)+'.png'));box.appendChild(line);
+      });
+      stat('stImages','done','готово');log('🎉 Картинки: '+list.length+' шт','ok');
+    }).catch(function(e){b.disabled=false;stat('stImages','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+  });
 };
-document.getElementById('tMotion').onclick=function(){
-  startTest('Моушен',{service:'motion',seconds:5,image:IMG,video:VID});
+document.getElementById('bAnim').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stAnim','work','отправка');
+  fileData(document.getElementById('aImg'),function(img){
+    var image=img||document.getElementById('aUrl').value.trim();
+    if(!image){b.disabled=false;stat('stAnim','err','нет фото');alert('Дай картинку файлом или ссылкой');return;}
+    var p={service:document.getElementById('aService').value,image:image,prompt:document.getElementById('aPrompt').value.trim(),seconds:Number(document.getElementById('aSec').value)||5};
+    log('── Оживление: отправляю…','inf');
+    api('/api/generate',p).then(function(j){
+      b.disabled=false;
+      if(j.error){stat('stAnim','err','ошибка');log('❌ Оживление: '+j.error,'bad');return;}
+      if(j.image){var box=res('rAnim');var im=document.createElement('img');im.src='data:'+(j.mime||'image/png')+';base64,'+j.image;box.appendChild(im);box.appendChild(dlLink(im.src,'toon.png'));stat('stAnim','done','готово');log('🎉 Мультфильм готов','ok');return;}
+      log('✅ Оживление: задача '+j.taskId,'ok');pollVideo(j.taskId,'rAnim','stAnim','Оживление');
+    }).catch(function(e){b.disabled=false;stat('stAnim','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+  });
 };
-document.getElementById('tPing').onclick=pingTest;
-
+document.getElementById('bAvatar').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stAvatar','work','отправка');
+  fileData(document.getElementById('avImg'),function(img){
+    fileData(document.getElementById('avAud'),function(aud){
+      var image=img||document.getElementById('avUrl').value.trim();
+      var mode=document.getElementById('avMode').value;
+      if(!image){b.disabled=false;stat('stAvatar','err','нет фото');alert('Дай фото ведущего');return;}
+      var p={service:'avatar',image:image,voiceMode:mode,seconds:30};
+      if(mode==='text'){p.text=document.getElementById('avText').value.trim();p.voice=document.getElementById('avVoice').value;if(!p.text){b.disabled=false;alert('Напиши текст речи');return;}}
+      else{if(!aud){b.disabled=false;stat('stAvatar','err','нет аудио');alert('Дай аудиофайл или переключись на текст');return;}p.audio=aud;}
+      log('── Аватар: отправляю…','inf');
+      api('/api/generate',p).then(function(j){
+        b.disabled=false;
+        if(j.error){stat('stAvatar','err','ошибка');log('❌ Аватар: '+j.error,'bad');return;}
+        log('✅ Аватар: задача '+j.taskId,'ok');pollVideo(j.taskId,'rAvatar','stAvatar','Аватар');
+      }).catch(function(e){b.disabled=false;stat('stAvatar','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+    });
+  });
+};
+document.getElementById('bChat').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stChat','work','думает');
+  var msg=document.getElementById('chMsg').value.trim();
+  if(!msg){b.disabled=false;alert('Напиши сообщение');return;}
+  log('── Чат ('+document.getElementById('chModel').value+'): отправляю…','inf');
+  api('/api/chat',{model:document.getElementById('chModel').value,messages:[{role:'user',content:msg}]}).then(function(j){
+    b.disabled=false;
+    if(j.error){stat('stChat','err','ошибка');log('❌ Чат: '+j.error,'bad');return;}
+    var box=res('rChat');var t=document.createElement('div');t.className='txt';t.textContent=j.reply||'(пусто)';box.appendChild(t);
+    stat('stChat','done','ответил');log('✅ Чат ответил: '+String(j.reply||'').length+' символов','ok');
+  }).catch(function(e){b.disabled=false;stat('stChat','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
+};
 document.getElementById('mMode').onchange=function(){
   var custom=this.value==='custom';
-  document.getElementById('mPrompt').style.display=custom?'none':'block';
-  document.getElementById('mLyrics').style.display=custom?'block':'none';
-  document.getElementById('mDurRow').style.display=custom?'flex':'none';
+  document.getElementById('mSimpleBox').style.display=custom?'none':'block';
+  document.getElementById('mLyricsBox').style.display=custom?'block':'none';
+  document.getElementById('mDurBox').style.display=custom?'block':'none';
 };
-function showTracks(tr){
-  var box=document.getElementById('mResult');
+function showTracks(box,tracks){
   box.innerHTML='';
-  tr.forEach(function(t){
-    var d=document.createElement('div');
-    d.style.margin='10px 0';
-    var cap=document.createElement('div');
-    cap.style.cssText='color:#A3E635;font-size:.8rem;margin-bottom:4px';
-    cap.textContent=t.title||'Трек';
-    d.appendChild(cap);
-    var a=document.createElement('audio');
-    a.controls=true;
-    a.src=t.url;
-    d.appendChild(a);
-    var dl=document.createElement('a');
-    dl.href=t.url;
-    dl.target='_blank';
-    dl.rel='noopener';
-    dl.textContent='⬇ скачать';
-    d.appendChild(dl);
-    box.appendChild(d);
-    log('🎉 трек готов: '+t.url);
+  tracks.forEach(function(t,i){
+    var a=document.createElement('audio');a.controls=true;a.src=t.url;box.appendChild(a);
+    var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent=(t.title||('Трек '+(i+1)))+(t.seconds?' · '+Math.round(t.seconds)+' сек':'');line.appendChild(c);line.appendChild(dlLink(t.url));box.appendChild(line);
+    log('🎉 трек на полке: '+t.url,'ok');
   });
 }
 function pollMusic(tid){
-  var n=0;
+  var n=0;stat('stMusic','work','поёт');
   var t=setInterval(function(){
     n++;
-    fetch('/api/music?taskId='+encodeURIComponent(tid))
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        if(j.status==='done'&&j.tracks&&j.tracks.length){ clearInterval(t); showTracks(j.tracks); }
-        else if(j.status==='error'||j.status==='unknown'){ clearInterval(t); log('❌ '+(j.error||j.note||'ошибка опроса')); }
-        else log('... музыка ещё считается ('+n*5+' сек)');
-        if(n>72){ clearInterval(t); log('⏰ таймаут опроса музыки'); }
-      })
-      .catch(function(){});
+    fetch('/api/music?taskId='+encodeURIComponent(tid)).then(function(r){return r.json();}).then(function(j){
+      if(j.status==='done'&&j.tracks&&j.tracks.length){clearInterval(t);stat('stMusic','done','готово');showTracks(res('rMusic'),j.tracks);}
+      else if(j.status==='error'||j.status==='unknown'){clearInterval(t);stat('stMusic','err','ошибка');log('❌ Музыка: '+(j.error||j.note||'ошибка'),'bad');}
+      else if(n%4===0){log('… музыка ещё считается ('+n*5+' сек)','wrk');}
+      if(n>72){clearInterval(t);stat('stMusic','err','таймаут');log('⏰ таймаут музыки','bad');}
+    }).catch(function(){});
   },5000);
 }
-document.getElementById('tMusic').onclick=function(){
-  if(!pw()){ alert('Сначала введи админ-пароль'); return; }
+document.getElementById('bMusic').onclick=function(){
+  if(!needPw())return;var b=this;b.disabled=true;stat('stMusic','work','отправка');
   var mode=document.getElementById('mMode').value;
-  var payload={adminPassword:pw(),mode:mode,instrumental:document.getElementById('mInst').checked,style:document.getElementById('mStyle').value.trim()};
-  if(mode==='simple'){
-    payload.prompt=document.getElementById('mPrompt').value.trim();
-    if(!payload.prompt){ alert('Напиши описание песни'); return; }
-  }else{
-    payload.lyrics=document.getElementById('mLyrics').value.trim();
-    payload.duration=Number(document.getElementById('mDur').value)||120;
-    if(!payload.lyrics&&!payload.style){ alert('Укажи текст песни или стиль'); return; }
-  }
-  log('── Музыка: отправляю запрос...');
-  fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-    .then(function(r){ return r.json(); })
-    .then(function(j){
-      if(j.error){ log('❌ '+j.error); return; }
-      if(j.tracks&&j.tracks.length){ showTracks(j.tracks); return; }
-      if(j.taskId){ log('✅ задача '+j.taskId+', опрашиваю...'); pollMusic(j.taskId); return; }
-      log('❌ неожиданный ответ: '+JSON.stringify(j).slice(0,200));
-    })
-    .catch(function(e){ log('❌ Сеть: '+e.message); });
+  var p={mode:mode,instrumental:document.getElementById('mInst').checked,style:document.getElementById('mStyle').value.trim()};
+  if(mode==='simple'){p.prompt=document.getElementById('mPrompt').value.trim();if(!p.prompt){b.disabled=false;alert('Напиши описание песни');return;}}
+  else{p.lyrics=document.getElementById('mLyrics').value.trim();p.duration=Number(document.getElementById('mDur').value)||120;if(!p.lyrics&&!p.style){b.disabled=false;alert('Укажи текст или стиль');return;}}
+  log('── Музыка: отправляю…','inf');
+  api('/api/music',p).then(function(j){
+    b.disabled=false;
+    if(j.error){stat('stMusic','err','ошибка');log('❌ Музыка: '+j.error,'bad');return;}
+    if(j.tracks&&j.tracks.length){stat('stMusic','done','готово');showTracks(res('rMusic'),j.tracks);return;}
+    if(j.taskId){log('✅ Музыка: задача '+j.taskId,'ok');pollMusic(j.taskId);return;}
+    stat('stMusic','err','неожиданно');log('❌ неожиданный ответ: '+JSON.stringify(j).slice(0,200),'bad');
+  }).catch(function(e){b.disabled=false;stat('stMusic','err','ошибка');log('❌ Сеть: '+e.message,'bad');});
 };
-
-document.getElementById('tChat').onclick=function(){
-  if(!pw()){ alert('Сначала введи админ-пароль'); return; }
-  var msg=document.getElementById('cMsg').value.trim();
-  if(!msg){ alert('Напиши сообщение модели'); return; }
-  var model=document.getElementById('cModel').value;
-  var out=document.getElementById('cOut');
-  out.className='';out.textContent='модель думает...';
-  log('── Чат ('+model+'): '+msg.slice(0,60)+(msg.length>60?'...':''));
-  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw(),model:model,messages:[{role:'user',content:msg}]})})
-    .then(function(r){ return r.json(); })
-    .then(function(j){
-      if(j.error){ log('❌ '+j.error); out.className='show'; out.textContent='Ошибка: '+j.error; return; }
-      out.className='show';
-      out.textContent=j.reply||'(пустой ответ)';
-      log('✅ чат ответил: '+String(j.reply||'').length+' символов');
-    })
-    .catch(function(e){ log('❌ Сеть: '+e.message); out.className='show'; out.textContent='Сеть: '+e.message; });
+document.getElementById('bPing').onclick=function(){
+  if(!needPw())return;stat('stDiag','work','пинг');
+  var box=res('rDiag');box.innerHTML='';
+  function put(t){var d=document.createElement('div');d.className='txt';d.textContent=t;box.appendChild(d);}
+  fetch('/api/generate',{method:'GET'}).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){put('GET: статус '+x.r.status+'\n'+x.t.slice(0,300));log('GET ответ: '+x.r.status,'inf');});
+  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:pw(),service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})})
+    .then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){put('POST: статус '+x.r.status+'\n'+x.t.slice(0,300));stat('stDiag','done','ответил');log('POST ответ: '+x.r.status,'inf');});
 };
 </script>
 </body>
