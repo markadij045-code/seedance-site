@@ -103,7 +103,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
 
 <div class="card" id="cVideo">
   <h2>🎬 Создать видео <span class="stat" id="stVideo">ждёт</span></h2>
-  <p class="hint">Seedance живёт на CometAPI, HappyWan — на Ranvik (до 45 сек, со звуком). Опрос сам выберет правильную дверь. Референс-видео = болванка для движения камеры.</p>
+  <p class="hint">Seedance на CometAPI (с людьми может считаться 10+ минут — панель ждёт до 20), HappyWan на Ranvik до 45 сек со звуком. Опрос сам выберет дверь. Референс-видео = болванка камеры.</p>
   <div class="grid">
     <div><label>Модель</label><select id="vModel"><option value="seedance-2.5">Seedance 2.5 · CometAPI</option><option value="seedance-2.0">Seedance 2.0 · CometAPI</option><option value="wan-3.0">HappyWan · Ranvik</option></select></div>
     <div><label>Длина, сек</label><input type="number" id="vSec" value="5" min="5" max="45"></div>
@@ -116,7 +116,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
     <div><label>Референс-картинка (необязательно)</label><input type="file" id="vImg" accept="image/*"></div>
     <div><label>Референс-видео / болванка (необязательно)</label><input type="file" id="vVid" accept="video/mp4,video/webm"></div>
   </div>
-  <button class="go" id="bVideo">🎬 Сгенерировать видео<small>задача крутится 1–5 минут, плеер появится ниже</small></button>
+  <button class="go" id="bVideo">🎬 Сгенерировать видео<small>задача крутится минуты, плеер появится ниже</small></button>
   <div class="res" id="rVideo"></div>
 </div>
 
@@ -150,7 +150,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
   </div>
   <label>Промпт сцены</label>
   <textarea id="aPrompt">Кот оживает: потягивается, оглядывается и подмигивает в камеру, плавное движение камеры</textarea>
-  <button class="go" id="bAnim">✨ Оживить<small>задача 1–5 минут</small></button>
+  <button class="go" id="bAnim">✨ Оживить<small>задача минуты</small></button>
   <div class="res" id="rAnim"></div>
 </div>
 
@@ -169,7 +169,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
   </div>
   <label>Текст речи (до 480 символов)</label>
   <textarea id="avText">Привет! Я Барсик, ведущий студии Ёшкин кот. Опиши сцену словами — нейросеть снимет ролик за пять минут. А песню для клипа споёт наша студия музыки.</textarea>
-  <button class="go" id="bAvatar">🗣 Оживить ведущего<small>задача 1–5 минут, длина по озвучке</small></button>
+  <button class="go" id="bAvatar">🗣 Оживить ведущего<small>задача минуты, длина по озвучке</small></button>
   <div class="res" id="rAvatar"></div>
 </div>
 
@@ -220,7 +220,7 @@ function vline(box,ok,text){var d=document.createElement('div');d.className='vli
 function fileData(input,cb){var f=input.files&&input.files[0];if(!f){cb(null);return;}if(f.size>45*1024*1024){alert('Файл больше 45 МБ — возьми поменьше');cb(null);return;}var r=new FileReader();r.onload=function(){cb(r.result);};r.onerror=function(){cb(null);};r.readAsDataURL(f);}
 function api(path,payload){payload.adminPassword=pw();return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(function(r){return r.json();});}
 function dlLink(url,name){var a=document.createElement('a');a.className='dl';a.href=url;a.target='_blank';a.rel='noopener';a.textContent='⬇ скачать';if(name)a.download=name;return a;}
-function showVideo(box,url,cap){box.innerHTML='';var v=document.createElement('video');v.controls=true;v.src=url;box.appendChild(v);var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent=cap||url;line.appendChild(c);line.appendChild(dlLink(url));box.appendChild(line);}
+function showVideo(box,url,cap){box.innerHTML='';var v=document.createElement('video');v.controls=true;v.src=url;box.appendChild(v);var line=document.createElement('div');line.className='line';var c=document.createElement('span');c.className='cap';c.textContent=cap||url;line.appendChild(c);line.appendChild(dlLink(url));box.appendChild(line);var w=document.createElement('div');w.className='warn';w.textContent='⚠️ Ссылка провайдера временная — скачай ролик себе сейчас. Наша полка для видео — следующий шаг.';box.appendChild(w);}
 function pollVideo(taskId,provider,boxId,statId,label){
   var n=0;stat(statId,'work','считает');
   var door='/api/status?taskId='+encodeURIComponent(taskId)+(provider==='ranvik'?'&provider=ranvik':'');
@@ -229,9 +229,13 @@ function pollVideo(taskId,provider,boxId,statId,label){
     fetch(door).then(function(r){return r.json().catch(function(){return {error:'ответ не JSON'};});}).then(function(d){
       if(d.status==='succeeded'&&d.videoUrl){clearInterval(t);stat(statId,'done','готово');showVideo(res(boxId),d.videoUrl,label+' · готово');log('🎉 '+label+' готово: '+d.videoUrl,'ok');return;}
       if(d.status==='failed'){clearInterval(t);stat(statId,'err','ошибка');vline(res(boxId),false,label+': провайдер сообщил сбой — '+(d.error||'без деталей')+'. Проверь баланс провайдера: при сбое задачи списание обычно возвращается.');return;}
-      if(d.error){clearInterval(t);stat(statId,'err','задача потеряна');vline(res(boxId),false,label+': провайдер потерял задачу ('+d.error+'). Деньги списаны при создании — загляни в историю баланса провайдера, при сбое возврат обычно автоматический; если нет — тикет в поддержку с taskId '+taskId+'.');return;}
+      if(d.error&&/not.?exist|not found/i.test(String(d.error))){
+        if(n<=15){if(n%3===0)log('… '+label+': провайдер ещё не видит задачу (очередь), жду ('+n*8+' сек)','wrk');return;}
+        clearInterval(t);stat(statId,'err','задача потеряна');vline(res(boxId),false,label+': провайдер так и не показал задачу ('+d.error+'). Загляни в историю баланса провайдера; при сбое возврат обычно автоматический, если нет — тикет с taskId '+taskId+'.');return;
+      }
+      if(d.error){clearInterval(t);stat(statId,'err','ошибка');vline(res(boxId),false,label+': '+d.error);return;}
       if(n%4===0){log('… '+label+': ещё считаем ('+n*8+' сек)','wrk');}
-      if(n>90){clearInterval(t);stat(statId,'err','таймаут');vline(res(boxId),false,label+': 12 минут без ответа. Задача могла зависнуть у провайдера — проверь его кабинет или повтори запрос.');}
+      if(n>150){clearInterval(t);stat(statId,'err','таймаут');vline(res(boxId),false,label+': 20 минут без ответа. Задача могла зависнуть у провайдера — проверь его кабинет или повтори запрос.');}
     }).catch(function(e){clearInterval(t);stat(statId,'err','сеть');vline(res(boxId),false,label+': сеть не достучалась до опроса — '+e.message);});
   },8000);
 }
@@ -337,7 +341,7 @@ function pollMusic(tid){
       if(j.status==='done'&&j.tracks&&j.tracks.length){clearInterval(t);stat('stMusic','done','готово');showTracks(res('rMusic'),j.tracks);}
       else if(j.status==='error'||j.status==='unknown'||j.error){clearInterval(t);stat('stMusic','err','ошибка');vline(res('rMusic'),false,'Музыка: '+(j.error||j.note||'ошибка опроса'));}
       else if(n%4===0){log('… музыка ещё считается ('+n*5+' сек)','wrk');}
-      if(n>72){clearInterval(t);stat('stMusic','err','таймаут');vline(res('rMusic'),false,'Музыка: 6 минут без ответа — проверь задачу в Ranvik или повтори.');}
+      if(n>96){clearInterval(t);stat('stMusic','err','таймаут');vline(res('rMusic'),false,'Музыка: 8 минут без ответа — проверь задачу в Ranvik или повтори.');}
     }).catch(function(e){clearInterval(t);stat('stMusic','err','сеть');vline(res('rMusic'),false,'Сеть: '+e.message);});
   },5000);
 }
@@ -391,7 +395,7 @@ document.getElementById('bPing').onclick=function(){
   }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
     note('GET /api/music?taskId=probe → '+x.r.status+'\n'+x.t.slice(0,400));
     var j=isJson(x.t);
-    if(j&&j.error)verdict(true,'Музыкальная дверь наша: сервер жив, полка на месте.');
+    if(j&&(j.error||j.status==='unknown'||j.status==='working'||j.status==='done'))verdict(true,'Музыкальная дверь наша: сервер жив, полка на месте (на фейк честно ответила «не распознали»).');
     else verdict(false,'Музыкальная дверь: ответ непонятный. Пришли скрин ассистенту.');
     return fetch('/api/status?taskId=probe');
   }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
