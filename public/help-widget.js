@@ -81,12 +81,13 @@
   else if(path.indexOf('images')!==-1)key='images';
   else if(path.indexOf('photo')!==-1)key='photo';
   else if(path.indexOf('avatar')!==-1)key='avatar';
+  else if(path.indexOf('voice')!==-1)key='voice';
   else if(path.indexOf('music')!==-1)key='music';
   else if(path.indexOf('chat')!==-1)key='chat';
   else if(path==='/')key='home';
   var WS=document.body.hasAttribute('data-ws');
 
-  var PAYRE=/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Запустить генерацию|Создать песню/;
+  var PAYRE=/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Запустить генерацию|Создать песню|Озвучить/;
 
   var GUIDE_ANCHOR = {create:'video', avatar:'avatar'};
 
@@ -98,6 +99,7 @@
     home:{t:'Главная страница',s:['Нажми «Поехали?» — откроется витрина всех услуг.','Выбери карточку услуги — попадёшь на её страницу.','Дальше подсказки будут на самой странице услуги.']},
     photo:{t:'Оживи картинку',s:['Услуга объединена с «Создать видео»: загрузи изображение и опиши сцену.']},
     avatar:{t:'Говорящий аватар',s:['Выбери ведущего — пресет-иллюстрацию (Алина, Макс, Ева или кот Барсик) — или загрузи своё фото, лицо крупно.','Выбери озвучку: своё аудио (MP3/WAV, до 30 сек). Озвучка текстом с выбором голоса откроется после запуска.','Выбери формат видео: 9:16, 16:9 или 1:1.','Оплати — Kling Avatar оживит лицо за 1–5 минут: длина видео равна длине озвучки.']},
+    voice:{t:'Озвучка',s:['Напиши текст до 480 символов — примерно 30 секунд речи.','Выбери голос: шесть голосов студии, от тёплого женского до низкого мужского.','Оплати 15 🐭 — аудио появится через несколько секунд и ляжет на нашу полку на 30 дней.','Скачивай файл и используй как закадр для ролика, рекламы или audioguide.']},
     music:{t:'Музыка',s:['Опиши песню словами: о чём она, какое настроение, кто поёт — нейросеть сама напишет текст и споёт.','Или переключись в режим 「Спой мой текст」 и вставь свои куплеты и припев.','В режиме 「мой текст」 выбери длину до 240 секунд — хватит на полноценную песню с бриджем.','Полем стиля задай жанр и инструменты: рок, поп, акустика — что чувствуешь. Галочка 「только музыка」 уберёт голос.','Цена 30 🐭 за генерацию, в ней сразу два варианта трека. Оплати — через минуту-две слушай и скачивай из стены.']},
     chat:{t:'Чат с моделями',s:['Выбери семью моделей: Claude, GPT или Qwen.','В каждой семье две модели: средняя для повседневных вопросов, сильная для сложных задач.','Напиши вопрос или попроси промт / сценарий — ответ за секунды.','Диалоги сохраняются в стену — возвращайся к любому из них.']}
   };
@@ -109,7 +111,8 @@
     ['А если нейросеть отклонила контент?','Мышки возвращаются сразу на твой баланс. Подробности — в оферте и политике ИИ-контента.'],
     ['Можно фото с людьми?','Да, если у тебя есть согласие человека — это прописано в оферте. Защита от дипфейков встроена в сам движок: он отличает честные сцены от подделок и отказывается снимать вторые. Нам не нужно ничего запрещать руками — движок следит за этим сам.'],
     ['Кто такие ведущие-пресеты?','Алина, Макс, Ева и кот Барсик — иллюстрации-заглушки, чтобы попробовать аватар без своего фото. Их можно использовать свободно. После запуска добавим ИИ-ведущих и озвучку текстом.'],
-    ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах.']
+    ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах.'],
+    ['Как попасть в Витрину работ?','У готового результата нажми 「⋯」 → 「Опубликовать」, подтверди согласие на публикацию — работа появится в Витрине. Снять её можно в любой момент.']
   ];
 
   var fl=document.createElement('link');
@@ -176,7 +179,23 @@
   +'.welcome-box{position:relative}'
   +'.welcome-box .welcome-close{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:#e5e7eb;font-size:1rem;line-height:1;cursor:pointer;z-index:5;padding:0}'
   +'.welcome-box .welcome-close:hover{background:rgba(255,255,255,.16);color:#fff}'
-  +'.hwWelVideo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px;background:#000;display:block}';
+  +'.hwWelVideo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px;background:#000;display:block}'
+  +'.hwPubBtn{display:inline-grid;place-items:center;width:30px;height:30px;margin:6px 0 0;border-radius:50%;border:1px solid rgba(163,230,53,.45);background:rgba(163,230,53,.1);color:#A3E635;font-size:1rem;font-weight:700;cursor:pointer;vertical-align:middle}'
+  +'.hwPubBtn:hover{background:rgba(163,230,53,.22)}'
+  +'#hwPubModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:402;align-items:center;justify-content:center;padding:20px}'
+  +'#hwPubModal.open{display:flex}'
+  +'#hwPubBox{background:#101308;border:1px solid rgba(163,230,53,.4);border-radius:20px;padding:24px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;position:relative}'
+  +'#hwPubBox h3{color:#A3E635;margin:0 0 12px;font-size:1.2rem}'
+  +'#hwPubBox label{display:block;color:#9ca3af;font-size:.75rem;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}'
+  +'#hwPubBox input[type=text],#hwPubBox textarea{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);color:#e5e7eb;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.9rem;outline:none}'
+  +'#hwPubBox textarea{min-height:90px;resize:vertical}'
+  +'#hwPubBox .cons{display:flex;gap:8px;align-items:flex-start;margin:12px 0;color:#c9cfba;font-size:.82rem;line-height:1.5;text-transform:none;letter-spacing:0}'
+  +'#hwPubBox .cons input{width:18px;height:18px;accent-color:#A3E635;margin:0;flex:0 0 auto}'
+  +'#hwPubBox .cons a{color:#A3E635}'
+  +'#hwPubGo{width:100%;padding:12px;border-radius:999px;border:none;background:#A3E635;color:#0a0c08;font-weight:700;font-size:.95rem;cursor:pointer}'
+  +'#hwPubGo:disabled{opacity:.5;cursor:default}'
+  +'#hwPubClose{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.4rem;cursor:pointer}'
+  +'#hwPubToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid rgba(163,230,53,.4);border-radius:12px;padding:10px 16px;color:#e5e7eb;font-size:.84rem;display:none;max-width:90vw}';
   document.head.appendChild(st);
 
   function closeWelcomeGlobal(){
@@ -215,7 +234,7 @@
   }
   fixFooter();
 
-  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/music.html','Музыка'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
+  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/voice.html','Озвучка'],['/music.html','Музыка'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
 
   function ensureOrder(container,withPro){
     if(!container)return;
@@ -258,6 +277,15 @@
       a.textContent='🖼';
       if(gen&&gen.nextSibling){ rail.insertBefore(a,gen.nextSibling); }
       else{ rail.insertBefore(a,rail.firstChild); }
+    }
+    if(!rail.querySelector('a[href="/voice.html"]')){
+      var av0=rail.querySelector('a[href="/avatar.html"]');
+      var c0=document.createElement('a');
+      c0.href='/voice.html';
+      c0.title='Озвучка';
+      c0.textContent='🎙';
+      if(av0&&av0.nextSibling){ rail.insertBefore(c0,av0.nextSibling); }
+      else{ rail.appendChild(c0); }
     }
     if(!rail.querySelector('a[href="/chat.html"]')){
       var av=rail.querySelector('a[href="/avatar.html"]');
@@ -313,11 +341,12 @@
         if(a.parentNode)a.parentNode.removeChild(a);
         continue;
       }
+      if(href==='/examples.html'&&txt==='Примеры'){ a.textContent='Витрина'; }
     }
     var menu=document.querySelector('.menu');
     if(menu&&!menu.querySelector('.hwDrop')){
       var dd=document.createElement('div');dd.className='hwDrop';
-      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/music.html','Музыка'],['/chat.html','Чат с моделями']];
+      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/voice.html','Озвучка'],['/music.html','Музыка'],['/chat.html','Чат с моделями']];
       var ih='';
       for(var q=0;q<items.length;q++){ih+='<a href="'+items[q][0]+'">'+items[q][1]+'</a>';}
       dd.innerHTML='<button type="button" class="hwDropBtn">Услуги ▾</button><div class="hwDropMenu">'+ih+'</div>';
@@ -325,13 +354,13 @@
       dd.querySelector('.hwDropBtn').onclick=function(ev){ev.stopPropagation();dd.classList.toggle('open');};
       document.addEventListener('click',function(){dd.classList.remove('open');});
     }
-    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/music.html':1,'/chat.html':1};
+    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/voice.html':1,'/music.html':1,'/chat.html':1};
     if(svc[path]){
       var db2=document.querySelector('.hwDropBtn');if(db2)db2.classList.add('hwActive');
       var da2=document.querySelector('.hwDropMenu a[href="'+path+'"]');if(da2)da2.classList.add('hwActive');
     }
     if(menu){
-      var ml=[['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
+      var ml=[['/examples.html','Витрина'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
       for(var mm=0;mm<ml.length;mm++){
         if(!menu.querySelector('a[href="'+ml[mm][0]+'"]')){
           var ma=document.createElement('a');ma.href=ml[mm][0];ma.textContent=ml[mm][1];
@@ -343,7 +372,7 @@
     ensureOrder(document.querySelector('.links'),false);
     var sb=document.querySelector('.sidebar');
     if(sb){
-      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/music.html','🎵 Музыка'],['/chat.html','💬 Чат с моделями'],['/examples.html','Примеры'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
+      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/voice.html','🎙 Озвучка'],['/music.html','🎵 Музыка'],['/chat.html','💬 Чат с моделями'],['/examples.html','Витрина'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
       for(var s2=0;s2<slist.length;s2++){
         if(!sb.querySelector('a[href="'+slist[s2][0]+'"]')){
           var sa=document.createElement('a');sa.href=slist[s2][0];sa.textContent=slist[s2][1];
@@ -397,8 +426,8 @@
   }
   attachSoon();
 
-  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/music.html':'Музыка','/chat.html':'Чат с моделями'};
-  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/music.html':'Опиши песню словами или вставь свой текст — Suno споёт два варианта за минуту-две','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
+  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/voice.html':'Озвучка','/music.html':'Музыка','/chat.html':'Чат с моделями'};
+  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/voice.html':'Текст в живую речь: шесть голосов студии, до 30 секунд, файл на полке 30 дней','/music.html':'Опиши песню словами или вставь свой текст — Suno споёт два варианта за минуту-две','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
   if(NAMES[path]&&!document.querySelector('h1')){
     var host=document.querySelector('main')||document.querySelector('.container:not(.nav-in):not(.bar-in)')||document.body;
     var h1=document.createElement('h1');
@@ -421,7 +450,7 @@
   var btns=document.querySelectorAll('button');
   for(var i=0;i<btns.length;i++){
     var t=btns[i].textContent||'';
-    if(/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Создать песню/.test(t)){payBtn=btns[i];break;}
+    if(PAYRE.test(t)){payBtn=btns[i];break;}
   }
   if(!WS&&payBtn&&!document.getElementById('trustBlock')&&!document.querySelector('.trust')){
     var trust=document.createElement('div');
@@ -471,6 +500,102 @@
     ib.textContent='❓ Пошаговая инструкция — для новичков';
     ib.onclick=open;
     payBtn.parentNode.insertBefore(ib,payBtn);
+  }
+
+  // 📤 Публикация в Витрину: меню «⋯» у каждого готового результата в студиях
+  var PUB_SERVICE={'/gen.html':'video','/images.html':'image','/avatar.html':'video','/music.html':'audio','/voice.html':'audio'};
+  function pubToast(t){
+    var el=document.getElementById('hwPubToast');
+    if(!el){el=document.createElement('div');el.id='hwPubToast';document.body.appendChild(el);}
+    el.textContent=t;el.style.display='block';
+    clearTimeout(el._h);el._h=setTimeout(function(){el.style.display='none'},5000);
+  }
+  function dataUrlToFile(u,name){
+    var comma=u.indexOf(',');var head=u.slice(0,comma);var b64=u.slice(comma+1);
+    var mime=(head.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
+    var bin=atob(b64);var arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    return new File([arr],name,{type:mime});
+  }
+  function pagePrompt(){
+    var ta=document.querySelector('main textarea');
+    if(ta&&ta.value.trim())return ta.value.trim();
+    var inp=document.querySelector('main input[type=text]');
+    if(inp&&inp.value.trim())return inp.value.trim();
+    return '';
+  }
+  function openPub(media){
+    var modal=document.getElementById('hwPubModal');
+    if(!modal){
+      modal=document.createElement('div');modal.id='hwPubModal';
+      modal.innerHTML='<div id="hwPubBox"><button id="hwPubClose" type="button">✕</button><h3>📤 Опубликовать в Витрине работ</h3>'
+        +'<label>Название работы</label><input type="text" id="hwPubTitle" maxlength="80">'
+        +'<label>Промпт (по нему другие нажмут 「Повтори」)</label><textarea id="hwPubPrompt"></textarea>'
+        +'<label>Сценарий по секундам (необязательно)</label><textarea id="hwPubScript" placeholder="0-5 сек: … 5-10 сек: …"></textarea>'
+        +'<label class="cons"><input type="checkbox" id="hwPubCons"><span>Я даю согласие на публикацию этой работы в Витрине по <a href="/publish.html" target="_blank">условиям публикации</a> и подтверждаю права на материалы по <a href="/consent-pd.html" target="_blank">согласию на данные</a>. Отозвать согласие можно в любой момент.</span></label>'
+        +'<button id="hwPubGo" type="button">Опубликовать</button></div>';
+      document.body.appendChild(modal);
+      modal.querySelector('#hwPubClose').onclick=function(){modal.classList.remove('open');};
+      modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
+      modal.querySelector('#hwPubGo').onclick=function(){
+        var cons=modal.querySelector('#hwPubCons');
+        if(!cons.checked){pubToast('Поставь галочку согласия на публикацию');return;}
+        var btn=this;btn.disabled=true;btn.textContent='Копирую на полку…';
+        var src=modal._media?(modal._media.currentSrc||modal._media.src||''):'';
+        var payload={
+          title:modal.querySelector('#hwPubTitle').value.trim(),
+          prompt:modal.querySelector('#hwPubPrompt').value.trim(),
+          script:modal.querySelector('#hwPubScript').value.trim(),
+          service:PUB_SERVICE[path]||'video',
+          consent:true,consentDate:new Date().toISOString(),
+          adminPassword:(function(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}})()
+        };
+        function send(u){
+          payload.url=u;
+          fetch('/api/examples',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+            .then(function(r){return r.json()})
+            .then(function(j){
+              btn.disabled=false;btn.textContent='Опубликовать';
+              if(j.error){pubToast(j.error);return;}
+              modal.classList.remove('open');
+              pubToast('Работа скопирована на нашу полку и опубликована в Витрине 🎉');
+            })
+            .catch(function(e){btn.disabled=false;btn.textContent='Опубликовать';pubToast('Не ушло: '+e.message);});
+        }
+        if(src.indexOf('data:')===0){
+          var f=dataUrlToFile(src,'publish-'+Date.now());
+          window.blobUpload(f.name,f).then(function(d){send(d.url);}).catch(function(e){btn.disabled=false;btn.textContent='Опубликовать';pubToast('Загрузка не удалась: '+e.message);});
+        }else if(src.indexOf('http')===0||src.indexOf('/')===0){
+          send(src.indexOf('/')===0?MAINURL+src:src);
+        }else{
+          btn.disabled=false;btn.textContent='Опубликовать';pubToast('Не нашла ссылку на результат');
+        }
+      };
+    }
+    modal._media=media;
+    var p=pagePrompt();
+    modal.querySelector('#hwPubTitle').value=(media.dataset.hwTitle||p.split('\n')[0]||'Работа студии').slice(0,80);
+    modal.querySelector('#hwPubPrompt').value=media.dataset.hwPrompt||p;
+    modal.querySelector('#hwPubScript').value=media.dataset.hwScript||'';
+    modal.querySelector('#hwPubCons').checked=false;
+    modal.classList.add('open');
+  }
+  if(PUB_SERVICE[path]){
+    setInterval(function(){
+      var ms=document.querySelectorAll('main video, main audio, main img');
+      for(var i=0;i<ms.length;i++){
+        var el=ms[i];
+        if(el.dataset.hwPub)continue;
+        var src=el.currentSrc||el.src||'';
+        if(!src||src.indexOf('favicon')!==-1||src.indexOf('og-image')!==-1)continue;
+        if(el.closest('.rail')||el.closest('.welcome-box'))continue;
+        el.dataset.hwPub='1';
+        var b=document.createElement('button');
+        b.type='button';b.className='hwPubBtn';b.textContent='⋯';b.title='Опубликовать в Витрину';
+        b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();openPub(el);};
+        if(el.nextSibling)el.parentNode.insertBefore(b,el.nextSibling);else el.parentNode.appendChild(b);
+      }
+    },1500);
   }
 
   // REBRAND: SeedGen → Ёшкин кот (повторный, регистронезависимый)
