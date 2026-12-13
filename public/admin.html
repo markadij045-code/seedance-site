@@ -240,7 +240,7 @@ function pollVideo(taskId,provider,boxId,statId,label){
   },8000);
 }
 document.getElementById('bVideo').onclick=function(){
-  if(!needPw())return;var b=this;b.disabled=true;stat('stVideo','otправка');
+  if(!needPw())return;var b=this;b.disabled=true;stat('stVideo','work','отправка');
   fileData(document.getElementById('vImg'),function(img){
     fileData(document.getElementById('vVid'),function(vid){
       var p={service:'text2video',model:document.getElementById('vModel').value,seconds:Number(document.getElementById('vSec').value)||5,quality:document.getElementById('vQual').value,aspect:document.getElementById('vAspect').value,prompt:document.getElementById('vPrompt').value.trim()};
@@ -318,7 +318,6 @@ document.getElementById('bChat').onclick=function(){
     var box=res('rChat');var t=document.createElement('div');t.className='txt';t.textContent=j.reply||'(пусто)';box.appendChild(t);
     stat('stChat','done','ответил');log('✅ Чат ответил: '+String(j.reply||'').length+' символов','ok');
   }).catch(function(e){b.disabled=false;stat('stChat','err','ошибка');vline(res('rChat'),false,'Сеть: '+e.message);});
-  });
 };
 document.getElementById('mMode').onchange=function(){
   var custom=this.value==='custom';
