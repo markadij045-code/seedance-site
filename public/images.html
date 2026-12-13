@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Картинки и правка — Ёшкин кот</title>
 <meta property="og:title" content="Картинки и правка — Ёшкин кот">
-<meta property="og:description" content="Опиши картинку словами — семь моделей нарисуют её. Или загрузи свою — нейросеть изменит по твоему слову. От 5 🐭.">
+<meta property="og:description" content="Опиши картинку словами — восемь моделей нарисуют её. Или загрузи свою — нейросеть изменит по твоему слову. От 5 🐭.">
 <meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.yoshkin-kot.online/images.html">
@@ -198,8 +198,8 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
   <a href="/gen.html" title="Создать видео">🎬</a>
   <a href="/images.html" class="on" title="Картинки и правка">🖼</a>
   <a href="/avatar.html" title="Говорящий аватар">🗣</a>
-  <a href="/motion.html" title="Моушен контроль">🕺</a>
-  <a href="/lipsync.html" title="Липсинк / дубляж">🎤</a>
+  <a href="/chat.html" title="Чат с моделями">💬</a>
+  <a href="/music.html" title="Студия музыки">🎵</a>
   <span class="rspacer"></span>
   <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
   <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
@@ -220,8 +220,8 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
     <nav class="menu">
       <a href="/gen.html">Создать видео</a>
       <a href="/avatar.html">Аватар</a>
-      <a href="/motion.html">Моушен</a>
-      <a href="/lipsync.html">Липсинк</a>
+      <a href="/chat.html">Чат</a>
+      <a href="/music.html">Музыка</a>
       <a href="/prices.html">Цены</a>
       <a href="/help.html">Помощь</a>
     </nav>
@@ -236,10 +236,10 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
   <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
-  <a href="/images.html">Картинки и правка</a>
+  <a href="/images.html">Картинка и правка</a>
   <a href="/avatar.html">Аватар</a>
-  <a href="/motion.html">Моушен</a>
-  <a href="/lipsync.html">Липсинк</a>
+  <a href="/chat.html">Чат с моделями</a>
+  <a href="/music.html">Студия музыки</a>
   <a href="/examples.html">Примеры</a>
   <a href="/prices.html">Цены</a>
   <a href="/help.html">Помощь</a>
@@ -319,7 +319,7 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
       <div class="chainwarn" id="chainWarn">цепочка длинная: лицо может уплыть <button type="button" id="newBranch">новая ветка от этой версии</button></div>
       <div class="stagefoot">
         <button type="button" id="fbLike" title="Нравится"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.6 1.2 2.2 2.8L12.6 10H19c1.2 0 2 1 1.8 2.2l-1.2 6c-.2 1-1 1.8-2 1.8H7"/></svg></button>
-        <button type="button" id="fbDis" title="Не нравится"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M17 13V4h3v9zM17 13l-4 7c-1.6 0-2.6-1.2-2.2-2.8l.6-3.2H5c-1.2 0-2-1-1.8-2.2l1.2-6c.2-1 1-1.8 2-1.8H17"/></svg></button>
+        <button type="button" id="fbDis" title="Не нравится"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M17 13V4h3v9zM17 13l-4 7c-1.6 0-2.6-1.2-2.2-2.8L.6-3.2H5c-1.2 0-2-1-1.8-2.2l1.2-6c.2-1 1-1.8 2-1.8H17"/></svg></button>
         <button type="button" id="fbCopy" title="Скопировать промпт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
         <button type="button" id="fbSpark" title="Добавить качества в промпт"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></button>
       </div>
@@ -444,6 +444,7 @@ var IMG_MODELS={
  'kling-image':{name:'Kling Image',price:5,desc:'бюджетный вход: дёшево и сердито, умеет правки'},
  'nano-banana-2':{name:'Nano Banana 2',price:19,desc:'премиум Google: до 4K, вау-детализация'},
  'nano-banana-2.1':{name:'Nano Banana 2.1',price:19,desc:'панорамы до 8:1, текст и инфографика, правки промптом'},
+ 'nano-banana-3':{name:'Nano Banana 3',price:25,desc:'флагман Google декабря: панорамы, текст и правки точнее и быстрее, чем 2.1'},
  'qwen-image':{name:'Qwen Image',price:6,desc:'крепкий середняк Alibaba за копейки'}
 };
 var COUNTS={1:{label:'x1',mult:1},2:{label:'x2',mult:2},4:{label:'x4 · пак',mult:3}};
@@ -612,7 +613,7 @@ function openTileMenu(id,rect){
   var t=find(id); if(!t||t.status==='gen') return;
   var items=[
     {k:'dl',l:'📥 Скачать',fly:[{k:'dl',l:'Оригиналом'},{k:'dl2',l:'2x HD',soon:'скоро'},{k:'dl4',l:'4K',soon:'скоро'}]},
-    {k:'use',l:'🎯 Использовать в…',fly:[{k:'vid',l:'Сделать видео'},{k:'av',l:'В аватар',soon:'скоро'},{k:'mo',l:'В моушен',soon:'скоро'}]},
+    {k:'use',l:'🎯 Использовать в…',fly:[{k:'vid',l:'Сделать видео'},{k:'av',l:'В аватар'},{k:'mo',l:'В моушен',soon:'скоро'}]},
     {k:'edit',l:'✏️ Править'},
     {k:'base',l:'📌 Взять за основу'},
     {k:'del',l:'✕ Убрать',danger:true}
