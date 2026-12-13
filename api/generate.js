@@ -31,11 +31,6 @@ const MAX_TEXT_CHARS = 480;
 const GEMINI_IMAGE_MODELS = {
   'nano-banana': 'gemini-3.1-flash-image-preview',
   'nano-banana-2': 'gemini-3.1-flash-image-preview',
-  'nano-banana-2.1': 'gemini-nano-banana-2.1'
-};
-const GEMINI_IMAGE_MODELS = {
-  'nano-banana': 'gemini-3.1-flash-image-preview',
-  'nano-banana-2': 'gemini-3.1-flash-image-preview',
   'nano-banana-2.1': 'gemini-nano-banana-2.1',
   'nano-banana-3': 'gemini-nano-banana-3'
 };
