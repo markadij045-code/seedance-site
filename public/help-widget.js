@@ -156,7 +156,7 @@
   +'#hwInline{display:block;width:100%;margin-top:10px;padding:10px;border-radius:999px;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:#A3E635;font-size:.9rem;cursor:pointer}'
   +'.launchBadge{margin:10px 0 0;padding:10px 14px;background:rgba(255,140,0,.12);border:1px solid rgba(255,140,0,.4);border-radius:12px;color:#ffb066;font-size:.9rem;text-align:center;line-height:1.5}'
   +'.menu a.hwActive{color:#fff!important;font-weight:600;position:relative}'
-  +'.menu a.hwActive::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;width:5px;height:5px;border-radius:50%;background:#A3E635}'
+  +'.menu a.hwActive::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;width:5px;height:5px;border-radius:50%;;background:#A3E635}'
   +'.links a.hwActive{color:#fff!important}'
   +'.sidebar a.hwActive{color:#A3E635!important}'
   +'.hwDrop{position:relative;display:inline-block}'
@@ -329,7 +329,7 @@
   function fixMenu(){
     var hd=document.querySelector('header')||document.querySelector('.top')||document.querySelector('.bar');
     if(hd){
-      var kill=hd.querySelectorAll('a[href="/gen.html"],a[href="/cartoon.html"],a[href="/avatar.html"],a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/images.html"],a[href="/chat.html"],a[href="/music.html"],a[href*="#services"],a[href*="#quality"]');
+      var kill=hd.querySelectorAll('a[href="/gen.html"],a[href="/cartoon.html"],a[href="/avatar.html"],a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/images.html"],a[href="/chat.html"],a[href="/music.html"],a[href="/account.html"],a[href*="#services"],a[href*="#quality"]');
       for(var k=0;k<kill.length;k++){if(kill[k].parentNode)kill[k].parentNode.removeChild(kill[k]);}
       var hb=hd.querySelectorAll('button');
       for(var k3=0;k3<hb.length;k3++){
