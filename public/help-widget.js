@@ -298,12 +298,19 @@
       else if(rspacer2){ rail.insertBefore(c,rspacer2); }
       else{ rail.appendChild(c); }
     }
+    // Канонический порядок рельсы на всех страницах: видео → картинки → аватар → чат → музыка
+    var rorder=['/gen.html','/images.html','/avatar.html','/chat.html','/music.html'];
+    var sp=rail.querySelector('.rspacer');
+    for(var ro=0;ro<rorder.length;ro++){
+      var rn=rail.querySelector('a[href="'+rorder[ro]+'"]');
+      if(rn){ if(sp)rail.insertBefore(rn,sp); else rail.appendChild(rn); }
+    }
   }
 
   function fixMenu(){
     var hd=document.querySelector('header')||document.querySelector('.top')||document.querySelector('.bar');
     if(hd){
-      var kill=hd.querySelectorAll('a[href="/gen.html"],a[href="/cartoon.html"],a[href="/avatar.html"],a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href*="#services"],a[href*="#quality"]');
+      var kill=hd.querySelectorAll('a[href="/gen.html"],a[href="/cartoon.html"],a[href="/avatar.html"],a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/images.html"],a[href="/chat.html"],a[href="/music.html"],a[href*="#services"],a[href*="#quality"]');
       for(var k=0;k<kill.length;k++){if(kill[k].parentNode)kill[k].parentNode.removeChild(kill[k]);}
       var hb=hd.querySelectorAll('button');
       for(var k3=0;k3<hb.length;k3++){
@@ -353,6 +360,12 @@
           menu.appendChild(ma);
         }
       }
+      // Канонический порядок шапки на всех страницах: Услуги · Цены · Помощь · Витрина · PRO
+      var morder=['.hwDrop','a[href="/prices.html"]','a[href="/help.html"]','a[href="/examples.html"]','a[href="/pro-studio.html"]'];
+      for(var mo=0;mo<morder.length;mo++){
+        var mn=menu.querySelector(morder[mo]);
+        if(mn)menu.appendChild(mn);
+      }
     }
     ensureOrder(document.querySelector('.links'),false);
     var sb=document.querySelector('.sidebar');
@@ -364,6 +377,13 @@
           if(slist[s2][0]==='/pro-studio.html')sa.style.color='#6b7a58';
           sb.appendChild(sa);
         }
+      }
+      // Канонический порядок сервисов в сайдбаре: видео → картинки → аватар → чат → музыка
+      var sorder=['/gen.html','/images.html','/avatar.html','/chat.html','/music.html'];
+      var firstOther=sb.querySelector('a[href="/examples.html"]')||sb.querySelector('a[href="/help.html"]');
+      for(var so=0;so<sorder.length;so++){
+        var sn=sb.querySelector('a[href="'+sorder[so]+'"]');
+        if(sn)sb.insertBefore(sn,firstOther||null);
       }
       var sas=sb.querySelectorAll('a');
       for(var w=0;w<sas.length;w++){
