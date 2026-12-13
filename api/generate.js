@@ -33,10 +33,11 @@ const GEMINI_IMAGE_MODELS = {
   'nano-banana-2': 'gemini-3.1-flash-image-preview',
   'nano-banana-2.1': 'gemini-nano-banana-2.1'
 };
-const OPENAI_IMAGE_MODELS = {
-  'gpt-image-1.5': 'gpt-image-1.5',
-  'grok-image': 'grok-imagine-image-2.0',
-  'qwen-image': 'qwen-image-3.0'
+const GEMINI_IMAGE_MODELS = {
+  'nano-banana': 'gemini-3.1-flash-image-preview',
+  'nano-banana-2': 'gemini-3.1-flash-image-preview',
+  'nano-banana-2.1': 'gemini-nano-banana-2.1',
+  'nano-banana-3': 'gemini-nano-banana-3'
 };
 const IMAGE_ASPECTS = { '1:1': '1:1', '16:9': '16:9', '9:16': '9:16', '4:3': '4:3', '3:4': '3:4' };
 const SIZE_BY_ASPECT = { '1:1': '1024x1024', '16:9': '1024x576', '9:16': '576x1024', '4:3': '1024x768', '3:4': '768x1024' };
