@@ -1,5 +1,6 @@
-/* Вход через Яндекс ID. Самодостаточный маршрут: /api/auth-yandex?start=1 -> Яндекс -> ?code=... -> наш токен.
-   Секреты только в .env: YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET. */
+/* Вход через Яндекс ID. /api/auth-yandex?start=1 -> Яндекс -> ?code=... -> наш токен.
+   Секреты только в .env: YANDEX_CLIENT_ID, YANDEX_CLIENT_SECRET.
+   Мост: пользователь заводится в основном store сайта, чтобы кабинет и кошелёк узнали токен. */
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -8,6 +9,7 @@ const REDIRECT = process.env.YANDEX_REDIRECT || 'https://www.yoshkin-kot.online/
 const DATA = path.join(process.cwd(), 'data');
 const STATE_F = path.join(DATA, 'yandex-state.json');
 const USERS_F = path.join(DATA, 'yandex.json');
+const STORE_CANDIDATES = ['users.json', 'store.json', 'auth.json', 'accounts.json'];
 
 function readJson(f, def) {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return def; }
@@ -20,6 +22,46 @@ function writeJson(f, v) {
 }
 function cid() { return process.env.YANDEX_CLIENT_ID || ''; }
 function secret() { return process.env.YANDEX_CLIENT_SECRET || ''; }
+
+function loadStore() {
+  for (const name of STORE_CANDIDATES) {
+    const f = path.join(DATA, name);
+    if (!fs.existsSync(f)) continue;
+    const d = readJson(f, null);
+    if (d && typeof d === 'object') return { f, d, kind: Array.isArray(d) ? 'array' : 'map' };
+  }
+  return { f: path.join(DATA, 'users.json'), d: {}, kind: 'map' };
+}
+function records(store) {
+  return store.kind === 'array' ? store.d : Object.values(store.d);
+}
+function tokenOf(rec) {
+  return rec && (rec.token || rec.yk_token || rec.id || rec.key) || '';
+}
+function bridgeUser(info) {
+  const store = loadStore();
+  const list = records(store);
+  const email = info.default_email || (info.emails && info.emails[0]) || '';
+  const yid = String(info.id);
+  let rec = null;
+  for (const r of list) {
+    if (!r || typeof r !== 'object') continue;
+    if (String(r.yandexId || '') === yid || (email && String(r.email || '').toLowerCase() === email.toLowerCase())) { rec = r; break; }
+  }
+  let token = rec ? tokenOf(rec) : '';
+  if (!token) token = crypto.randomBytes(24).toString('hex');
+  if (!rec) {
+    rec = { token, email, name: info.real_name || info.display_name || info.login || 'Гость', yandexId: yid, created: Date.now(), balance: 0, mice: 0 };
+    if (store.kind === 'array') store.d.push(rec); else store.d[token] = rec;
+  } else {
+    rec.yandexId = yid;
+    if (email) rec.email = email;
+    rec.name = info.real_name || info.display_name || rec.name;
+    if (store.kind === 'map' && !store.d[tokenOf(rec)]) store.d[tokenOf(rec)] = rec;
+  }
+  writeJson(store.f, store.d);
+  return { token, name: rec.name || email || info.login };
+}
 
 function page(res, code, html) {
   res.status(code);
@@ -85,28 +127,13 @@ export default async function handler(req, res) {
     if (!ir.ok || !info.id) throw new Error('Яндекс не отдал профиль');
     const yid = String(info.id);
     const users = readJson(USERS_F, {});
-    let u = users[yid];
-    if (!u) {
-      u = {
-        token: crypto.randomBytes(24).toString('hex'),
-        yandexId: yid,
-        login: info.login || '',
-        name: info.real_name || info.display_name || info.login || 'Гость',
-        email: info.default_email || (info.emails && info.emails[0]) || '',
-        avatar: info.default_avatar_id ? ('https://avatars.yandex.net/get-yapic/' + info.default_avatar_id + '/islands-200') : '',
-        created: Date.now()
-      };
-      users[yid] = u;
-      writeJson(USERS_F, users);
-    } else {
-      u.name = info.real_name || info.display_name || u.name;
-      u.email = info.default_email || u.email;
-      writeJson(USERS_F, users);
-    }
-    const tok = u.token;
+    const linked = bridgeUser(info);
+    users[yid] = { token: linked.token, yandexId: yid, login: info.login || '', name: linked.name, email: info.default_email || '', avatar: info.default_avatar_id ? ('https://avatars.yandex.net/get-yapic/' + info.default_avatar_id + '/islands-200') : '', created: (users[yid] && users[yid].created) || Date.now() };
+    writeJson(USERS_F, users);
+    const tok = linked.token;
     page(res, 200, '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Входим…</title></head>'
       + '<body style="background:#0b0e09;color:#e5e7eb;font-family:sans-serif;display:grid;place-items:center;height:100vh;margin:0">'
-      + '<div style="text-align:center"><div style="font-size:2rem">🐾</div><p>Входим как ' + (u.name || u.login) + '…</p></div>'
+      + '<div style="text-align:center"><div style="font-size:2rem">🐾</div><p>Входим как ' + (linked.name || info.login) + '…</p></div>'
       + '<script>try{localStorage.setItem("yk_token",' + JSON.stringify(tok) + ');localStorage.setItem("seedgen_token",' + JSON.stringify(tok) + ');}catch(e){}'
       + 'location.replace("/account.html");</script></body></html>');
   } catch (e) {
