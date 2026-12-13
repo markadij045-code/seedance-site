@@ -124,7 +124,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
   <h2>🖼 Картинки и правка <span class="stat" id="stImages">ждёт</span></h2>
   <p class="hint">Генерация с нуля или правка загруженной картинки промптом. Провайдер — CometAPI.</p>
   <div class="grid">
-    <div><label>Модель</label><select id="iModel"><option value="nano-banana-2">Nano Banana 2</option><option value="nano-banana">Nano Banana</option><option value="nano-banana-2.1">Nano Banana 2.1</option><option value="gpt-image-1.5">GPT Image 1.5</option><option value="grok-image">Grok Imagine</option><option value="qwen-image">Qwen Image</option></select></div>
+    <div><label>Модель</label><select id="iModel"><option value="nano-banana-3">Nano Banana 3</option><option value="nano-banana-2">Nano Banana 2</option><option value="nano-banana">Nano Banana</option><option value="nano-banana-2.1">Nano Banana 2.1</option><option value="gpt-image-1.5">GPT Image 1.5</option><option value="grok-image">Grok Imagine</option><option value="qwen-image">Qwen Image</option></select></div>
     <div><label>Количество</label><select id="iCount"><option>1</option><option>2</option><option value="4">4 (пакет)</option></select></div>
     <div><label>Пропорции</label><select id="iAspect"><option>16:9</option><option>1:1</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
   </div>
@@ -240,7 +240,7 @@ function pollVideo(taskId,provider,boxId,statId,label){
   },8000);
 }
 document.getElementById('bVideo').onclick=function(){
-  if(!needPw())return;var b=this;b.disabled=true;stat('stVideo','work','отправка');
+  if(!needPw())return;var b=this;b.disabled=true;stat('stVideo','otправка');
   fileData(document.getElementById('vImg'),function(img){
     fileData(document.getElementById('vVid'),function(vid){
       var p={service:'text2video',model:document.getElementById('vModel').value,seconds:Number(document.getElementById('vSec').value)||5,quality:document.getElementById('vQual').value,aspect:document.getElementById('vAspect').value,prompt:document.getElementById('vPrompt').value.trim()};
@@ -318,6 +318,7 @@ document.getElementById('bChat').onclick=function(){
     var box=res('rChat');var t=document.createElement('div');t.className='txt';t.textContent=j.reply||'(пусто)';box.appendChild(t);
     stat('stChat','done','ответил');log('✅ Чат ответил: '+String(j.reply||'').length+' символов','ok');
   }).catch(function(e){b.disabled=false;stat('stChat','err','ошибка');vline(res('rChat'),false,'Сеть: '+e.message);});
+  });
 };
 document.getElementById('mMode').onchange=function(){
   var custom=this.value==='custom';
