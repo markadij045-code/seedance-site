@@ -109,7 +109,7 @@
     ['А если нейросеть отклонила контент?','Мышки возвращаются сразу на твой баланс. Подробности — в оферте и политике ИИ-контента.'],
     ['Можно фото с людьми?','Да, если у тебя есть согласие человека — это прописано в оферте. Защита от дипфейков встроена в сам движок: он отличает честные сцены от подделок и отказывается снимать вторые. Нам не нужно ничего запрещать руками — движок следит за этим сам.'],
     ['Кто такие ведущие-пресеты?','Алина, Макс, Ева и кот Барсик — иллюстрации-заглушки, чтобы попробовать аватар без своего фото. Их можно использовать свободно. После запуска добавим ИИ-ведущих и озвучку текстом.'],
-    ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах.'],
+    ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах. Войти можно почтой с паролем или одним кликом через Яндекс ID.'],
     ['Как попасть в Витрину работ?','У готового результата нажми 「⋯」 → 「Опубликовать」, подтверди согласие на публикацию — работа появится в Витрине. Снять её можно в любой момент.']
   ];
 
@@ -193,7 +193,13 @@
   +'#hwPubGo{width:100%;padding:12px;border-radius:999px;border:none;background:#A3E635;color:#0a0c08;font-weight:700;font-size:.95rem;cursor:pointer}'
   +'#hwPubGo:disabled{opacity:.5;cursor:default}'
   +'#hwPubClose{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:1.4rem;cursor:pointer}'
-  +'#hwPubToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid rgba(163,230,53,.4);border-radius:12px;padding:10px 16px;color:#e5e7eb;font-size:.84rem;display:none;max-width:90vw}';
+  +'#hwPubToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:500;background:#0c0f0a;border:1px solid rgba(163,230,53,.4);border-radius:12px;padding:10px 16px;color:#e5e7eb;font-size:.84rem;display:none;max-width:90vw}'
+  +'.hwYx{display:flex;gap:9px;align-items:center;justify-content:center;width:100%;margin:0 0 12px;padding:11px 14px;border-radius:12px;border:1px solid rgba(252,63,42,.55);background:rgba(252,63,42,.12);color:#ff9d92;font:600 .9rem \'Inter\',sans-serif;text-decoration:none;transition:background .15s,border-color .15s}'
+  +'.hwYx:hover{background:rgba(252,63,42,.22);border-color:#fc3f2a}'
+  +'.hwYx .ybadge{width:20px;height:20px;border-radius:50%;background:#fc3f2a;color:#fff;display:grid;place-items:center;font:700 .78rem \'Space Grotesk\',\'Inter\',sans-serif;flex:0 0 auto}'
+  +'.hwYxMini{display:inline-flex;gap:7px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid rgba(252,63,42,.5);background:rgba(252,63,42,.1);color:#ff9d92;font-size:.85rem;text-decoration:none;white-space:nowrap}'
+  +'.hwYxMini:hover{background:rgba(252,63,42,.2)}'
+  +'.hwYxMini .ybadge{width:16px;height:16px;border-radius:50%;background:#fc3f2a;color:#fff;display:grid;place-items:center;font:700 .66rem \'Space Grotesk\',\'Inter\',sans-serif;flex:0 0 auto}';
   document.head.appendChild(st);
 
   function closeWelcomeGlobal(){
@@ -253,13 +259,42 @@
     var host=document.querySelector('.nav-in')||document.querySelector('.bar-in');
     if(!host||document.getElementById('hwAcc'))return;
     var t='';
-    try{t=localStorage.getItem('yk_token')||'';}catch(e){}
+    try{t=localStorage.getItem('yk_token')||localStorage.getItem('seedgen_token')||'';}catch(e){}
     var a=document.createElement('a');
     a.id='hwAcc';
     a.href='/account.html';
     a.textContent=t?'👤 Кабинет':'👤 Войти';
     a.style.cssText='padding:9px 14px;border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#e5e7eb;text-decoration:none;font-size:.88rem;white-space:nowrap';
     host.appendChild(a);
+  }
+
+  // 🔑 Кнопки входа через Яндекс ID: большая в карточке входа кабинета, мини в шапке когда не залогинен
+  function ensureYandex(){
+    if(path==='/account.html'){
+      var card=document.querySelector('.card');
+      if(card&&!document.getElementById('hwYxCard')){
+        var d=document.createElement('a');
+        d.id='hwYxCard';
+        d.className='hwYx';
+        d.href='/api/auth-yandex?start=1';
+        d.innerHTML='<span class="ybadge">Я</span> Войти через Яндекс ID';
+        var tabs=card.querySelector('.tabs');
+        if(tabs)card.insertBefore(d,tabs);else card.insertBefore(d,card.firstChild);
+      }
+    }
+    var host=document.querySelector('.nav-in')||document.querySelector('.bar-in');
+    if(!host||document.getElementById('hwYxMini'))return;
+    var t='';
+    try{t=localStorage.getItem('yk_token')||localStorage.getItem('seedgen_token')||'';}catch(e){}
+    if(t)return;
+    var m=document.createElement('a');
+    m.id='hwYxMini';
+    m.className='hwYxMini';
+    m.href='/api/auth-yandex?start=1';
+    m.title='Войти через Яндекс ID';
+    m.innerHTML='<span class="ybadge">Я</span> Яндекс';
+    var acc=document.getElementById('hwAcc');
+    if(acc)host.insertBefore(m,acc);else host.appendChild(m);
   }
 
   function ensureRail(){
@@ -396,6 +431,7 @@
       if((hl[e2].getAttribute('href')||'')===path){hl[e2].classList.add('hwActive');}
     }
     ensureAccBtn();
+    ensureYandex();
   }
   fixMenu();
   var soonTip=null;
