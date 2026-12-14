@@ -3,10 +3,13 @@ function toggleSidebar(){
   document.getElementById('sidebarBackdrop').classList.toggle('open');
 }
 
+/* Тарифная сетка видео утверждена владельцем 2026-12-14:
+   HappyWan — секунды × ставка качества (12/24/48 🐭) + 39 🐭 фикса;
+   Seedance — прежняя формула до сверки себестоимости cometapi. */
 var MODELS={
- 'wan-3.0':{name:'HappyWan',base:99,per:10,max:45,api:'wan-3.0',provider:'ranvik',qualities:{'480p':0,'720p':200,'1080p':300}},
- 'seedance-2.0':{name:'Seedance 2.0',base:129,per:15,max:15,api:'seedance-2-0',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300}},
- 'seedance-2.5':{name:'Seedance 2.5',base:199,per:30,max:30,api:'seedance-2-5',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300}}
+ 'wan-3.0':{name:'HappyWan',api:'wan-3.0',provider:'ranvik',max:45,qualities:{'480p':0,'720p':0,'1080p':0},pricing:{mode:'persec',fixed:39,rates:{'480p':12,'720p':24,'1080p':48}}},
+ 'seedance-2.0':{name:'Seedance 2.0',base:129,per:15,max:15,api:'seedance-2-0',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300},pricing:{mode:'legacy'}},
+ 'seedance-2.5':{name:'Seedance 2.5',base:199,per:30,max:30,api:'seedance-2-5',provider:'cometapi',qualities:{'480p':0,'720p':200,'1080p':300},pricing:{mode:'legacy'}}
 };
 var STYLES={
  'real':{name:'Реализм',ico:'🎥',desc:'Живая картинка как съёмка на камеру: фактура, свет, дыхание кадра.'},
@@ -66,7 +69,13 @@ function model(){ return MODELS[modelKey]||MODELS['seedance-2.5']; }
 function modelKeys(){ return Object.keys(MODELS).sort(function(a,b){ return MODELS[a].name.localeCompare(MODELS[b].name); }); }
 function qualities(){ return model().qualities; }
 function fixQuality(){ if(!(quality in qualities())){ quality=Object.keys(qualities())[0]; } }
-function price(){ return model().base + Math.max(0,(seconds-5))*model().per + (qualities()[quality]||0); }
+function priceAt(s,q,key){
+  var m=MODELS[key||modelKey]||MODELS['seedance-2.5'];
+  var p=m.pricing;
+  if(p&&p.mode==='persec') return p.fixed + s*(p.rates[q]||p.rates['480p']);
+  return m.base + Math.max(0,(s-5))*m.per + ((m.qualities&&m.qualities[q])||0);
+}
+function price(){ return priceAt(seconds,quality); }
 function fmtDur(s){ if(!s&&s!==0) return ''; s=Math.round(s); var m=Math.floor(s/60), ss=s%60; return m>0? m+':'+(ss<10?'0':'')+ss : '0:'+ss; }
 function refCount(){ return refs.length+(refVideo?1:0)+(refAudio?1:0); }
 function shortName(n){ n=n||'файл'; return n.length>18? n.slice(0,17)+'…':n; }
@@ -320,7 +329,7 @@ function modelPopHTML(){
   modelKeys().forEach(function(k){
     var m=MODELS[k];
     var qs=Object.keys(m.qualities).join(' / ');
-    h+='<div class="pu-item" data-model="'+k+'"><span class="nc"><span class="nm">'+m.name+'</span><span class="pu-desc">от '+m.base+' 🐭 · до '+m.max+' сек · '+qs+'</span></span>'+(modelKey===k?'<span class="chk">✓</span>':'')+'</div>';
+    h+='<div class="pu-item" data-model="'+k+'"><span class="nc"><span class="nm">'+m.name+'</span><span class="pu-desc">от '+priceAt(5,'480p',k)+' 🐭 · до '+m.max+' сек · '+qs+'</span></span>'+(modelKey===k?'<span class="chk">✓</span>':'')+'</div>';
   });
   return h;
 }
@@ -391,8 +400,10 @@ function mountRefPop(){
 
 function fqPopHTML(){
   var q=qualities();
+  var pp=model().pricing;
+  var persec=pp&&pp.mode==='persec';
   return '<div class="pu-lbl">Формат кадра</div><div class="pu-row" id="puAsp">'+['16:9','9:16','1:1','4:3','3:4','21:9'].map(function(a){ return '<button type="button" data-asp="'+a+'" class="'+(a===orientation?'on':'')+'">'+a+'</button>'; }).join('')+'</div>'
-    +'<div class="pu-lbl">Качество · шкала модели '+model().name+'</div><div class="pu-row" id="puQ">'+Object.keys(q).map(function(k){ return '<button type="button" data-q="'+k+'" class="'+(k===quality?'on':'')+'">'+k+(q[k]?' +'+q[k]:'')+'</button>'; }).join('')+'</div>';
+    +'<div class="pu-lbl">Качество · шкала модели '+model().name+'</div><div class="pu-row" id="puQ">'+Object.keys(q).map(function(k){ return '<button type="button" data-q="'+k+'" class="'+(k===quality?'on':'')+'">'+k+(persec?' · '+pp.rates[k]+' 🐭/с':(q[k]?' +'+q[k]:''))+'</button>'; }).join('')+'</div>';
 }
 function mountFqPop(){
   pop.querySelectorAll('[data-asp]').forEach(function(b){ b.addEventListener('click',function(){ var prev=snap(); orientation=b.getAttribute('data-asp'); actSnap(prev); closePop(); updateChips(); saveDraft(); }); });
@@ -735,17 +746,15 @@ function syncUserMenu(){
 var rbUser=document.getElementById('rbUser'), rmenu=document.getElementById('rmenu');
 rbUser.addEventListener('click',function(){ rmenu.classList.toggle('open'); syncUserMenu(); });
 rmenu.querySelectorAll('button').forEach(function(b){
-  b.addEventListener('click',function(){
-    var act=b.getAttribute('data-act');
-    rmenu.classList.remove('open');
-    if(act==='account') location.href='/account.html';
-    if(act==='help'){ var hf=document.getElementById('hwFloat'); if(hf) hf.click(); }
-    if(act==='settings') alert('Настройки откроются после запуска: звук, язык интерфейса, уведомления.');
-    if(act==='logout'){
-      try{ localStorage.removeItem('seedgen_token'); localStorage.removeItem('yk_token'); }catch(e){}
-      location.reload();
-    }
-  });
+  var act=b.getAttribute('data-act');
+  rmenu.classList.remove('open');
+  if(act==='account') location.href='/account.html';
+  if(act==='help'){ var hf=document.getElementById('hwFloat'); if(hf) hf.click(); }
+  if(act==='settings') alert('Настройки откроются после запуска: звук, язык интерфейса, уведомления.');
+  if(act==='logout'){
+    try{ localStorage.removeItem('seedgen_token'); localStorage.removeItem('yk_token'); }catch(e){}
+    location.reload();
+  }
 });
 document.getElementById('rbToken').addEventListener('click',function(){ document.getElementById('shopMask').classList.add('open'); });
 document.getElementById('shopClose').addEventListener('click',function(){ document.getElementById('shopMask').classList.remove('open'); });
