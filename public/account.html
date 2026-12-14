@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
   radial-gradient(700px 400px at 52% 112%,rgba(244,114,182,.06),transparent 60%),
   radial-gradient(520px 300px at 70% 60%,rgba(251,191,36,.05),transparent 60%);}
 .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.45;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E<filter id='n'%3E<feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E<feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E</filter%3E<rect width='140' height='140' filter='url(%23n)'/%3E</svg>");}
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 22px;
  background:rgba(11,14,9,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{display:flex;gap:8px;align-items:center;color:#fff;text-decoration:none;font-weight:700}
@@ -65,7 +65,6 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
 .field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b0e09;color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
 .field input:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.15)}
 .meter{height:5px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--danger);transition:width .25s,background .25s}
 .meter i{display:block;height:100%;width:0;background:var(--danger);transition:width .25s,background .25s}
 .note{margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line2);background:rgba(163,230,53,.05);color:var(--muted);font-size:12px}
 .note a{color:var(--lime)}
@@ -212,7 +211,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
         </div>
         <div class="quick">
           <a href="/gen.html">Создать видео<small>HappyWan · Seedance</small></a>
-          <a href="/images.html">Картинка и правка<small>6 моделей</small></a>
+          <a href="/images.html">Картинка и правка<small>8 моделей</small></a>
           <a href="/avatar.html">Говорящий аватар<small>kling-avatar-20</small></a>
           <a href="/chat.html">Чат с моделями<small>6 моделей</small></a>
           <a href="/music.html">Студия музыки<small>Suno</small></a>
@@ -275,8 +274,10 @@ body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-syste
           <a href="/legal.html">Политики и соглашения <span>хаб →</span></a>
           <a href="/license.html">Лицензионный договор (оферта) <span>читать →</span></a>
           <a href="/privacy.html">Политика обработки персональных данных <span>читать →</span></a>
-          <a href="/payments.html">Правила платежей и возвратов <span>читать →</span></a>
-          <a href="/pay-info.html">Информация об оплатах <span>читать →</span></a>
+          <a href="/consent-pd.html">Согласие на обработку ПДн <span>читать →</span></a>
+          <a href="/refunds.html">Политика возвратов <span>читать →</span></a>
+          <a href="/pay-card.html">Оплата банковской картой и СБП <span>читать →</span></a>
+          <a href="/cookies.html">Файлы cookie <span>читать →</span></a>
           <a href="/faq.html">Вопросы и планы студии <span>читать →</span></a>
         </div>
       </div>
