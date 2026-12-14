@@ -746,15 +746,17 @@ function syncUserMenu(){
 var rbUser=document.getElementById('rbUser'), rmenu=document.getElementById('rmenu');
 rbUser.addEventListener('click',function(){ rmenu.classList.toggle('open'); syncUserMenu(); });
 rmenu.querySelectorAll('button').forEach(function(b){
-  var act=b.getAttribute('data-act');
-  rmenu.classList.remove('open');
-  if(act==='account') location.href='/account.html';
-  if(act==='help'){ var hf=document.getElementById('hwFloat'); if(hf) hf.click(); }
-  if(act==='settings') alert('Настройки откроются после запуска: звук, язык интерфейса, уведомления.');
-  if(act==='logout'){
-    try{ localStorage.removeItem('seedgen_token'); localStorage.removeItem('yk_token'); }catch(e){}
-    location.reload();
-  }
+  b.addEventListener('click',function(){
+    var act=b.getAttribute('data-act');
+    rmenu.classList.remove('open');
+    if(act==='account') location.href='/account.html';
+    if(act==='help'){ var hf=document.getElementById('hwFloat'); if(hf) hf.click(); }
+    if(act==='settings') alert('Настройки откроются после запуска: звук, язык интерфейса, уведомления.');
+    if(act==='logout'){
+      try{ localStorage.removeItem('seedgen_token'); localStorage.removeItem('yk_token'); }catch(e){}
+      location.reload();
+    }
+  });
 });
 document.getElementById('rbToken').addEventListener('click',function(){ document.getElementById('shopMask').classList.add('open'); });
 document.getElementById('shopClose').addEventListener('click',function(){ document.getElementById('shopMask').classList.remove('open'); });
