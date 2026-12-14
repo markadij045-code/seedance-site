@@ -53,7 +53,8 @@ export default async function handler(req,res){
     msgs.push({role:raw[i].role==='user'?'user':'assistant',content:c});
   }
   if(!msgs.length){res.status(400);return res.json({error:'Пустой запрос'});}
-  var payload={model:model,messages:[{role:'system',content:SYSTEM}].concat(msgs),max_tokens:1200,temperature:0.8};
+  var payload={model:model,messages:[{role:'system',content:SYSTEM}].concat(msgs),max_tokens:1200};
+  if(model!=='claude-opus-5-5') payload.temperature=0.8;
   var ctrl=new AbortController();
   var t=setTimeout(function(){ctrl.abort();},60000);
   try{
