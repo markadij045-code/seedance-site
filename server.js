@@ -65,10 +65,10 @@ async function serveStatic(req, res, urlPath) {
   const ext = path.extname(filePath).toLowerCase();
   const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
   if (ext === '.html') headers['Cache-Control'] = 'no-cache';
-  if (rel === '/dev-mode.js') headers['Cache-Control'] = 'no-cache';
+  if (rel === '/dev-mode.js' || rel === '/tape-doctor.js') headers['Cache-Control'] = 'no-cache';
   if (ext === '.html') {
     const html = await fs.promises.readFile(filePath, 'utf8');
-    const injected = html.replace(/<\/head>/i, '<script src="/dev-mode.js"></script></head>');
+    const injected = html.replace(/<\/head>/i, '<script src="/dev-mode.js"></script><script src="/tape-doctor.js"></script></head>');
     headers['Content-Length'] = Buffer.byteLength(injected);
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
