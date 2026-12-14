@@ -17,7 +17,7 @@ try {
     if (i === -1) continue;
     const k = t.slice(0, i).trim();
     let v = t.slice(i + 1).trim();
-    if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) v = v.slice(1, -1);
+    if ((v.startsWith("'") && v.endsWith('"')) || (v.startsWith('"') && v.endsWith('"'))) v = v.slice(1, -1);
     if (!(k in process.env)) process.env[k] = v;
   }
 } catch (e) {
@@ -63,8 +63,18 @@ async function serveStatic(req, res, urlPath) {
     return res.end('404');
   }
   const ext = path.extname(filePath).toLowerCase();
-  const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': st.size };
+  const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
   if (ext === '.html') headers['Cache-Control'] = 'no-cache';
+  if (rel === '/dev-mode.js') headers['Cache-Control'] = 'no-cache';
+  if (ext === '.html') {
+    const html = await fs.promises.readFile(filePath, 'utf8');
+    const injected = html.replace(/<\/body>/i, '<script src="/dev-mode.js"></script></body>');
+    headers['Content-Length'] = Buffer.byteLength(injected);
+    res.writeHead(200, headers);
+    if (req.method === 'HEAD') return res.end();
+    return res.end(injected);
+  }
+  headers['Content-Length'] = st.size;
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(filePath).pipe(res);
