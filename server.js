@@ -68,7 +68,7 @@ async function serveStatic(req, res, urlPath) {
   if (rel === '/dev-mode.js') headers['Cache-Control'] = 'no-cache';
   if (ext === '.html') {
     const html = await fs.promises.readFile(filePath, 'utf8');
-    const injected = html.replace(/<\/body>/i, '<script src="/dev-mode.js"></script></body>');
+    const injected = html.replace(/<\/head>/i, '<script src="/dev-mode.js"></script></head>');
     headers['Content-Length'] = Buffer.byteLength(injected);
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
