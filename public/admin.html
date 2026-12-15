@@ -156,6 +156,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
 
 <div class="card" id="cAvatar">
   <h2>🗣 Говорящий аватар <span class="stat" id="stAvatar">ждёт</span></h2>
+  <p class="hint">Фото + озвучка файлом, либо фото + текст с голосом студии. Провайдер — Ranvik (kling-avatar).</p>
   <label>Фото ведущего: файл или ссылка</label>
   <div class="grid">
     <div><input type="file" id="avImg" accept="image/*"></div>
@@ -294,6 +295,7 @@ document.getElementById('bAvatar').onclick=function(){
       var image=img||document.getElementById('avUrl').value.trim();
       var mode=document.getElementById('avMode').value;
       if(!image){b.disabled=false;stat('stAvatar','err','нет фото');alert('Дай фото ведущего');return;}
+      var p={service:'avatar',image:image,voiceMode:mode,seconds:30};
       if(mode==='text'){p.text=document.getElementById('avText').value.trim();p.voice=document.getElementById('avVoice').value;if(!p.text){b.disabled=false;alert('Напиши текст речи');return;}}
       else{if(!aud){b.disabled=false;stat('stAvatar','err','нет аудио');alert('Дай аудиофайл или переключись на текст');return;}p.audio=aud;}
       log('── Аватар: отправляю…','inf');
@@ -375,6 +377,7 @@ document.getElementById('bPing').onclick=function(){
     if(x.r.status===405&&j&&j.error)verdict(true,'Видео-дверь: наш сервер жив и отвечает правильно.');
     else if(j&&j.error)verdict(true,'Видео-дверь: сервер жив (ответил ошибкой метода — это нормально).');
     else verdict(false,'Видео-дверь: отвечает не наш сервер или молчит. Пришли скрин ассистенту.');
+    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:'diagnostic-probe-wrong',service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})});
   }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
     note('POST /api/generate (неверный пароль) → '+x.r.status+'\n'+x.t.slice(0,400));
     var j=isJson(x.t);
