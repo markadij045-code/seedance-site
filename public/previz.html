@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="noindex, nofollow, noarchive"/>
-<title>Болванка · скрытый контур — Ёшкин кот</title>
+<title>Черновик кадра · скрытый контур — Ёшкин кот</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 :root{
@@ -39,13 +39,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .tbtn.pri{background:var(--lime);border-color:var(--lime);color:#0d1117}
 .tbtn.pri:hover{color:#0d1117;box-shadow:0 6px 18px rgba(163,230,53,.3)}
 .tbtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-main{position:fixed;inset:56px 0 0 0;display:grid;grid-template-columns:280px 1fr 300px;z-index:1}
+main{position:fixed;inset:56px 0 0 0;display:grid;grid-template-columns:300px 1fr 300px;z-index:1}
 .panel{background:rgba(21,27,35,.72);border-right:1px solid var(--line);overflow-y:auto;padding:14px;animation:rise .45s ease both}
 .panel.right{border-right:none;border-left:1px solid var(--line);animation-delay:.08s}
 .ph{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--mut);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .ph .sp{flex:1}
 .inp{width:100%;border:1px solid var(--line);background:var(--surf2);color:var(--paper);border-radius:10px;padding:8px 10px;font:400 .82rem 'Inter',sans-serif;outline:none;transition:border-color .15s}
 .inp:focus{border-color:var(--cyan)}
+textarea.inp{resize:vertical;min-height:68px;font-family:inherit;line-height:1.45}
 select.inp{cursor:pointer}
 .row{display:flex;gap:8px;margin-bottom:8px}
 .scene{border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,transform .15s;position:relative}
@@ -100,13 +101,30 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .gate .box{width:min(420px,90vw);border:1px solid var(--line2);border-radius:20px;background:var(--surf);padding:26px;text-align:center;animation:rise .4s ease both}
 .gate h2{font-family:'Space Grotesk',sans-serif;margin:0 0 6px;color:var(--paper)}
 .gate p{color:var(--mut);font-size:.82rem;margin:0 0 16px}
-.gate .inp{text-align:center;letter-spacing:.2em;font-weight:700}
+.gate .inp{text-align:center;letter-spacing:.15em;font-weight:700}
 .gate.err .box{animation:shake .3s ease}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:var(--surf2);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;color:var(--paper);font-size:.82rem;display:none;gap:12px;align-items:center;box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .toast.show{display:flex;animation:rise .25s ease both}
 .toast button{border:none;background:var(--lime);color:#0d1117;border-radius:8px;padding:5px 12px;font:700 .74rem 'Inter',sans-serif;cursor:pointer}
 .hint{color:var(--mut2);font-size:.7rem;line-height:1.5;margin-top:8px}
-@media(max-width:1100px){main{grid-template-columns:220px 1fr 260px}}
+.agent{border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.06);border-radius:14px;padding:12px;margin-bottom:12px}
+.agent .title{display:flex;gap:6px;align-items:center;margin:0 0 8px;color:var(--cyan);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.agent .title .sp{flex:1}
+.agent .title .cost{color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
+.agent .bld{background:var(--cyan);color:#062a30;border:none;border-radius:10px;padding:9px 12px;font:700 .82rem 'Inter',sans-serif;cursor:pointer;width:100%;margin-top:8px;transition:transform .15s,box-shadow .15s}
+.agent .bld:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(34,211,238,.3)}
+.agent .bld:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.photo{display:flex;align-items:center;gap:8px;margin-top:8px}
+.photo .thumb{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surf2) center/cover no-repeat}
+.photo .nm{color:var(--steel);font-size:.74rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo .x{border:none;background:none;color:var(--red);cursor:pointer;font-size:1rem}
+.coll{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.coll > summary{padding:8px 12px;background:var(--surf);color:var(--mut);font-size:.74rem;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.coll > summary::-webkit-details-marker{display:none}
+.coll > summary::after{content:"▾";margin-left:auto;transition:transform .15s}
+.coll[open] > summary::after{transform:rotate(180deg)}
+.coll .body{padding:10px 12px;background:var(--surf2)}
+@media(max-width:1100px){main{grid-template-columns:240px 1fr 260px}}
 @media(max-width:860px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}.panel{max-height:32vh;border-right:none;border-bottom:1px solid var(--line)}.panel.right{border-left:none;border-top:1px solid var(--line)}.drawer{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -114,16 +132,32 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 <body>
 <div class="top">
   <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>Ёшкин кот</a>
-  <span class="badge">СКРЫТЫЙ КОНТУР · БОЛВАНКА</span>
+  <span class="badge">СКРЫТЫЙ КОНТУР · ЧЕРНОВИК КАДРА</span>
   <span class="sp"></span>
   <button class="tbtn" id="bUndo" title="Ctrl+Z">↩ Отмена</button>
   <button class="tbtn" id="bView">💾 Вид</button>
   <button class="tbtn" id="bPng">🖼 Кадр</button>
-  <button class="tbtn pri" id="bRec">⏺ Снять болванку</button>
+  <button class="tbtn pri" id="bRec">⏺ Снять черновик</button>
 </div>
 
 <main>
   <aside class="panel">
+    <div class="agent">
+      <div class="title">🤖 Режиссёр <span class="sp"></span><span class="cost">≈6 🐭</span></div>
+      <textarea class="inp" id="agentDesc" placeholder="Опиши сцену словами: кто, где, что делает, куда летит камера. Например: кот-рыцарь идёт на дракона по мосту, ночь, камера летит низко сбоку и поднимается к финалу."></textarea>
+      <div class="photo" id="photoRow" style="display:none">
+        <div class="thumb" id="photoThumb"></div>
+        <span class="nm" id="photoName"></span>
+        <button type="button" class="x" id="photoX" title="убрать">✕</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none"/>
+      <div class="btns" style="margin-top:8px;grid-template-columns:1fr 1fr">
+        <button type="button" class="tbtn" id="bPhoto">📎 Фото</button>
+        <button type="button" class="tbtn" id="bAgentClear">✕ Очистить</button>
+      </div>
+      <button type="button" class="bld" id="bAgent">🤖 Построить сцену</button>
+      <div class="hint">Модель Sonnet 5.5 вернёт расстановку фигур и маршрут камеры. Если ответ не в тему — нажми ещё раз или уточни описание. Старая сцена сохраняется в «Отмена».</div>
+    </div>
     <div class="ph">Сцены <span class="sp"></span><button class="tbtn" id="bAddScene" style="padding:4px 9px">＋</button></div>
     <input class="inp" id="q" placeholder="Поиск сцены…"/>
     <div class="row" style="margin-top:8px">
@@ -154,7 +188,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
   </section>
 
   <aside class="panel right">
-    <div class="ph">Пульт болванки</div>
+    <div class="ph">Пульт черновика</div>
     <div class="grp"><h4>⏱ Ролик</h4>
       <div class="ctl"><label>длительность</label><input type="range" id="cDur" min="2" max="45" step="1"><output id="oDur"></output></div>
       <div class="ctl"><label>кадры/с</label><select class="inp" id="cFps"><option>12</option><option selected>24</option><option>30</option></select><output></output></div>
@@ -174,25 +208,29 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
       <div class="ctl"><label>дрейф в покое</label><input type="range" id="cDrift" min="0" max="1" step="0.05"><output id="oDrift"></output></div>
       <div class="btns"><button class="tbtn" id="bPathClear">очистить путь</button><button class="tbtn" id="bPathPop">− точка</button></div>
     </div>
-    <div class="grp"><h4>💡 Свет и атмосфера</h4>
-      <div class="ctl"><label>направление</label><input type="range" id="cLightA" min="0" max="360" step="5"><output id="oLightA"></output></div>
-      <div class="ctl"><label>сила ключа</label><input type="range" id="cLightI" min="0.2" max="4" step="0.1"><output id="oLightI"></output></div>
-      <div class="ctl"><label>туман</label><input type="range" id="cFog" min="0" max="0.09" step="0.005"><output id="oFog"></output></div>
-      <div class="ctl"><label>свечение</label><input type="range" id="cGlow" min="0" max="1" step="0.05"><output id="oGlow"></output></div>
-      <div class="ctl"><label>тема</label><select class="inp" id="cTheme"><option value="studio">серая студия</option><option value="neon">ночной неон</option><option value="clay">тёплая глина</option></select><output></output></div>
-      <div class="tgl"><span>сетка пола</span><span class="sw" id="tGrid"></span></div>
-      <div class="tgl"><span>каркас / призрак</span><span class="sw" id="tWire"></span></div>
-      <div class="tgl"><span>тени</span><span class="sw" id="tShadow"></span></div>
-      <div class="ctl"><label>качество</label><select class="inp" id="cQual"><option value="1">эконом</option><option value="1.5" selected>баланс</option><option value="2">макс</option></select><output></output></div>
-    </div>
+    <details class="coll">
+      <summary>⚙ Детали (свет, атмосфера, рендер)</summary>
+      <div class="body">
+        <div class="ctl"><label>направление</label><input type="range" id="cLightA" min="0" max="360" step="5"><output id="oLightA"></output></div>
+        <div class="ctl"><label>сила ключа</label><input type="range" id="cLightI" min="0.2" max="4" step="0.1"><output id="oLightI"></output></div>
+        <div class="ctl"><label>туман</label><input type="range" id="cFog" min="0" max="0.09" step="0.005"><output id="oFog"></output></div>
+        <div class="ctl"><label>свечение</label><input type="range" id="cGlow" min="0" max="1" step="0.05"><output id="oGlow"></output></div>
+        <div class="ctl"><label>тема</label><select class="inp" id="cTheme"><option value="studio">серая студия</option><option value="neon">ночной неон</option><option value="clay">тёплая глина</option></select><output></output></div>
+        <div class="tgl"><span>сетка пола</span><span class="sw" id="tGrid"></span></div>
+        <div class="tgl"><span>каркас / призрак</span><span class="sw" id="tWire"></span></div>
+        <div class="tgl"><span>тени</span><span class="sw" id="tShadow"></span></div>
+        <div class="ctl"><label>качество</label><select class="inp" id="cQual"><option value="1">эконом</option><option value="1.5" selected>баланс</option><option value="2">макс</option></select><output></output></div>
+      </div>
+    </details>
     <div class="btns">
       <button class="tbtn" id="bReset">↺ сброс</button>
       <button class="tbtn" id="bRand">🎲 случай</button>
     </div>
     <div class="exp" id="expBox">
-      <div class="ph" style="margin:0 0 6px">Готовая болванка</div>
+      <div class="ph" style="margin:0 0 6px">Готовый черновик</div>
       <a id="expDl" download>⬇ скачать WebM</a>
       <div class="u" id="expUrl"></div>
+      <div class="ctl" style="grid-template-columns:90px 1fr 0"><label>модель</label><select class="inp" id="cExpModel"><option value="happywan">HappyWan · до 45 с</option><option value="seedance-2-5">Seedance 2.5 · до 30 с</option><option value="seedance-2-0">Seedance 2.0 · до 15 с</option></select><output></output></div>
       <div class="btns" style="margin-top:8px"><button class="tbtn" id="bUpload">☁ на полку</button><button class="tbtn" id="bJson">📋 JSON запроса</button></div>
       <div class="hint" id="expMeta"></div>
     </div>
@@ -210,11 +248,12 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 <div class="gate" id="gate">
   <div class="box">
-    <h2>Скрытый контур</h2>
-    <p>Страница только для своих. Введи код доступа, чтобы войти в студию болванки.</p>
+    <h2>Черновик кадра</h2>
+    <p>Скрытая страница для своих. Введи код и пароль админа — оба понадобятся, чтобы агент смог дёрнуть нашу чат-модель.</p>
     <input class="inp" id="gateCode" placeholder="код" autocomplete="off"/>
+    <input class="inp" id="gateAdmin" placeholder="пароль админа" autocomplete="off" style="margin-top:10px"/>
     <div class="btns" style="margin-top:12px"><button class="tbtn pri" id="gateGo" style="grid-column:1/-1">Войти</button></div>
-    <div class="hint">Код хранится только в этом браузере. Витрина и меню этой страницы не видят.</div>
+    <div class="hint">Оба значения хранятся только в этом браузере. Витрина и меню этой страницы не видят.</div>
   </div>
 </div>
 
@@ -253,19 +292,25 @@ function undo(){var s=undoStack.pop();if(!s){toast('Отменять нечег�
 function active(){for(var i=0;i<state.scenes.length;i++)if(state.scenes[i].id===state.activeId)return state.scenes[i];return state.scenes[0];}
 var selFig=null,pathMode=false,playing=false,playT=0,recording=false,recBlob=null,recUrl=null,shelfUrl=null;
 var orbit={th:.7,ph:1.12,dist:16,tth:.7,tph:1.12,tdist:16},pan={x:0,z:0};
+var agentPhoto=null;
+var expModel='happywan';
+var MODEL_CAPS={'happywan':45,'seedance-2-5':30,'seedance-2-0':15};
 var toastT=null;
 function toast(msg,withUndo){$('toastMsg').textContent=msg;$('toastUndo').style.display=withUndo?'':'none';$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){$('toast').classList.remove('show');},4200);}
 $('toastUndo').onclick=function(){undo();$('toast').classList.remove('show');};
 
 (function(){
-  var ok=false;try{ok=localStorage.getItem('previz_access')===ACCESS;}catch(e){}
+  var ok=false;try{ok=localStorage.getItem('previz_access')===ACCESS&&!!localStorage.getItem('previz_admin');}catch(e){}
   if(ok){$('gate').style.display='none';return;}
   function tryGo(){
-    if($('gateCode').value.trim()===ACCESS){try{localStorage.setItem('previz_access',ACCESS);}catch(e){}$('gate').style.display='none';}
+    var code=$('gateCode').value.trim();
+    var pwd=$('gateAdmin').value.trim();
+    if(code===ACCESS&&pwd){try{localStorage.setItem('previz_access',ACCESS);localStorage.setItem('previz_admin',pwd);}catch(e){}$('gate').style.display='none';}
     else{$('gate').classList.add('err');setTimeout(function(){$('gate').classList.remove('err');},350);}
   }
   $('gateGo').onclick=tryGo;
-  $('gateCode').addEventListener('keydown',function(e){if(e.key==='Enter')tryGo();});
+  $('gateAdmin').addEventListener('keydown',function(e){if(e.key==='Enter')tryGo();});
+  $('gateCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('gateAdmin').focus();});
 })();
 
 var bulk={};
@@ -383,7 +428,9 @@ function renderFigChips(){
 }
 function syncControls(){
   var s=active(),p=s.params;
-  $('cDur').value=p.dur;$('oDur').textContent=p.dur+' с';
+  var cap=MODEL_CAPS[expModel]||45;
+  $('cDur').max=cap;
+  $('cDur').value=Math.min(p.dur,cap);$('oDur').textContent=p.dur+' с';
   $('cFps').value=p.fps;$('cEase').value=p.ease;
   $('cCamH').value=p.camH;$('oCamH').textContent=p.camH.toFixed(1);
   $('cSpread').value=p.spread;$('oSpread').textContent=p.spread.toFixed(1);
@@ -401,6 +448,90 @@ function syncControls(){
   $('tTime').textContent=playT.toFixed(1)+' / '+p.dur+' с';
 }
 function syncAll(){renderScenes();renderViews();renderFigChips();syncControls();markDirty();}
+
+/* --- агент «Режиссёр построит сцену» --- */
+function applySchema(s){
+  var sc=active();
+  if(s&&typeof s.name==='string'&&s.name.trim())sc.name=s.name.trim().slice(0,48);
+  if(Array.isArray(s.figures)&&s.figures.length){
+    sc.figures=s.figures.slice(0,12).map(function(f){
+      return fig(+f.x||0,+f.z||0,clamp(+f.h||1.8,0.6,4),clamp(+f.r||0.4,0.2,1.6),
+        (['capsule','box','sphere'].indexOf(f.kind)>=0)?f.kind:'capsule',
+        +f.rot||0);
+    });
+    selFig=sc.figures[0]?sc.figures[0].id:null;
+  }
+  if(Array.isArray(s.path)&&s.path.length){
+    sc.path=s.path.slice(0,8).map(function(p){return {x:+p.x||0,z:+p.z||0};});
+  }
+  if(typeof s.dur==='number'){
+    var cap=MODEL_CAPS[expModel]||45;
+    sc.params.dur=clamp(Math.round(s.dur),2,cap);
+  }
+  if(s&&typeof s.params==='object'&&s.params){
+    var p=sc.params;
+    if(typeof s.params.camH==='number')p.camH=clamp(+s.params.camH,0.5,8);
+    if(typeof s.params.spread==='number')p.spread=clamp(+s.params.spread,2,24);
+    if(typeof s.params.lightA==='number')p.lightA=clamp(+s.params.lightA,0,360);
+    if(typeof s.params.fog==='number')p.fog=clamp(+s.params.fog,0,0.09);
+    if(typeof s.params.glow==='number')p.glow=clamp(+s.params.glow,0,1);
+    if(typeof s.params.drift==='number')p.drift=clamp(+s.params.drift,0,1);
+    if(['studio','neon','clay'].indexOf(s.params.theme)>=0)p.theme=s.params.theme;
+  }
+}
+$('bPhoto').onclick=function(){ $('photoInput').click(); };
+$('photoX').onclick=function(){ agentPhoto=null; $('photoRow').style.display='none'; $('photoInput').value=''; };
+$('bAgentClear').onclick=function(){ $('agentDesc').value=''; agentPhoto=null; $('photoRow').style.display='none'; $('photoInput').value=''; $('agentDesc').focus(); };
+$('photoInput').onchange=function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  if(f.size>10*1024*1024){ toast('Фото больше 10 МБ — выбери поменьше'); this.value=''; return; }
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=800,w=img.width,h=img.height;
+      if(w>max||h>max){var k=Math.min(max/w,max/h);w=Math.round(w*k);h=Math.round(h*k);}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      agentPhoto=c.toDataURL('image/jpeg',0.85);
+      $('photoThumb').style.backgroundImage='url('+agentPhoto+')';
+      $('photoName').textContent=f.name.length>24?f.name.slice(0,22)+'…':f.name;
+      $('photoRow').style.display='flex';
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('bAgent').onclick=function(){
+  var desc=$('agentDesc').value.trim();
+  if(!desc){ toast('Опиши сцену словами — хотя бы одно предложение'); return; }
+  var pwd='';try{pwd=localStorage.getItem('previz_admin')||'';}catch(e){}
+  if(!pwd){ toast('Пароль админа не сохранён — перезайди на страницу и введи его в гейте'); return; }
+  $('bAgent').disabled=true; $('bAgent').textContent='🤖 Строим сцену…';
+  var sysInstr='Ты — режиссёр черновых кадров для Ёшкиного кота. По описанию пользователя собери серую 3D-сцену: расставь фигуры (капсулы, бруски, шары) и проложи путь камеры через точки на полу. Верни ТОЛЬКО JSON без пояснений, без markdown-ограждений, без комментариев.\n'
+    +'Схема строго: {"name":"короткое имя до 48 символов","figures":[{"x":число,"z":число,"h":рост_от_0.6_до_4,"r":ширина_от_0.2_до_1.6,"kind":"capsule|box|sphere","rot":градусы_0_360}, ...],"path":[{"x":число,"z":число}, ...],"dur":секунды_от_5_до_45,"params":{"camH":высота_камеры_от_0.5_до_8,"spread":размах_от_2_до_24,"lightA":угол_света_0_360,"fog":туман_0_0.09,"glow":свечение_0_1,"drift":дрейф_0_1,"theme":"studio|neon|clay"}}\n'
+    +'Ограничения: до 12 фигур, от 3 до 8 точек пути. Сцена в координатах: центр (0,0), разумный разброс x/z от -10 до +10. Камера летит по path от первой точки к последней. Если в описании есть интерьер — используй тему studio, неон и ночь — neon, тёплая/вечерняя атмосфера — clay. Если приложено фото — ориентируйся на его композицию и настроение.\n'
+    +'ОПИСАНИЕ СЦЕНЫ: '+desc;
+  var content=[{type:'text',text:sysInstr}];
+  if(agentPhoto) content.push({type:'image_url',image_url:{url:agentPhoto}});
+  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-5-5',messages:[{role:'user',content:content}],adminPassword:pwd})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      $('bAgent').disabled=false; $('bAgent').textContent='🤖 Построить сцену';
+      if(d.error){ toast('Чат ответил: '+d.error); return; }
+      var reply=String(d.reply||'');
+      var m=reply.match(/\{[\s\S]*\}/);
+      if(!m){ toast('Модель не вернула схему. Попробуй ещё раз или уточни описание.'); return; }
+      var schema;
+      try{ schema=JSON.parse(m[0]); }catch(e){ toast('Схема битая: '+e.message); return; }
+      pushUndo();
+      applySchema(schema);
+      syncAll(); persist();
+      toast('Сцена построена: '+(schema.name||'без имени'),true);
+    })
+    .catch(function(e){ $('bAgent').disabled=false; $('bAgent').textContent='🤖 Построить сцену'; toast('Связь не прошла: '+(e.message||e)); });
+};
 
 function ease(t){var p=active().params;return p.ease==='io'?(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2):t;}
 $('bPlay').onclick=function(){playing=!playing;if(playing&&playT>=active().params.dur)playT=0;this.textContent=playing?'❚❚':'▶';};
@@ -422,27 +553,41 @@ $('bRec').onclick=function(){
     recUrl=URL.createObjectURL(recBlob);shelfUrl=null;
     $('expDl').href=recUrl;$('expDl').download='previz-'+active().name.replace(/\s+/g,'-')+'.webm';
     $('expUrl').textContent='';$('expMeta').textContent=(recBlob.size/1048576).toFixed(2)+' МБ · '+active().params.dur+' с · '+active().params.fps+' к/с';
-    $('expBox').classList.add('show');toast('Болванка снята — скачай или клади на полку');
+    $('expBox').classList.add('show');toast('Черновик снят — скачай или клади на полку');
   };
   mediaRec.start();
   setTimeout(function(){if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();playing=false;$('bPlay').textContent='▶';},active().params.dur*1000+300);
 };
 $('bPng').onclick=function(){var a=document.createElement('a');a.href=$('gl').toDataURL('image/png');a.download='previz-frame.png';a.click();toast('Кадр сохранён');};
+$('cExpModel').onchange=function(){
+  expModel=this.value;
+  var cap=MODEL_CAPS[expModel]||45;
+  var s=active();
+  if(s.params.dur>cap){ s.params.dur=cap; syncControls(); markDirty(); persist(); toast('Длительность подрезана до '+cap+' с под '+this.options[this.selectedIndex].textContent); }
+  else toast('Модель экспорта: '+this.options[this.selectedIndex].textContent);
+};
 $('bUpload').onclick=function(){
-  if(!recBlob){toast('Сначала сними болванку');return;}
+  if(!recBlob){toast('Сначала сними черновик');return;}
   $('bUpload').disabled=true;$('expUrl').textContent='Кладём на полку…';
   fetch('/api/upload?put=1&name='+encodeURIComponent('previz-'+Date.now()+'.webm')+'&type=video/webm',{method:'POST',headers:{'Content-Type':'video/webm'},body:recBlob})
     .then(function(r){return r.json();}).then(function(d){
       $('bUpload').disabled=false;
       if(d.error)throw new Error(d.error);
-      shelfUrl=d.url;$('expUrl').textContent=d.url;toast('Болванка на полке — ссылка готова');
+      shelfUrl=d.url;$('expUrl').textContent=d.url;toast('Черновик на полке — ссылка готова');
     }).catch(function(e){$('bUpload').disabled=false;$('expUrl').textContent='Полка не ответила: '+e.message+' — скачай файл вручную';});
 };
 $('bJson').onclick=function(){
   var s=active();
-  var req={model:'happywan',input:{prompt:s.prompt||s.name,media:shelfUrl?[{type:'reference_video',url:shelfUrl}]:[]},parameters:{reference_task_type:'reference',resolution:'480P',ratio:'16:9',duration:Math.round(s.params.dur),audio:false}};
+  var req;
+  if(expModel==='happywan'){
+    req={model:'happywan',input:{prompt:s.prompt||s.name,media:shelfUrl?[{type:'reference_video',url:shelfUrl}]:[]},
+      parameters:{reference_task_type:'reference',resolution:'480P',ratio:'16:9',duration:Math.round(s.params.dur),audio:false}};
+  }else{
+    req={model:expModel,input:{prompt:s.prompt||s.name,media:shelfUrl?[{type:'reference_video',url:shelfUrl}]:[]},
+      parameters:{resolution:'480P',ratio:'16:9',duration:Math.round(Math.min(s.params.dur,MODEL_CAPS[expModel]))}};
+  }
   var txt=JSON.stringify(req,null,2);
-  function done(){toast(shelfUrl?'JSON скопирован — вставляй в песочницу Ranvik':'JSON скопирован, но ссылки полки нет — сначала «на полку»');}
+  function done(){toast(shelfUrl?'JSON скопирован — вставляй в песочницу':'JSON скопирован, но ссылки полки нет — сначала «на полку»');}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){fallback();});
   else fallback();
   function fallback(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('Не удалось скопировать');}ta.remove();}
