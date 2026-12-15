@@ -1,13 +1,39 @@
-/* Доктор ленты (Фёдор 3): осиротевшие плитки «в работе» после перезагрузки.
-   Режим разработчика: доводит прерванную генерацию до конца (повтор запроса, полка, замер).
-   Обычный посетитель: мёртвые плитки убираются с честным сообщением.
-   Чужие файлы не правит: использует глобальные функции страницы (tape, renderTape, persistUrl...). */
+/* Доктор ленты (Фёдор 3), v3.
+   1) Чинит невидимое окошко одобрения траты на странице картинок: возвращает .approve
+      position:fixed поверх композера (после чисток 15.12 окошко открывалось, но рисовалось
+      под композером — клик уходил в пустоту и у посетителей, и в режиме разработчика).
+   2) Осиротевшие плитки «в работе»: в режиме разработчика один раз доводятся до конца,
+      при ошибке причина в консоль и тост, плитка остаётся; у посетителя убираются с сообщением.
+   Чужие файлы не правит: стиль добавляется в head страницы, используются глобальные функции страницы. */
 (function () {
+  // --- починка окошка одобрения (для всех режимов, до любых проверок) ---
+  if (!document.getElementById('ykFixApprove')) {
+    var st = document.createElement('style');
+    st.id = 'ykFixApprove';
+    st.textContent =
+      '.approve{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:132px;z-index:60;' +
+      'width:min(560px,94vw);background:rgba(14,18,16,.97);border:1px solid #232b16;border-radius:16px;' +
+      'padding:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.55)}' +
+      '.approve.open{display:block}' +
+      '.approve .at{font-size:13px;color:#cfd6c0;margin-bottom:10px}' +
+      '.approve .at b{color:#A3E635}' +
+      '.approve .ab{display:flex;gap:8px;flex-wrap:wrap}' +
+      '.approve .ab button{padding:9px 14px;border-radius:10px;border:1px solid #232b16;background:#0e1210;color:#cfd6c0;font-size:12px;cursor:pointer}' +
+      '.approve .ab button.go{background:#A3E635;color:#0b0e09;border-color:#A3E635;font-weight:700}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function log(msg) {
+    console.log('[doctor] ' + msg);
+    try { localStorage.setItem('yk_doctor_last', new Date().toISOString() + ' ' + msg); } catch (e) {}
+    (window.__doctorLog = window.__doctorLog || []).push(msg);
+  }
   try { if (sessionStorage.getItem('yk_doctor_ran')) return; sessionStorage.setItem('yk_doctor_ran', '1'); } catch (e) {}
-  function ready(fn) { setTimeout(fn, 1200); }
   function notice(msg) { if (typeof window.showToast === 'function') window.showToast(msg); }
   function saveTapeSafe() { if (typeof window.saveTape === 'function') window.saveTape(); }
   function renderSafe() { if (typeof window.renderTape === 'function') window.renderTape(); }
+  function triedIds() { try { return JSON.parse(localStorage.getItem('yk_doctor_tried') || '[]'); } catch (e) { return []; } }
+  function markTried(id) { var l = triedIds(); l.push(id); localStorage.setItem('yk_doctor_tried', JSON.stringify(l.slice(-40))); }
 
   function cleanAvatar() {
     try {
@@ -17,8 +43,9 @@
       if (!dead.length) return;
       list = list.filter(function (t) { return t.status !== 'gen'; });
       localStorage.setItem(key, JSON.stringify(list));
-      notice('Прерванная попытка аватара убрана из стены — запусти заново, черновик сохранён.');
-    } catch (e) {}
+      log('аватар: убрано прерванных плиток: ' + dead.length);
+      notice('Прерванная попытка аватара убрана из стены — черновик сохранён.');
+    } catch (e) { log('аватар: ошибка уборки ' + e.message); }
   }
 
   function toDataUrl(u) {
@@ -27,6 +54,8 @@
   }
 
   function resumeOwner(t) {
+    markTried(t.id);
+    log('довожу плитку ' + t.id + ' модель ' + t.model);
     var payload = {
       service: 'text2image',
       prompt: (typeof window.buildPrompt === 'function') ? window.buildPrompt(t.prompt || '') : (t.prompt || ''),
@@ -34,9 +63,10 @@
       resolution: '1K', thinking: 'medium'
     };
     var parent = t.parent && typeof window.find === 'function' ? window.find(t.parent) : null;
-    var refP = parent && parent.url ? toDataUrl(parent.url).catch(function () { return null; }) : Promise.resolve(null);
+    var refP = parent && parent.url ? toDataUrl(parent.url).catch(function (e) { log('референс не читается: ' + e.message); return null; }) : Promise.resolve(null);
     refP.then(function (ref) {
       if (ref) payload.refImage = ref;
+      log('запрос генерации для плитки ' + t.id);
       return fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) throw new Error(d.error);
@@ -52,36 +82,32 @@
         }
         if (window.genProg) delete window.genProg[t.id];
         saveTapeSafe(); renderSafe();
+        log('плитка ' + t.id + ' доведена до конца');
         notice('Прерванная генерация доведена до конца: работа в стене ✅');
       });
     }).catch(function (e) {
-      var i = window.tape.indexOf(t);
-      if (i !== -1) window.tape.splice(i, 1);
-      if (window.genProg) delete window.genProg[t.id];
-      saveTapeSafe(); renderSafe();
-      notice('Прерванную попытку убрать не удалось довести: ' + e.message);
+      log('плитка ' + t.id + ' НЕ доведена: ' + e.message + ' — плитка остаётся в ленте');
+      notice('Довести прерванную генерацию не вышло: ' + e.message + ' — плитка осталась, причина в консоли.');
     });
   }
 
-  ready(function () {
+  setTimeout(function () {
     cleanAvatar();
-    if (!Array.isArray(window.tape)) return;
-    var orphans = window.tape.filter(function (t) { return t.status === 'gen'; });
-    if (!orphans.length) return;
+    if (!Array.isArray(window.tape)) { log('лента не найдена, выход'); return; }
+    var tried = triedIds();
+    var orphans = window.tape.filter(function (t) { return t.status === 'gen' && tried.indexOf(t.id) === -1; });
+    if (!orphans.length) { log('осиротевших плиток нет'); return; }
+    log('найдено осиротевших плиток: ' + orphans.length + ', режим разработчика: ' + !!window.__ykDev);
     if (window.__ykDev && typeof window.persistUrl === 'function' && typeof window.measureRatio === 'function') {
       resumeOwner(orphans[0]);
-      for (var i = 1; i < orphans.length; i++) {
-        var j = window.tape.indexOf(orphans[i]);
-        if (j !== -1) window.tape.splice(j, 1);
-      }
-      saveTapeSafe(); renderSafe();
     } else {
       for (var k = 0; k < orphans.length; k++) {
         var idx = window.tape.indexOf(orphans[k]);
         if (idx !== -1) window.tape.splice(idx, 1);
       }
       saveTapeSafe(); renderSafe();
+      log('посетитель: убрано плиток ' + orphans.length);
       notice('Прерванные генерации убраны из стены — запусти заново, черновик сохранён.');
     }
-  });
+  }, 1200);
 })();
