@@ -1,7 +1,7 @@
-/* Доктор ленты (Фёдор 3), v3.
+/* Доктор ленты (Фёдор 3), v3.1.
    1) Чинит невидимое окошко одобрения траты на странице картинок: возвращает .approve
-      position:fixed поверх композера (после чисток 15.12 окошко открывалось, но рисовалось
-      под композером — клик уходил в пустоту и у посетителей, и в режиме разработчика).
+      position:fixed и display:block при .open, поднимает z-index выше композера
+      (после чисток 15.12 правило .approve.open потерялось, окошко открывалось невидимым).
    2) Осиротевшие плитки «в работе»: в режиме разработчика один раз доводятся до конца,
       при ошибке причина в консоль и тост, плитка остаётся; у посетителя убираются с сообщением.
    Чужие файлы не правит: стиль добавляется в head страницы, используются глобальные функции страницы. */
@@ -11,9 +11,9 @@
     var st = document.createElement('style');
     st.id = 'ykFixApprove';
     st.textContent =
-      '.approve{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:132px;z-index:60;' +
-      'width:min(560px,94vw);background:rgba(14,18,16,.97);border:1px solid #232b16;border-radius:16px;' +
-      'padding:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.55)}' +
+      '.approve{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:140px;z-index:200;' +
+      'width:min(560px,94vw);background:rgba(14,18,16,.98);border:1px solid #232b16;border-radius:16px;' +
+      'padding:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.65)}' +
       '.approve.open{display:block}' +
       '.approve .at{font-size:13px;color:#cfd6c0;margin-bottom:10px}' +
       '.approve .at b{color:#A3E635}' +
