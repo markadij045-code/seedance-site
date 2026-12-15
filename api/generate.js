@@ -21,12 +21,6 @@ const MODELS = {
   'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5', provider: 'cometapi' }
 };
 
-// === TTS ГОЛОСА: Gemini нативно (OpenAI tts-1 на CometAPI отдаёт 503) ===
-const TTS_VOICES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
-const GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
-const GEMINI_VOICE_MAP = { alloy: 'Kore', echo: 'Puck', fable: 'Charon', onyx: 'Fenrir', nova: 'Aoede', shimmer: 'Leda' };
-const MAX_TEXT_CHARS = 480;
-
 // === МОДЕЛИ КАРТИНОК ===
 const GEMINI_IMAGE_MODELS = {
   'nano-banana': 'gemini-3.1-flash-image-preview',
@@ -220,8 +214,7 @@ export default async function handler(req, res) {
     text2video: {},
     animate: { image: true },
     toon: { image: true },
-    cartoon: { image: true },
-    avatar: { image: true, audio: true }
+    cartoon: { image: true }
   };
 
   const needs = NEEDS[service];
@@ -234,11 +227,7 @@ export default async function handler(req, res) {
   let seconds = parseInt(body.seconds, 10);
   let expectedPrice;
 
-  if (service === 'avatar') {
-    expectedPrice = 499;
-    if (!seconds || seconds < 1) seconds = 1;
-    if (seconds > 30) seconds = 30;
-  } else if (service === 'text2video') {
+  if (service === 'text2video') {
     if (!seconds || seconds < 5) seconds = 5;
     if (seconds > selectedModel.maxDuration) seconds = selectedModel.maxDuration;
     expectedPrice = selectedModel.basePrice + (seconds - 5) * selectedModel.perSecond + surcharge;
@@ -279,7 +268,7 @@ export default async function handler(req, res) {
   const rec = paymentId ? (ledger.payments[paymentId] || null) : null;
 
   if (!isAdmin && paymentId) {
-    const TASK_SERVICES = { text2video: true, animate: true, avatar: true };
+    const TASK_SERVICES = { text2video: true, animate: true };
     if (TASK_SERVICES[service] && rec && rec.taskId) {
       return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
     }
@@ -315,49 +304,9 @@ export default async function handler(req, res) {
   }
 
   if (needs.audio) {
-    const isAvatarWithText = service === 'avatar' && voiceMode === 'text';
-    if (!isAvatarWithText) {
-      if (!body.audio) return res.status(400).json({ error: 'Нужно загрузить аудио' });
-      aud = await resolveMedia(body.audio, 'audio');
-      if (aud.error) return res.status(400).json({ error: aud.error });
-    }
-  }
-
-  if (service === 'avatar' && voiceMode === 'text') {
-    if (!voiceText) return res.status(400).json({ error: 'Нужен текст для озвучки' });
-    if (voiceText.length > MAX_TEXT_CHARS) {
-      return res.status(400).json({ error: 'Текст длиннее ' + MAX_TEXT_CHARS + ' символов — сократи до 30 секунд речи' });
-    }
-    if (TTS_VOICES.indexOf(voicePick) === -1) {
-      return res.status(400).json({ error: 'Неизвестный голос. Доступны: ' + TTS_VOICES.join(', ') });
-    }
-    try {
-      const ttsRes = await fetch('https://api.cometapi.com/v1beta/models/' + GEMINI_TTS_MODEL + ':generateContent', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: 'Say naturally: ' + voiceText }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_VOICE_MAP[voicePick] || 'Kore' } } }
-          }
-        })
-      });
-      const td = await ttsRes.json();
-      if (!ttsRes.ok) {
-        return failPaid(res, 502, 'Не удалось озвучить текст: ' + ((td && td.error && td.error.message) || 'ошибка API'), paymentId, isAdmin);
-      }
-      const parts = td.candidates && td.candidates[0] && td.candidates[0].content && td.candidates[0].content.parts;
-      let inline = null;
-      if (parts) for (let i = 0; i < parts.length; i++) if (parts[i].inlineData && parts[i].inlineData.data) { inline = parts[i].inlineData; break; }
-      if (!inline) return failPaid(res, 502, 'Не удалось озвучить текст: пустой ответ', paymentId, isAdmin);
-      const audioBuf = Buffer.from(inline.data, 'base64');
-      if (audioBuf.length < 500) return failPaid(res, 502, 'Не удалось озвучить текст: пустой ответ', paymentId, isAdmin);
-      aud = { mime: inline.mimeType || 'audio/wav', buffer: audioBuf };
-    } catch (e) {
-      return failPaid(res, 502, 'Не удалось озвучить текст: ' + (e && e.message ? e.message : 'сетевая ошибка'), paymentId, isAdmin);
-    }
-    seconds = 30;
+    if (!body.audio) return res.status(400).json({ error: 'Нужно загрузить аудио' });
+    aud = await resolveMedia(body.audio, 'audio');
+    if (aud.error) return res.status(400).json({ error: aud.error });
   }
 
   var refs = [];
@@ -482,51 +431,6 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       }
       if (!finalImage) return failPaid(res, 502, 'Не удалось создать арт, попробуйте ещё раз', paymentId, isAdmin);
       return res.json({ image: finalImage.data, mime: finalImage.mimeType || 'image/png' });
-    }
-
-    // === АВАТАР: Ranvik kling-avatar-20 ===
-    if (service === 'avatar') {
-      const rk = process.env.RANVIK_KEY;
-      if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для аватара', paymentId, isAdmin);
-      const ts = Date.now();
-      let imgUrl, audUrl;
-      try {
-        imgUrl = await shelfPut(img.buffer, img.mime, 'avatar-img-' + ts + '.jpg');
-        audUrl = await shelfPut(aud.buffer, aud.mime, 'avatar-aud-' + ts + '.wav');
-      } catch (e) {
-        return failPaid(res, 502, 'Не удалось подготовить файлы аватара: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
-      }
-      const rr = await fetch(RANVIK_BASE + '/v1/videos/generations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rk },
-        body: JSON.stringify({
-          model: 'kling-avatar-20',
-          positivePrompt: prompt || 'The character on the image speaks naturally with living facial expressions and gentle head movements',
-          numberResults: 1,
-          outputFormat: 'MP4',
-          outputQuality: 95,
-          inputs: { image: imgUrl, audio: audUrl },
-          safety: { checkContent: false }
-        })
-      });
-      const rd = await rr.json().catch(function () { return null; });
-      if (!rr.ok || !rd || !rd.id) {
-        const em = (rd && rd.error && (rd.error.message || rd.error)) || ('HTTP ' + rr.status);
-        return failPaid(res, 502, 'Аватар не создан: ' + em, paymentId, isAdmin);
-      }
-      if (!isAdmin && paymentId) {
-        const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
-        r2.taskId = String(rd.id);
-        r2.service = service;
-        r2.provider = 'ranvik';
-        r2.seconds = seconds;
-        r2.voiceMode = voiceMode;
-        if (voiceMode === 'text') { r2.voice = voicePick; r2.textLen = voiceText.length; }
-        if (paidAmount !== null) r2.amount = paidAmount;
-        r2.createdAt = Date.now();
-        await writeLedger(ledger);
-      }
-      return res.json({ taskId: String(rd.id), provider: 'ranvik', upscale: false });
     }
 
     // === HAPPYWAN: Ranvik happywan, размеры парами width×height, до 45 сек, родные 1080p ===
