@@ -80,7 +80,6 @@
   if(path.indexOf('gen.html')!==-1)key='create';
   else if(path.indexOf('images')!==-1)key='images';
   else if(path.indexOf('photo')!==-1)key='photo';
-  else if(path.indexOf('avatar')!==-1)key='avatar';
   else if(path.indexOf('music')!==-1)key='music';
   else if(path.indexOf('chat')!==-1)key='chat';
   else if(path==='/')key='home';
@@ -88,7 +87,7 @@
 
   var PAYRE=/Оплатить|Создать видео|Сгенерировать|Оживить картинку|Запустить генерацию|Создать песню/;
 
-  var GUIDE_ANCHOR = {create:'video', avatar:'avatar'};
+  var GUIDE_ANCHOR = {create:'video'};
 
   var PHOTONOTE='📸 <b>Про фото и видео:</b> загружай только свои материалы или с согласия владельца. Нейросеть проверяет контент по правилам безопасности и может отклонить его (знаменитости, чужие фото, насилие, 18+). Тогда заказ не выполняется, а мышки возвращаются сразу.';
 
@@ -97,7 +96,6 @@
     images:{t:'Генератор изображений',s:['Опиши картинку словами: кто или что в кадре, стиль, свет, настроение.','Чипом ⚙ выбери модель: шесть школ рисования, цена от 5 до 19 🐭 за картинку.','Чипом 🖼 выбери количество: 1, 2 или пакет 4 — четвёртая картинка в подарок.','Чипом 📱 выбери пропорции: 1:1, 16:9, 9:16, 4:3, 3:4.','Оплати — картинки появятся через минуту. Готовую можно кнопкой 「🎬 в референсы」 отправить в 「Создать видео」.']},
     home:{t:'Главная страница',s:['Нажми «Поехали?» — откроется витрина всех услуг.','Выбери карточку услуги — попадёшь на её страницу.','Дальше подсказки будут на самой странице услуги.']},
     photo:{t:'Оживи картинку',s:['Услуга объединена с «Создать видео»: загрузи изображение и опиши сцену.']},
-    avatar:{t:'Говорящий аватар',s:['Выбери ведущего — пресет-иллюстрацию (Алина, Макс, Ева или кот Барсик) — или загрузи своё фото, лицо крупно.','Выбери озвучку: своё аудио (MP3/WAV, до 30 сек). Озвучка текстом с выбором голоса откроется после запуска.','Выбери формат видео: 9:16, 16:9 или 1:1.','Оплати — Kling Avatar оживит лицо за 1–5 минут: длина видео равна длине озвучки.']},
     music:{t:'Музыка',s:['Опиши песню словами: о чём она, какое настроение, кто поёт — нейросеть сама напишет текст и споёт.','Или переключись в режим 「Спой мой текст」 и вставь свои куплеты и припев.','В режиме 「мой текст」 выбери длину до 240 секунд — хватит на полноценную песню с бриджем.','Полем стиля задай жанр и инструменты: рок, поп, акустика — что чувствуешь. Галочка 「только музыка」 уберёт голос.','Цена 30 🐭 за генерацию, в ней сразу два варианта трека. Оплати — через минуту-две слушай и скачивай из стены.']},
     chat:{t:'Чат с моделями',s:['Выбери семью моделей: Claude, GPT или Qwen.','В каждой семье две модели: средняя для повседневных вопросов, сильная для сложных задач.','Напиши вопрос или попроси промт / сценарий — ответ за секунды.','Диалоги сохраняются в стену — возвращайся к любому из них.']}
   };
@@ -108,7 +106,6 @@
     ['А если результат не пришёл из-за сбоя?','Мышки возвращаются сразу, автоматически. Если что-то пошло не так — напиши в MAX (ссылка внизу страницы), проверим и починим.'],
     ['А если нейросеть отклонила контент?','Мышки возвращаются сразу на твой баланс. Подробности — в оферте и политике ИИ-контента.'],
     ['Можно фото с людьми?','Да, если у тебя есть согласие человека — это прописано в оферте. Защита от дипфейков встроена в сам движок: он отличает честные сцены от подделок и отказывается снимать вторые. Нам не нужно ничего запрещать руками — движок следит за этим сам.'],
-    ['Кто такие ведущие-пресеты?','Алина, Макс, Ева и кот Барсик — иллюстрации-заглушки, чтобы попробовать аватар без своего фото. Их можно использовать свободно. После запуска добавим ИИ-ведущих и озвучку текстом.'],
     ['Зачем регистрация?','Аккаунт хранит твоих ведущих аватара и историю заказов на всех устройствах. Войти можно почтой с паролем или одним кликом через Яндекс ID.'],
     ['Как попасть в Витрину работ?','У готового результата нажми 「⋯」 → 「Опубликовать」, подтверди согласие на публикацию — работа появится в Витрине. Снять её можно в любой момент.']
   ];
@@ -156,7 +153,7 @@
   +'#hwInline{display:block;width:100%;margin-top:10px;padding:10px;border-radius:999px;border:1px solid rgba(163,230,53,.4);background:rgba(163,230,53,.08);color:#A3E635;font-size:.9rem;cursor:pointer}'
   +'.launchBadge{margin:10px 0 0;padding:10px 14px;background:rgba(255,140,0,.12);border:1px solid rgba(255,140,0,.4);border-radius:12px;color:#ffb066;font-size:.9rem;text-align:center;line-height:1.5}'
   +'.menu a.hwActive{color:#fff!important;font-weight:600;position:relative}'
-  +'.menu a.hwActive::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;width:5px;height:5px;border-radius:50%;;background:#A3E635}'
+  +'.menu a.hwActive::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-7px;width:5px;height:5px;border-radius:50%;background:#A3E635}'
   +'.links a.hwActive{color:#fff!important}'
   +'.sidebar a.hwActive{color:#A3E635!important}'
   +'.hwDrop{position:relative;display:inline-block}'
@@ -212,7 +209,7 @@
       +'<video class="hwWelVideo" src="/cat-dance.mp4.mp4" autoplay muted loop playsinline preload="metadata"></video>'
       +'<h2>🎬 Мурзик уже танцует</h2>'
       +'<p>Ёшкин кот снимает видео и рисует картинки по твоим словам: коты, мемы, говорящие аватары. Выбери услугу — и поехали.</p>'
-      +'<div class="gift">🔥 Хиты: 「Музыка」 и 「Аватар」 — песня по твоим словам и ведущий, который говорит твоим голосом</div>'
+      +'<div class="gift">🔥 Хиты: 「Музыка」 — песня по твоим словам</div>'
       +'<button id="hwWelGo">Поехали?</button>';
     wb.querySelector('#hwWelClose').onclick=closeWelcomeGlobal;
     wb.querySelector('#hwWelGo').onclick=closeWelcomeGlobal;
@@ -235,7 +232,7 @@
   }
   fixFooter();
 
-  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Аватар'],['/music.html','Музыка'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
+  var ORDER=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/music.html','Музыка'],['/chat.html','Чат'],['/help.html','Помощь'],['/pro-studio.html','PRO-студия']];
 
   function ensureOrder(container,withPro){
     if(!container)return;
@@ -284,7 +281,7 @@
   function ensureRail(){
     var rail=document.querySelector('.rail');
     if(!rail)return;
-    var dead=rail.querySelectorAll('a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"]');
+    var dead=rail.querySelectorAll('a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/avatar.html"]');
     for(var dr=0;dr<dead.length;dr++){if(dead[dr].parentNode)dead[dr].parentNode.removeChild(dead[dr]);}
     if(!rail.querySelector('a[href="/images.html"]')){
       var gen=rail.querySelector('a[href="/gen.html"]');
@@ -296,7 +293,7 @@
       else{ rail.insertBefore(a,rail.firstChild); }
     }
     if(!rail.querySelector('a[href="/chat.html"]')){
-      var av=rail.querySelector('a[href="/avatar.html"]');
+      var av=rail.querySelector('a[href="/images.html"]');
       var rspacer=rail.querySelector('.rspacer');
       var b=document.createElement('a');
       b.href='/chat.html';
@@ -317,8 +314,8 @@
       else if(rspacer2){ rail.insertBefore(c,rspacer2); }
       else{ rail.appendChild(c); }
     }
-    // Канонический порядок рельсы на всех страницах: видео → картинки → аватар → чат → музыка
-    var rorder=['/gen.html','/images.html','/avatar.html','/chat.html','/music.html'];
+    // Канонический порядок рельсы на всех страницах: видео → картинки → чат → музыка
+    var rorder=['/gen.html','/images.html','/chat.html','/music.html'];
     var sp=rail.querySelector('.rspacer');
     for(var ro=0;ro<rorder.length;ro++){
       var rn=rail.querySelector('a[href="'+rorder[ro]+'"]');
@@ -344,7 +341,7 @@
       if(href==='/'&&txt.indexOf('Генерация')!==-1){
         a.textContent=a.textContent.replace('Генерация','Главная');
       }
-      if(href==='/photo.html'||href==='/cartoon.html'||href==='/voice.html'){
+      if(href==='/photo.html'||href==='/cartoon.html'||href==='/voice.html'||href==='/avatar.html'){
         if(a.parentNode)a.parentNode.removeChild(a);
         continue;
       }
@@ -357,7 +354,7 @@
     var menu=document.querySelector('.menu');
     if(menu&&!menu.querySelector('.hwDrop')){
       var dd=document.createElement('div');dd.className='hwDrop';
-      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/avatar.html','Говорящий аватар'],['/music.html','Музыка'],['/chat.html','Чат с моделями']];
+      var items=[['/gen.html','Создать видео'],['/images.html','Генератор изображений'],['/music.html','Музыка'],['/chat.html','Чат с моделями']];
       var ih='';
       for(var q=0;q<items.length;q++){ih+='<a href="'+items[q][0]+'">'+items[q][1]+'</a>';}
       dd.innerHTML='<button type="button" class="hwDropBtn">Услуги ▾</button><div class="hwDropMenu">'+ih+'</div>';
@@ -365,7 +362,7 @@
       dd.querySelector('.hwDropBtn').onclick=function(ev){ev.stopPropagation();dd.classList.toggle('open');};
       document.addEventListener('click',function(){dd.classList.remove('open');});
     }
-    var svc={'/gen.html':1,'/images.html':1,'/avatar.html':1,'/music.html':1,'/chat.html':1};
+    var svc={'/gen.html':1,'/images.html':1,'/music.html':1,'/chat.html':1};
     if(svc[path]){
       var db2=document.querySelector('.hwDropBtn');if(db2)db2.classList.add('hwActive');
       var da2=document.querySelector('.hwDropMenu a[href="'+path+'"]');if(da2)da2.classList.add('hwActive');
@@ -389,7 +386,7 @@
     ensureOrder(document.querySelector('.links'),false);
     var sb=document.querySelector('.sidebar');
     if(sb){
-      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/avatar.html','🗣 Говорящий аватар'],['/music.html','🎵 Музыка'],['/chat.html','💬 Чат с моделями'],['/examples.html','Витрина'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
+      var slist=[['/gen.html','📝 Создать видео'],['/images.html','🖼 Генератор изображений'],['/music.html','🎵 Музыка'],['/chat.html','💬 Чат с моделями'],['/examples.html','Витрина'],['/help.html','Помощь'],['/pro-studio.html','🎛 PRO-студия']];
       for(var s2=0;s2<slist.length;s2++){
         if(!sb.querySelector('a[href="'+slist[s2][0]+'"]')){
           var sa=document.createElement('a');sa.href=slist[s2][0];sa.textContent=slist[s2][1];
@@ -397,8 +394,8 @@
           sb.appendChild(sa);
         }
       }
-      // Канонический порядок сервисов в сайдбаре: видео → картинки → аватар → чат → музыка
-      var sorder=['/gen.html','/images.html','/avatar.html','/chat.html','/music.html'];
+      // Канонический порядок сервисов в сайдбаре: видео → картинки → чат → музыка
+      var sorder=['/gen.html','/images.html','/chat.html','/music.html'];
       var firstOther=sb.querySelector('a[href="/examples.html"]')||sb.querySelector('a[href="/help.html"]');
       for(var so=0;so<sorder.length;so++){
         var sn=sb.querySelector('a[href="'+sorder[so]+'"]');
@@ -451,8 +448,8 @@
   }
   attachSoon();
 
-  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/avatar.html':'Говорящий аватар','/music.html':'Музыка','/chat.html':'Чат с моделями'};
-  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/avatar.html':'Фото + озвучка = ведущий, который говорит твоими словами','/music.html':'Опиши песню словами или вставь свой текст — Suno споёт два варианта за минуту-две','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
+  var NAMES={'/gen.html':'Создать видео','/images.html':'Генератор изображений','/music.html':'Музыка','/chat.html':'Чат с моделями'};
+  var SUBS={'/gen.html':'Опиши сцену словами и загрузи референсы — нейросеть снимет ролик за 1–5 минут','/images.html':'Опиши картинку словами — шесть моделей нарисуют её за минуту','/music.html':'Опиши песню словами или вставь свой текст — Suno споёт два варианта за минуту-две','/chat.html':'Шесть моделей для промтов, сценариев и общих вопросов — выбери семью и силу'};
   if(NAMES[path]&&!document.querySelector('h1')){
     var host=document.querySelector('main')||document.querySelector('.container:not(.nav-in):not(.bar-in)')||document.body;
     var h1=document.createElement('h1');
@@ -481,182 +478,4 @@
     var trust=document.createElement('div');
     trust.id='trustBlock';
     trust.innerHTML='🔒 Официально: '+LEGAL_LINE+' · '+LEGAL_LINKS;
-    payBtn.parentNode.insertBefore(trust,payBtn);
-  }
-
-  if(LAUNCH_MODE){
-    var badgeHTML='🚧 <b>Сайт готовится к запуску</b><br>Оплата откроется в ближайшие дни. Пока можешь потестить интерфейс — всё работает, кроме оплаты.';
-    var host2=document.getElementById('wsNotice');
-    if(host2){ host2.innerHTML='<div id="launchBadge" class="launchBadge">'+badgeHTML+'</div>'; }
-    else if(!WS&&payBtn&&!document.getElementById('launchBadge')){
-      var badge=document.createElement('div');
-      badge.id='launchBadge';
-      badge.className='launchBadge';
-      badge.innerHTML=badgeHTML;
-      payBtn.parentNode.insertBefore(badge, payBtn);
-    }
-  }
-
-  var m=document.createElement('div');m.id='hwModal';
-  var d=DATA[key]||DATA.create;
-  var html='<button id="hwClose">✕</button><h3>❓ '+d.t+' — как это работает</h3>'
-    +'<div class="hwPhoto">'+PHOTONOTE+'</div>'
-    +'<ol>';
-  for(var j=0;j<d.s.length;j++){html+='<li>'+d.s[j]+'</li>';}
-  html+='</ol><h4>Частые вопросы</h4>';
-  for(var k=0;k<FAQ.length;k++){html+='<div class="faq"><b>'+FAQ[k][0]+'</b><br>'+FAQ[k][1]+'</div>';}
-  html+='<p class="faq"><a href="/help.html">Все вопросы и ответы →</a></p>';
-  m.innerHTML='<div id="hwBox">'+html+'</div>';
-  document.body.appendChild(m);
-
-  function open(){m.classList.add('open');}
-  function close(){m.classList.remove('open');}
-  m.querySelector('#hwClose').onclick=close;
-  m.onclick=function(e){if(e.target===m)close();};
-
-  var fb=document.createElement('button');
-  fb.id='hwFloat';fb.type='button';fb.textContent='?';fb.title='Помощь';
-  fb.onclick=open;
-  document.body.appendChild(fb);
-
-  if(!WS&&payBtn){
-    var ib=document.createElement('button');
-    ib.id='hwInline';ib.type='button';
-    ib.textContent='❓ Пошаговая инструкция — для новичков';
-    ib.onclick=open;
-    payBtn.parentNode.insertBefore(ib,payBtn);
-  }
-
-  // 📤 Публикация в Витрину: меню «⋯» у каждого готового результата в студиях
-  var PUB_SERVICE={'/gen.html':'video','/images.html':'image','/avatar.html':'video','/music.html':'audio'};
-  function pubToast(t){
-    var el=document.getElementById('hwPubToast');
-    if(!el){el=document.createElement('div');el.id='hwPubToast';document.body.appendChild(el);}
-    el.textContent=t;el.style.display='block';
-    clearTimeout(el._h);el._h=setTimeout(function(){el.style.display='none'},5000);
-  }
-  function dataUrlToFile(u,name){
-    var comma=u.indexOf(',');var head=u.slice(0,comma);var b64=u.slice(comma+1);
-    var mime=(head.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
-    var bin=atob(b64);var arr=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-    return new File([arr],name,{type:mime});
-  }
-  function pagePrompt(){
-    var ta=document.querySelector('main textarea');
-    if(ta&&ta.value.trim())return ta.value.trim();
-    var inp=document.querySelector('main input[type=text]');
-    if(inp&&inp.value.trim())return inp.value.trim();
-    return '';
-  }
-  function openPub(media){
-    var modal=document.getElementById('hwPubModal');
-    if(!modal){
-      modal=document.createElement('div');modal.id='hwPubModal';
-      modal.innerHTML='<div id="hwPubBox"><button id="hwPubClose" type="button">✕</button><h3>📤 Опубликовать в Витрине работ</h3>'
-        +'<label>Название работы</label><input type="text" id="hwPubTitle" maxlength="80">'
-        +'<label>Промпт (по нему другие нажмут 「Повтори」)</label><textarea id="hwPubPrompt"></textarea>'
-        +'<label>Сценарий по секундам (необязательно)</label><textarea id="hwPubScript" placeholder="0-5 сек: … 5-10 сек: …"></textarea>'
-        +'<label class="cons"><input type="checkbox" id="hwPubCons"><span>Я даю согласие на публикацию этой работы в Витрине по <a href="/publish.html" target="_blank">условиям публикации</a> и подтверждаю права на материалы по <a href="/consent-pd.html" target="_blank">согласию на данные</a>. Отозвать согласие можно в любой момент.</span></label>'
-        +'<button id="hwPubGo" type="button">Опубликовать</button></div>';
-      document.body.appendChild(modal);
-      modal.querySelector('#hwPubClose').onclick=function(){modal.classList.remove('open');};
-      modal.onclick=function(e){if(e.target===modal)modal.classList.remove('open');};
-      modal.querySelector('#hwPubGo').onclick=function(){
-        var cons=modal.querySelector('#hwPubCons');
-        if(!cons.checked){pubToast('Поставь галочку согласия на публикацию');return;}
-        var btn=this;btn.disabled=true;btn.textContent='Копирую на полку…';
-        var src=modal._media?(modal._media.currentSrc||modal._media.src||''):'';
-        var payload={
-          title:modal.querySelector('#hwPubTitle').value.trim(),
-          prompt:modal.querySelector('#hwPubPrompt').value.trim(),
-          script:modal.querySelector('#hwPubScript').value.trim(),
-          service:PUB_SERVICE[path]||'video',
-          consent:true,consentDate:new Date().toISOString(),
-          adminPassword:(function(){try{return sessionStorage.getItem('yk_admin_pw')||''}catch(e){return ''}})()
-        };
-        function send(u){
-          payload.url=u;
-          fetch('/api/examples',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-            .then(function(r){return r.json()})
-            .then(function(j){
-              btn.disabled=false;btn.textContent='Опубликовать';
-              if(j.error){pubToast(j.error);return;}
-              modal.classList.remove('open');
-              pubToast('Работа скопирована на нашу полку и опубликована в Витрине 🎉');
-            })
-            .catch(function(e){btn.disabled=false;btn.textContent='Опубликовать';pubToast('Не ушло: '+e.message);});
-        }
-        if(src.indexOf('data:')===0){
-          var f=dataUrlToFile(src,'publish-'+Date.now());
-          window.blobUpload(f.name,f).then(function(d){send(d.url);}).catch(function(e){btn.disabled=false;btn.textContent='Опубликовать';pubToast('Загрузка не удалась: '+e.message);});
-        }else if(src.indexOf('http')===0||src.indexOf('/')===0){
-          send(src.indexOf('/')===0?MAINURL+src:src);
-        }else{
-          btn.disabled=false;btn.textContent='Опубликовать';pubToast('Не нашла ссылку на результат');
-        }
-      };
-    }
-    modal._media=media;
-    var p=pagePrompt();
-    modal.querySelector('#hwPubTitle').value=(media.dataset.hwTitle||p.split('\n')[0]||'Работа студии').slice(0,80);
-    modal.querySelector('#hwPubPrompt').value=media.dataset.hwPrompt||p;
-    modal.querySelector('#hwPubScript').value=media.dataset.hwScript||'';
-    modal.querySelector('#hwPubCons').checked=false;
-    modal.classList.add('open');
-  }
-  if(PUB_SERVICE[path]){
-    setInterval(function(){
-      var ms=document.querySelectorAll('main video, main audio, main img');
-      for(var i=0;i<ms.length;i++){
-        var el=ms[i];
-        if(el.dataset.hwPub)continue;
-        var src=el.currentSrc||el.src||'';
-        if(!src||src.indexOf('favicon')!==-1||src.indexOf('og-image')!==-1)continue;
-        if(el.closest('.rail')||el.closest('.welcome-box'))continue;
-        el.dataset.hwPub='1';
-        var b=document.createElement('button');
-        b.type='button';b.className='hwPubBtn';b.textContent='⋯';b.title='Опубликовать в Витрину';
-        b.onclick=function(ev){ev.stopPropagation();ev.preventDefault();openPub(el);};
-        if(el.nextSibling)el.parentNode.insertBefore(b,el.nextSibling);else el.parentNode.appendChild(b);
-      }
-    },1500);
-  }
-
-  // REBRAND: SeedGen → Ёшкин кот (повторный, регистронезависимый)
-  function rebrand(){
-    function fixText(t){
-      return t.replace(/SeedGen/g,'Ёшкин кот').replace(/seedgen/gi,'Ёшкин кот').replace(/www\.yoshkin-kot\.online/g,'www.yoshkin-kot.online');
-    }
-    if(/eedgen/i.test(document.title))document.title=fixText(document.title);
-    var ogt=document.querySelector('meta[property="og:title"]');
-    if(ogt&&ogt.content&&/eedgen/i.test(ogt.content))ogt.content=fixText(ogt.content);
-    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);
-    var n;
-    while(n=w.nextNode()){
-      if(/eedgen/i.test(n.nodeValue))n.nodeValue=fixText(n.nodeValue);
-    }
-  }
-  rebrand();
-  window.addEventListener('DOMContentLoaded',rebrand);
-  window.addEventListener('load',rebrand);
-  setInterval(rebrand,3000);
-
-  setInterval(function(){
-    var v=document.querySelector('#result video');
-    if(v&&v.src&&!v.getAttribute('data-dl')){
-      v.setAttribute('data-dl','1');
-      var dl=document.createElement('a');
-      dl.className='hwDl';
-      dl.href=v.src;
-      dl.target='_blank';
-      dl.rel='noopener';
-      dl.textContent='⬇ Скачать видео';
-      v.parentNode.insertBefore(dl,v.nextSibling);
-      var note=document.createElement('div');
-      note.className='hwNote';
-      note.textContent='💾 Видео сохраняется в твои работы — смотри и скачивай когда угодно.';
-      v.parentNode.insertBefore(note,dl.nextSibling);
-    }
-  },1000);
-})();
+    pay
