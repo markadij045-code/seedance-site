@@ -61,10 +61,7 @@ export default async function handler(req, res) {
   const surcharge = QUALITY_SERVICES[service] ? QUALITY_SURCHARGE[quality] : 0;
 
   let price;
-  if (service === 'avatar') {
-    seconds = 0;
-    price = { amount: '499.00', desc: 'Говорящий аватар Ёшкин кот' };
-  } else if (service === 'text2video') {
+  if (service === 'text2video') {
     const model = MODELS[modelKey] || MODELS['seedance-2.5'];
     if (!seconds || seconds < 5) seconds = 5;
     if (seconds > model.maxDuration) seconds = model.maxDuration;
@@ -93,7 +90,6 @@ export default async function handler(req, res) {
     'text2video': 'https://www.yoshkin-kot.online/gen.html',
     'animate':    'https://www.yoshkin-kot.online/cartoon.html',
     'cartoon':    'https://www.yoshkin-kot.online/cartoon.html',
-    'avatar':     'https://www.yoshkin-kot.online/avatar.html',
     'motion':     'https://www.yoshkin-kot.online/motion.html',
     'lipsync':    'https://www.yoshkin-kot.online/lipsync.html'
   };

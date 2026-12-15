@@ -87,7 +87,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
     <input type="password" id="pw" placeholder="Админ-пароль: вставь и нажми Enter" autocomplete="off">
   </div>
   <nav class="chips">
-    <a href="#cDiag">Связь</a><a href="#cVideo">Видео</a><a href="#cImages">Картинки</a><a href="#cAnim">Оживление</a><a href="#cAvatar">Аватар</a><a href="#cChat">Чат</a><a href="#cMusic">Музыка</a>
+    <a href="#cDiag">Связь</a><a href="#cVideo">Видео</a><a href="#cImages">Картинки</a><a href="#cAnim">Оживление</a><a href="#cChat">Чат</a><a href="#cMusic">Музыка</a>
   </nav>
 </div>
 
@@ -154,24 +154,6 @@ details.raw pre{white-space:pre-wrap;word-break:break-all;font:400 .72rem/1.5 ui
   <div class="res" id="rAnim"></div>
 </div>
 
-<div class="card" id="cAvatar">
-  <h2>🗣 Говорящий аватар <span class="stat" id="stAvatar">ждёт</span></h2>
-  <p class="hint">Фото + озвучка файлом, либо фото + текст с голосом студии. Провайдер — Ranvik (kling-avatar).</p>
-  <label>Фото ведущего: файл или ссылка</label>
-  <div class="grid">
-    <div><input type="file" id="avImg" accept="image/*"></div>
-    <div><input type="url" id="avUrl" value="https://www.yoshkin-kot.online/og-image.png"></div>
-  </div>
-  <div class="grid">
-    <div><label>Озвучка</label><select id="avMode"><option value="text">Текст + голос студии</option><option value="audio">Своё аудио файлом</option></select></div>
-    <div><label>Голос</label><select id="avVoice"><option>nova</option><option>alloy</option><option>echo</option><option>fable</option><option>onyx</option><option>shimmer</option></select></div>
-    <div><label>Аудиофайл (для режима «своё аудио»)</label><input type="file" id="avAud" accept="audio/*"></div>
-  </div>
-  <label>Текст речи (до 480 символов)</label>
-  <textarea id="avText">Привет! Я Барсик, ведущий студии Ёшкин кот. Опиши сцену словами — нейросеть снимет ролик за пять минут. А песню для клипа споёт наша студия музыки.</textarea>
-  <button class="go" id="bAvatar">🗣 Оживить ведущего<small>задача минуты, длина по озвучке</small></button>
-  <div class="res" id="rAvatar"></div>
-</div>
 
 <div class="card" id="cChat">
   <h2>💬 Чат с моделями <span class="stat" id="stChat">ждёт</span></h2>
@@ -288,25 +270,6 @@ document.getElementById('bAnim').onclick=function(){
     }).catch(function(e){b.disabled=false;stat('stAnim','err','ошибка');vline(res('rAnim'),false,'Сеть: '+e.message);});
   });
 };
-document.getElementById('bAvatar').onclick=function(){
-  if(!needPw())return;var b=this;b.disabled=true;stat('stAvatar','work','отправка');
-  fileData(document.getElementById('avImg'),function(img){
-    fileData(document.getElementById('avAud'),function(aud){
-      var image=img||document.getElementById('avUrl').value.trim();
-      var mode=document.getElementById('avMode').value;
-      if(!image){b.disabled=false;stat('stAvatar','err','нет фото');alert('Дай фото ведущего');return;}
-      var p={service:'avatar',image:image,voiceMode:mode,seconds:30};
-      if(mode==='text'){p.text=document.getElementById('avText').value.trim();p.voice=document.getElementById('avVoice').value;if(!p.text){b.disabled=false;alert('Напиши текст речи');return;}}
-      else{if(!aud){b.disabled=false;stat('stAvatar','err','нет аудио');alert('Дай аудиофайл или переключись на текст');return;}p.audio=aud;}
-      log('── Аватар: отправляю…','inf');
-      api('/api/generate',p).then(function(j){
-        b.disabled=false;
-        if(j.error){stat('stAvatar','err','ошибка');vline(res('rAvatar'),false,'Аватар: '+j.error);return;}
-        log('✅ Аватар: задача '+j.taskId+' ('+(j.provider||'ranvik')+')','ok');pollVideo(j.taskId,j.provider||'ranvik','rAvatar','stAvatar','Аватар');
-      }).catch(function(e){b.disabled=false;stat('stAvatar','err','ошибка');vline(res('rAvatar'),false,'Сеть: '+e.message);});
-    });
-  });
-};
 document.getElementById('bChat').onclick=function(){
   if(!needPw())return;var b=this;b.disabled=true;stat('stChat','work','думает');
   var msg=document.getElementById('chMsg').value.trim();
@@ -377,7 +340,7 @@ document.getElementById('bPing').onclick=function(){
     if(x.r.status===405&&j&&j.error)verdict(true,'Видео-дверь: наш сервер жив и отвечает правильно.');
     else if(j&&j.error)verdict(true,'Видео-дверь: сервер жив (ответил ошибкой метода — это нормально).');
     else verdict(false,'Видео-дверь: отвечает не наш сервер или молчит. Пришли скрин ассистенту.');
-    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:'diagnostic-probe-wrong',service:'avatar',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})});
+    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adminPassword:'diagnostic-probe-wrong',service:'text2video',voiceMode:'text',text:'тест',voice:'nova',image:'https://www.yoshkin-kot.online/og-image.png'})});
   }).then(function(r){return r.text().then(function(t){return{r:r,t:t};});}).then(function(x){
     note('POST /api/generate (неверный пароль) → '+x.r.status+'\n'+x.t.slice(0,400));
     var j=isJson(x.t);

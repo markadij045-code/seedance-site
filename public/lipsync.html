@@ -166,7 +166,6 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 <nav class="rail">
   <a href="/gen.html" title="Создать видео">🎬</a>
   <a href="/images.html" title="Картинки и правка">🖼</a>
-  <a href="/avatar.html" title="Говорящий аватар">🗣</a>
   <a href="/motion.html" title="Моушен контроль">🕺</a>
   <a href="/lipsync.html" class="on" title="Липсинк / дубляж">🎤</a>
   <span class="rspacer"></span>
@@ -188,7 +187,6 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
     </a>
     <nav class="menu">
       <a href="/gen.html">Создать видео</a>
-      <a href="/avatar.html">Аватар</a>
       <a href="/motion.html">Моушен</a>
       <a href="/prices.html">Цены</a>
       <a href="/help.html">Помощь</a>
@@ -205,7 +203,6 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
   <a href="/images.html">Картинки и правка</a>
-  <a href="/avatar.html">Аватар</a>
   <a href="/motion.html">Моушен</a>
   <a href="/lipsync.html">Липсинк</a>
   <a href="/examples.html">Примеры</a>
@@ -411,7 +408,6 @@ function slotMenuHTML(kind,loaded){
     h+='<div class="pu-item dis"><span>🎬</span><span class="nm">Из других студий · скоро</span></div>';
   }else{
     h+='<div class="pu-item" data-a="mic"><span>⏺</span><span class="nm">Записать микрофоном</span></div>';
-    h+='<div class="pu-item dis"><span>🗣</span><span class="nm">Голосом аватара · скоро</span></div>';
   }
   if(loaded)h+='<div class="pu-item danger" data-a="rm"><span>✕</span><span class="nm">Убрать</span></div>';
   return h;
