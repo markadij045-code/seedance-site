@@ -11,7 +11,6 @@
 
   function cleanAvatar() {
     try {
-      var key = 'seedgen_avatar_tape';
       var list = JSON.parse(localStorage.getItem(key) || '[]');
       var dead = list.filter(function (t) { return t.status === 'gen'; });
       if (!dead.length) return;

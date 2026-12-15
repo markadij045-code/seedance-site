@@ -1,0 +1,30 @@
+{
+  "malkovarkadij045@gmail.com": {
+    "salt": "f8dffafcbeb53b3723aa3b94b5d687b2",
+    "hash": "41b4906a17de34b62bcc0d2ff0448ccbcfd0d1ee9e5945477e7ed3c22926ca4de78f00f1abf00f71dada80bb787e5ed3d6683c1821e143270946d25cbf019340",
+    "createdAt": 1796949161456,
+    "consentAt": 1796949161456,
+    "mice": 0,
+    "topups": []
+  },
+  "859091ace186089ae6e7e73aa62ad717073449ec114a52c9": {
+    "token": "859091ace186089ae6e7e73aa62ad717073449ec114a52c9",
+    "email": "Hon.gut@yandex.ru",
+    "name": "Arkadij M",
+    "yandexId": "2362197808",
+    "created": 1797180503852,
+    "balance": 0,
+    "mice": 0
+  },
+  "hon.gut@yandex.ru": {
+    "salt": "2909240e7c50e341528e30d55e057330",
+    "hash": "yandex:2362197808",
+    "createdAt": 1797180806313,
+    "consentAt": null,
+    "mice": 0,
+    "topups": [],
+    "yandexId": "2362197808",
+    "yandexName": "Arkadij M",
+    "yandexAvatar": "https://avatars.yandex.net/get-yapic/36689/0n-1/islands-200"
+  }
+}

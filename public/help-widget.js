@@ -262,7 +262,6 @@
   function ensureRail(){
     var rail=document.querySelector('.rail');
     if(!rail)return;
-    var dead=rail.querySelectorAll('a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/avatar.html"]');
     for(var dr=0;dr<dead.length;dr++){if(dead[dr].parentNode)dead[dr].parentNode.removeChild(dead[dr]);}
     if(!rail.querySelector('a[href="/images.html"]')){
       var gen=rail.querySelector('a[href="/gen.html"]');
@@ -307,7 +306,6 @@
   function fixMenu(){
     var hd=document.querySelector('header')||document.querySelector('.top')||document.querySelector('.bar');
     if(hd){
-      var kill=hd.querySelectorAll('a[href="/gen.html"],a[href="/cartoon.html"],a[href="/avatar.html"],a[href="/motion.html"],a[href="/lipsync.html"],a[href="/voice.html"],a[href="/images.html"],a[href="/chat.html"],a[href="/music.html"],a[href="/account.html"],a[href*="#services"],a[href*="#quality"]');
       for(var k=0;k<kill.length;k++){if(kill[k].parentNode)kill[k].parentNode.removeChild(kill[k]);}
       var hb=hd.querySelectorAll('button');
       for(var k3=0;k3<hb.length;k3++){
@@ -322,7 +320,6 @@
       if(href==='/'&&txt.indexOf('Генерация')!==-1){
         a.textContent=a.textContent.replace('Генерация','Главная');
       }
-      if(href==='/photo.html'||href==='/cartoon.html'||href==='/voice.html'||href==='/avatar.html'){
         if(a.parentNode)a.parentNode.removeChild(a);
         continue;
       }

@@ -41,7 +41,6 @@
     }
     var photo = '';
     try {
-      var d = JSON.parse(localStorage.getItem('seedgen_avatar_draft') || 'null');
       if (d && d.photo) photo = d.photo;
     } catch (e) {}
     if (photo && photo !== lastPhoto) {
