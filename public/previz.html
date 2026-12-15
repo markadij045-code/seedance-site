@@ -7,14 +7,16 @@
 <title>Черновик сцены — Ёшкин кот</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
+/* Палитра ночной студии: стальной фон, лайм героя, красный злодея, янтарь моментов, циан камеры */
 :root{
 --bg:#0a0d13;--surf:#131922;--surf2:#1a2230;--surf3:#212b3b;--line:#2a3444;--line2:#3d4c62;
---steel:#94a8be;--paper:#edе8dc;--paper:#ede8dc;--mut:#7e90a4;--mut2:#5a6a7e;
+--steel:#94a8be;--paper:#ede8dc;--mut:#7e90a4;--mut2:#5a6a7e;
 --lime:#A3E635;--cyan:#22d3ee;--amber:#fbbf24;--magenta:#f472b6;--red:#f87171;--green:#34d399;--violet:#a78bfa;
 --hero:#b8e986;--villain:#f87171;--neutral:#9fb0c2;
 }
 *{box-sizing:border-box}
 ::selection{background:rgba(163,230,53,.3);color:#fff}
+/* свои скроллбары в палитре студии */
 html{scrollbar-color:#3d4c62 #0a0d13;scrollbar-width:thin}
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-track{background:#0a0d13}
@@ -191,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
   <aside class="panel left" id="panelLeft">
     <div class="card">
       <h4>🎬 Шаг 1 · Расскажи, что происходит</h4>
-      <textarea class="inp" id="story" placeholder="Например: машина героя едет по ночной трассе, злодеи догоняют слева и справа, герой резко тормозит, они сталкиваются, он уходит влево."></textarea>
+      <textarea class="inp" id="story" placeholder="Например: машина героя едет по ночной трассе, злодеи догоняют слева и справа, прижимают, герой резко тормозит, они сталкиваются впереди него, он уходит влево."></textarea>
       <div class="pills" style="margin-top:8px" id="examples"></div>
       <button class="tbtn pri" id="bBuild" style="width:100%;margin-top:10px;padding:10px">✨ Показать черновик</button>
       <div class="hint" id="buildNote"></div>
@@ -395,13 +397,16 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 
 <script>
 'use strict';
-/* Черновик сцены: серая болванка до 45 с как референс движения для HappyWan / Seedance. */
+/* ЧЕРНОВИК СЦЕНЫ: серая болванка до 45 с как референс движения камеры и героев для HappyWan / Seedance.
+   Физика погони: герой тормозит и ОТСТАЁТ; злодеи проскакивают его и сталкиваются ВПЕРЕДИ него;
+   герой уходит влево вокруг аварии. Координата движения — в сторону минус Z. */
 var LS='previz_state_v4', ACCESS='barsik-previz';
 var $=function(id){return document.getElementById(id);};
 function uid(){return 's'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function clamp(v,a,b){return Math.min(b,Math.max(a,v));}
 function lerp(a,b,u){return a+(b-a)*u;}
+/* характер движения между положениями: ровно / разгон-торможение / тормоз / стоит / рывок */
 function segEase(e,u){u=clamp(u,0,1);if(e==='lin')return u;if(e==='hold')return 0;if(e==='brake')return 1-Math.pow(1-u,3);if(e==='acc')return u*u;return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
 var TYPES={
  person:{label:'Человек',h:1.7,r:.35,hMin:.6,hMax:2.4,rMin:.18,rMax:.8},
@@ -418,16 +423,21 @@ var LENS={wide:70,normal:50,long:30};
 function defParams(){return {dur:12,fps:24,ease:'io',camH:3.6,dist:7,spread:10,drift:.3,lightA:35,lightI:2.2,fog:.04,glow:.7,theme:'neon',grid:true,wire:false,shadow:true,labels:true,qual:1.5,camMode:'follow',look:-1,aspect:'16:9',lens:'normal',shake:false,clean:true,tempo:'calm'};}
 function fig(type,x,z,role,name){var t=TYPES[type]||TYPES.prop;return {id:uid(),type:type,x:x,z:z,h:t.h,r:t.r,role:role||'neutral',name:name||t.label,keys:[]};}
 function K(t,x,z,e){return {t:t,x:x,z:z,e:e||'io'};}
+/* ПОГОНЯ: герой тормозит на -1 и отстаёт; злодеи сходятся и сталкиваются на -3.2 ВПЕРЕДИ него;
+   затем герой уходит влево. Искры и удар — только на контакте злодеев. */
 function chaseScene(desc){
-  var hero=fig('car',0,9,'hero','Герой');hero.keys=[K(0,0,9,'lin'),K(4.6,0,1,'lin'),K(6.0,0,-3.2,'brake'),K(7.6,0,-3.4,'hold'),K(8.4,-3.6,-4.6,'io'),K(12,-7,-7,'lin')];
-  var vl=fig('car',-3.2,11,'villain','Злодей слева');vl.keys=[K(0,-3.2,11,'lin'),K(4.6,-1.7,1.6,'lin'),K(6.4,-.8,-.2,'lin'),K(7.5,-.25,-.6,'brake'),K(12,-.25,-.6,'hold')];
-  var vr=fig('car',3.2,12,'villain','Злодей справа');vr.keys=[K(0,3.2,12,'lin'),K(4.6,1.7,1.8,'lin'),K(6.4,.8,0,'lin'),K(7.5,.25,-.6,'brake'),K(12,.25,-.6,'hold')];
+  var hero=fig('car',0,9,'hero','Герой');
+  hero.keys=[K(0,0,9,'lin'),K(4.6,0,1.2,'lin'),K(6.0,0,-0.8,'brake'),K(7.8,0,-1.0,'hold'),K(8.6,-3.5,-2.0,'io'),K(12,-6.5,-4.0,'lin')];
+  var vl=fig('car',-3.2,11,'villain','Злодей слева');
+  vl.keys=[K(0,-3.2,11,'lin'),K(4.6,-1.6,1.4,'lin'),K(6.4,-0.9,0.2,'lin'),K(7.5,-0.25,-3.2,'brake'),K(12,-0.25,-3.2,'hold')];
+  var vr=fig('car',3.2,12,'villain','Злодей справа');
+  vr.keys=[K(0,3.2,12,'lin'),K(4.6,1.6,1.6,'lin'),K(6.4,0.9,0.4,'lin'),K(7.5,0.25,-3.2,'brake'),K(12,0.25,-3.2,'hold')];
   return {id:uid(),name:'Погоня: прижатие и тормоз',tag:'погоня',created:Date.now(),
-    prompt:desc||'Погоня: машина героя едет, камера сзади-сверху. Злодей догоняет слева — камера смотрит на него. Злодей догоняет справа — камера реагирует. Злодеи пытаются прижать героя с двух сторон; герой резко тормозит и остаётся впереди, злодеи сталкиваются друг с другом позади него, герой уходит влево от столкновения.',
+    prompt:desc||'Погоня: машина героя едет, камера сзади-сверху. Злодеи догоняют слева и справа и сходятся к его полосе. Герой резко тормозит и отстаёт; злодеи проскакивают его и сталкиваются друг с другом впереди него; герой уходит влево от столкновения.',
     figures:[hero,vl,vr],
-    cam:{mode:'follow',target:0,lookKeys:[{t:0,look:-1},{t:3,look:1},{t:4.6,look:2},{t:6,look:0},{t:7.3,look:1},{t:7.6,look:2},{t:8.4,look:0},{t:10.5,look:-1}]},
+    cam:{mode:'follow',target:0,lookKeys:[{t:0,look:-1},{t:3,look:1},{t:4.6,look:2},{t:6,look:0},{t:7.2,look:1},{t:7.5,look:2},{t:8.6,look:0},{t:10.5,look:-1}]},
     path:[K(0,0,15,4),K(6,0,7,4),K(12,-4,1,4)],
-    moments:[{t:0,label:'старт: герой едет'},{t:3,label:'злодей слева догоняет'},{t:4.6,label:'злодей справа догоняет'},{t:6,label:'герой резко тормозит'},{t:7.5,label:'злодеи сталкиваются'},{t:8.4,label:'герой уходит влево'},{t:10.5,label:'подъём к финалу'}],
+    moments:[{t:0,label:'старт: герой едет'},{t:3,label:'злодей слева догоняет'},{t:4.6,label:'злодей справа догоняет'},{t:6,label:'герой резко тормозит'},{t:7.5,label:'злодеи сталкиваются впереди'},{t:8.6,label:'герой уходит влево'},{t:10.5,label:'подъём к финалу'}],
     params:Object.assign(defParams(),{dur:12})};
 }
 function ballScene(){
@@ -443,6 +453,7 @@ try{state=JSON.parse(localStorage.getItem(LS)||'null');}catch(e){state=null;}
 if(!state){try{state=JSON.parse(localStorage.getItem('previz_state_v3')||'null');}catch(e){state=null;}}
 if(!state||!state.scenes||!state.scenes.length)state={scenes:seedScenes(),views:[],activeId:null,firstDone:false};
 if(!state.activeId)state.activeId=state.scenes[0].id;
+/* миграция старых сохранений: приводим типы, роли, имена и моменты к новому виду */
 state.scenes.forEach(function(s){
   if(!s.moments)s.moments=s.beats||[];delete s.beats;
   if(!s.cam)s.cam={mode:(s.params&&s.params.camMode)||'follow',target:0,lookKeys:[]};
@@ -467,6 +478,7 @@ var orbit={th:.65,ph:1.05,dist:18,tth:.65,tph:1.05,tdist:18},pan={x:0,z:0};
 var toastT=null;
 function toast(msg,withUndo){$('toastMsg').textContent=msg;$('toastUndo').style.display=withUndo?'':'none';$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){$('toast').classList.remove('show');},4600);}
 $('toastUndo').onclick=function(){undo();$('toast').classList.remove('show');};
+/* вход по коду; пароль админа опционален (нужен только модели-режиссёру) */
 (function(){
   var ok=false;try{ok=localStorage.getItem('previz_access')===ACCESS;}catch(e){}
   if(ok){$('gate').style.display='none';return;}
@@ -479,7 +491,7 @@ function maybeHint(){if(!state.firstDone){$('hint3').classList.add('show');rende
 $('hintGo').onclick=function(){state.firstDone=true;persist();$('hint3').classList.remove('show');fitView();toast('Расскажи сцену словами слева — и жми «Показать черновик»');};
 $('phoneX').onclick=function(){$('phoneNote').classList.remove('show');};
 if(window.innerWidth<860)$('phoneNote').classList.add('show');
-/* плашку режима разработчика уводим из списка сцен и показываем стоимость вместо неё */
+/* плашку «режим разработчика» уводим из списка сцен в угол; стоимость показываем в шапке */
 (function(){
   function move(){
     try{
@@ -493,7 +505,7 @@ if(window.innerWidth<860)$('phoneNote').classList.add('show');
   }
   move();setTimeout(move,1200);setTimeout(move,3500);
 })();
-/* ---------- звук ---------- */
+/* ---------- звук: мотор, визг тормозов, удар, свист; всё привязано к видимым событиям ---------- */
 var AC=null,master=null,engOsc=null,engGain=null,engFil=null,soundOn=true;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=soundOn?.5:0;master.connect(AC.destination);engOsc=AC.createOscillator();engOsc.type='sawtooth';engOsc.frequency.value=55;engFil=AC.createBiquadFilter();engFil.type='lowpass';engFil.frequency.value=420;engGain=AC.createGain();engGain.gain.value=0;engOsc.connect(engFil);engFil.connect(engGain);engGain.connect(master);engOsc.start();}catch(e){AC=null;}}
 function engineUpdate(speed){if(!AC)return;var t=AC.currentTime;engGain.gain.setTargetAtTime(playing&&!recording?.09+clamp(speed,0,8)*.015:0,t,.15);engOsc.frequency.setTargetAtTime(48+clamp(speed,0,8)*20,t,.1);}
@@ -502,7 +514,7 @@ function thud(){if(!AC||!soundOn)return;var o=AC.createOscillator(),g=AC.createG
 function syncSoundBtn(){$('bSound').textContent=soundOn?'🔊 Звук':'🔇 Тихо';$('bSound').classList.toggle('warn',!soundOn);}
 $('bSound').onclick=function(){soundOn=!soundOn;audioInit();if(AC&&master)master.gain.setTargetAtTime(soundOn?.5:0,AC.currentTime,.05);syncSoundBtn();toast(soundOn?'Звук сцены включён':'Звук выключен');};
 syncSoundBtn();
-/* ---------- кинематика ---------- */
+/* ---------- кинематика: положения героев, внимание камеры, маршрут ---------- */
 function selFigure(){var s=active();for(var i=0;i<s.figures.length;i++)if(s.figures[i].id===selFig)return s.figures[i];return null;}
 function figPos(f,t){
   var ks=f.keys;
@@ -545,9 +557,10 @@ function camState(s,t){
   return null;
 }
 function currentMom(s,t){var cur=null;for(var i=0;i<s.moments.length;i++)if(t>=s.moments[i].t-.001)cur=s.moments[i];return cur;}
+/* авто-рамка: камера отъезжает так, чтобы видно было всю сцену */
 function fitView(){var s=active(),b=bounds(s,playT);pan.x=b.cx;pan.z=b.cz;orbit.tdist=clamp(b.r*2.3+5,7,42);orbit.tph=1.02;orbit.tth=.65;viewOverride=true;syncControls();}
 $('bFit').onclick=function(){fitView();toast('Вид сброшен: видно всю сцену');};
-/* ---------- пресеты камеры ---------- */
+/* ---------- готовые движения камеры ---------- */
 function camPreset(kind){
   var s=active(),p=s.params,b=bounds(s,0),R=Math.max(6,b.r+3),d=p.dur;
   pushUndo();
@@ -595,7 +608,7 @@ function quickEdit(k){
   else if(k==='person'){var g=fig('person',(Math.random()-.5)*8,bounds(s,0).cz+3,'neutral','Человек '+(s.figures.length+1));g.keys=[K(0,g.x,g.z,'hold'),K(s.params.dur,g.x+(Math.random()-.5)*4,g.z-3,'io')];s.figures.push(g);selFig=g.id;}
   syncAll();persist();fitView();toast('Правка применена');
 }
-/* ---------- описание камеры ---------- */
+/* ---------- человеческое описание камеры для промпта ---------- */
 function camDescription(s){
   var mode=(s.cam&&s.cam.mode)||'follow',parts=[];
   if(mode==='follow')parts.push('камера едет за героем сзади-сверху на высоте '+s.params.camH.toFixed(1)+' м');
@@ -617,7 +630,7 @@ function copyText(txt,msg){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,function(){fb();});else fb();
   function fb(){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){toast('Не удалось скопировать');}ta.remove();}
 }
-/* ---------- списки и пульты ---------- */
+/* ---------- списки сцен, видов, моментов, героев ---------- */
 var bulk={};
 function scenePreview(s){
   var b=bounds(s,0),sc=40/Math.max(6,b.r*2.2);
@@ -710,6 +723,7 @@ $('bAddProp').onclick=function(){addFig('prop');};
 $('bAddWall').onclick=function(){addFig('wall');};
 $('bAddTree').onclick=function(){addFig('tree');};
 $('bFigDel').onclick=function(){if(!selFigure()){toast('Сначала выбери героя или предмет');return;}pushUndo();var s=active();s.figures=s.figures.filter(function(x){return x.id!==selFig;});selFig=null;syncAll();persist();toast('Убрано',true);};
+/* положение героя в текущий момент: записывается само при перетаскивании, кнопка — для явной фиксации */
 function upsertKey(f,t,x,z,e){
   var tt=+t.toFixed(2);
   for(var i=0;i<f.keys.length;i++)if(Math.abs(f.keys[i].t-tt)<.06){f.keys[i].x=+x.toFixed(2);f.keys[i].z=+z.toFixed(2);f.keys[i].e=e||f.keys[i].e;return;}
@@ -742,9 +756,9 @@ $('bPathPop').onclick=function(){pushUndo();active().path.pop();markDirty();pers
 $('bRoute').onclick=function(){routeMode=!routeMode;this.style.borderColor=routeMode?'var(--cyan)':'';this.style.color=routeMode?'var(--cyan)':'';toast(routeMode?'Клик по полу ставит точку маршрута в текущий момент':'Режим маршрута выключен');};
 $('bReset').onclick=function(){pushUndo();active().params=defParams();syncAll();persist();toast('Настройки сброшены',true);};
 $('bRand').onclick=function(){pushUndo();var s=active();s.figures=[];var n=3+Math.floor(Math.random()*4);for(var i=0;i<n;i++){var f=fig(['person','car','prop','tree'][Math.floor(Math.random()*4)],(Math.random()-.5)*12,(Math.random()-.5)*12,i?'neutral':'hero',TYPES['person'].label+' '+(i+1));f.keys=[K(0,f.x,f.z,'lin'),K(s.params.dur,(Math.random()-.5)*12,(Math.random()-.5)*12,'io')];s.figures.push(f);}selFig=null;syncAll();fitView();persist();toast('Случайная сцена',true);};
-/* ---------- простые пилюли ---------- */
+/* ---------- простой режим: пилюли, всё применяется сразу ---------- */
 var EXAMPLES=[
- {t:'Погоня',d:'погоня: машина героя едет по ночной трассе, злодеи догоняют слева и справа, прижимают, герой резко тормозит, злодеи сталкиваются, герой уходит влево'},
+ {t:'Погоня',d:'погоня: машина героя едет по ночной трассе, злодеи догоняют слева и справа, прижимают, герой резко тормозит, злодеи сталкиваются впереди него, он уходит влево'},
  {t:'Бал в зале',d:'бал в старинном зале: пара танцует вальс в центре, офицеры расходятся по краям, камера облетает пару и поднимается вверх'},
  {t:'Кот и дракон',d:'кот-рыцарь идёт на дракона по мосту ночью, камера летит низко сбоку и поднимается к финалу'},
  {t:'Прогулка',d:'человек медленно идёт по парку между деревьев, камера едет сбоку на уровне глаз'}
@@ -836,7 +850,7 @@ function syncControls(){
   syncFrame();
 }
 function syncAll(){renderScenes();renderViews();renderFigs();renderMoments();renderDurPills();renderCamPills();renderTempoPills();renderQuickPills();renderAspectPills($('aspectPills'));syncControls();markDirty();}
-/* ---------- режиссёр: модель + локально ---------- */
+/* ---------- режиссёр: модель, а если молчит — собираем сами ---------- */
 function localDirector(desc){
   var d=(desc||'').toLowerCase();
   if(/погон|гонк|машин|тормоз|сталк|приж|догон|злоде|уходит|уход/.test(d)||!d){
@@ -853,8 +867,8 @@ function localDirector(desc){
     if(hasL){s.moments.push({t:3,label:'злодей слева догоняет'});lk.push({t:3,look:1});}
     if(hasR){s.moments.push({t:4.6,label:'злодей справа догоняет'});lk.push({t:4.6,look:hasL?2:1});}
     s.moments.push({t:6,label:'герой резко тормозит'});lk.push({t:6,look:0});
-    s.moments.push({t:7.5,label:'злодеи сталкиваются'});lk.push({t:7.3,look:1});lk.push({t:7.6,look:hasR?(hasL?2:1):1});
-    s.moments.push({t:8.4,label:'герой уходит влево'});lk.push({t:8.4,look:0});
+    s.moments.push({t:7.5,label:'злодеи сталкиваются впереди'});lk.push({t:7.2,look:1});lk.push({t:7.5,look:hasR?(hasL?2:1):1});
+    s.moments.push({t:8.6,label:'герой уходит влево'});lk.push({t:8.6,look:0});
     lk.push({t:10.5,look:-1});
     s.cam.lookKeys=lk.sort(function(a,b){return a.t-b.t;});
     s.moments.sort(function(a,b){return a.t-b.t;});
@@ -877,7 +891,7 @@ function summary(s){
   return txt;
 }
 function agentInstr(desc){
-  return 'Ты режиссёр. Разложи описание сцены по секундам в ОДИН компактный JSON без пояснений и без markdown. Схема: {"name":"имя","dur":12,"theme":"neon|studio|clay","figures":[{"type":"car|person|prop|wall|tree","role":"hero|villain|neutral","name":"имя","h":1.4,"r":.9,"keys":[[t,x,z,"lin|io|brake|hold|acc"],...]}],"cam":{"mode":"follow|path","target":0,"lookKeys":[[t,idxИли-1],...]},"path":[[t,x,z,h],...],"moments":[[t,"что происходит"],...]}. Правила: keys 2-6 на фигуру, первая t=0; тормоз=brake; стоит после=hold; столкновение=обе фигуры hold в одной точке ПОЗАДИ героя (герой тормозит и остаётся впереди); камера follow target=герой; lookKeys переключают внимание; moments 3-7 с секундами. Фигур до 6, координаты -10..10. Человек h1.7 r.35, машина h1.4 r.9. ОПИСАНИЕ: '+desc;
+  return 'Ты режиссёр. Разложи описание сцены по секундам в ОДИН компактный JSON без пояснений и без markdown. Схема: {"name":"имя","dur":12,"theme":"neon|studio|clay","figures":[{"type":"car|person|prop|wall|tree","role":"hero|villain|neutral","name":"имя","h":1.4,"r":.9,"keys":[[t,x,z,"lin|io|brake|hold|acc"],...]}],"cam":{"mode":"follow|path","target":0,"lookKeys":[[t,idxИли-1],...]},"path":[[t,x,z,h],...],"moments":[[t,"что происходит"],...]}. Правила: keys 2-6 на фигуру, первая t=0; тормоз=brake; стоит после=hold; ФИЗИКА: герой тормозит и ОТСТАЁТ, злодеи проскакивают его и сталкиваются ВПЕРЕДИ него (hold в одной точке впереди героя), герой уходит влево; камера follow target=герой; lookKeys переключают внимание; moments 3-7 с секундами. Фигур до 6, координаты -10..10, движение в сторону минус Z. Человек h1.7 r.35, машина h1.4 r.9. ОПИСАНИЕ: '+desc;
 }
 function applySchemaTo(s,sch){
   if(sch.name)s.name=String(sch.name).slice(0,48);
@@ -903,6 +917,7 @@ function extractSchema(reply){
   var m=clean.match(/\{[\s\S]*\}/);if(!m)return null;
   try{return JSON.parse(m[0]);}catch(e){var i=m[0].lastIndexOf('}');if(i>0){try{return JSON.parse(m[0].slice(0,i+1));}catch(e2){return null;}}return null;}
 }
+/* новая сцена добавляется в список: ручная работа в старых сценах не ломается */
 function installScene(ns,how){
   pushUndo();
   state.scenes.unshift(ns);state.activeId=ns.id;selFig=ns.figures[0]?ns.figures[0].id:null;playT=0;
@@ -940,9 +955,9 @@ $('bBuild').onclick=function(){
 /* ---------- проигрывание ---------- */
 $('bPlay').onclick=function(){audioInit();if(AC&&AC.state==='suspended')AC.resume();playing=!playing;if(playing){viewOverride=false;if(playT>=active().params.dur)playT=0;}this.textContent=playing?'❚❚':'▶';};
 $('scrub').oninput=function(e){var raw=this.value/1000*active().params.dur;playT=e.shiftKey?raw:Math.round(raw);playing=false;$('bPlay').textContent='▶';syncControls();renderMoments();};
-/* ---------- съёмка ---------- */
-var mediaRec=null,chunks=[],exportRenderer=null,exportCamera=null,recSegs=[],recSegIdx=0,recStart=0;
-function exportSize(){var wh=ASPECTS[active().params.aspect];return wh;}
+/* ---------- съёмка: отдельный невидимый экран в нужных пропорциях, чистый кадр, куски по лимиту ---------- */
+var mediaRec=null,chunks=[],exportRenderer=null,exportCamera=null,recSegs=[],recSegIdx=0,recStart=0,cleanRender=false;
+function exportSize(){return ASPECTS[active().params.aspect];}
 function ensureExportRenderer(){
   if(exportRenderer||!THREE)return;
   exportRenderer=new THREE.WebGLRenderer({canvas:$('exportCanvas'),antialias:true,preserveDrawingBuffer:true});
@@ -1051,9 +1066,9 @@ $('bSendHW').onclick=function(){sendTo('happywan');};
 $('bSendSD').onclick=function(){sendTo('seedance-2-5');};
 $('bUndo').onclick=undo;
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}if(e.key==='Escape'){$('drawer').classList.remove('open');$('panelLeft').classList.remove('open');$('panelRight').classList.remove('open');}});
-/* ---------- 3D ---------- */
+/* ---------- 3D: одна петля, кэш геометрий и материалов, статические тени, атмосфера ---------- */
 var markDirty=function(){};
-var THREE=null,renderer,scene,camera,figGroup,pathGroup,gridHelper,keyLight,rimLight,fillLight,dust,shaft,floorMat,sparkPts,sparkGeo,cleanRender=false;
+var THREE=null,renderer,scene,camera,figGroup,pathGroup,gridHelper,keyLight,rimLight,fillLight,dust,shaft,floorMat,sparkPts,sparkGeo;
 var canvas=$('gl'),ctx2d=null,mode3d=false;
 var THEMES={studio:{bg:0x0d1117,fog:0x141a22,key:0xffe6b8,rim:0x22d3ee,fill:0xf472b6,floor:0x1b232e,fig:0x9aa7b4},neon:{bg:0x070a12,fog:0x0a1020,key:0x22d3ee,rim:0xf472b6,fill:0xA3E635,floor:0x101826,fig:0x6b7688},clay:{bg:0x14100c,fog:0x201812,key:0xffb066,rim:0xA3E635,fill:0x22d3ee,floor:0x2a2018,fig:0xc9b8a4}};
 var CLEAN_BG=0x9aa0a8,CLEAN_FLOOR=0x848a92;
@@ -1066,12 +1081,13 @@ function labelSprite(name,color){
   var key=name+'|'+color;
   if(labelCache[key])return labelCache[key];
   var c=document.createElement('canvas');c.width=256;c.height=64;var g=c.getContext('2d');
-  g.fillStyle='rgba(10,13,19,.78)';g.beginPath();g.roundRect?g.roundRect(4,8,248,48,12):g.rect(4,8,248,48);g.fill();
+  g.fillStyle='rgba(10,13,19,.78)';if(g.roundRect){g.beginPath();g.roundRect(4,8,248,48,12);g.fill();}else g.fillRect(4,8,248,48);
   g.font='700 26px Inter, sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(name.slice(0,20),128,33);
   var tex=new THREE.CanvasTexture(c);tex.anisotropy=2;
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
   sp.scale.set(2.4,.6,1);labelCache[key]=sp;return sp;
 }
+/* фигуры собираются из кэшированной геометрии: машина, человек, предмет, стена, дерево */
 function buildFigure(f){
   var clean=cleanRender;
   var col=clean?ROLE_CLEAN[f.role]:(f.id===selFig?0xf472b6:ROLE_COL[f.role]);
@@ -1115,7 +1131,7 @@ function buildFigure(f){
   }
   if(!clean){
     var arrow=new THREE.Group();
-    var line=new THREE.Mesh(geo('ar|'+f.r,function(){return new THREE.CylinderGeometry(.03,.03,1.4,6);}),mat('am|'+col,function(){return new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8});}));
+    var line=new THREE.Mesh(geo('ar',function(){return new THREE.CylinderGeometry(.03,.03,1.4,6);}),mat('am|'+col,function(){return new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8});}));
     line.rotation.x=Math.PI/2;line.position.z=.7;arrow.add(line);
     var tip=new THREE.Mesh(geo('at',function(){return new THREE.ConeGeometry(.12,.35,8);}),mat('am|'+col,function(){return new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8});}));
     tip.rotation.x=Math.PI/2;tip.position.z=1.5;arrow.add(tip);
@@ -1197,6 +1213,7 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 var smoothPos=null,smoothLook=null,shakeAmp=0,lastMomT=-1;
+/* одна петля на всё: время, камера, искры, звук, запись */
 function loop(){
   requestAnimationFrame(loop);
   var now=performance.now(),dt=Math.min(.05,(now-(loop.last||now))/1000);loop.last=now;
@@ -1301,6 +1318,7 @@ function move3d(e){
   if(drag.type==='point'){var q=active().path[drag.i];if(q){q.x=+pt.x.toFixed(2);q.z=+pt.z.toFixed(2);markDirty();persist();}}
   if(drag.type==='fpoint'){var ff=active().figures[drag.fi];if(ff&&ff.keys[drag.mi]){ff.keys[drag.mi].x=+pt.x.toFixed(2);ff.keys[drag.mi].z=+pt.z.toFixed(2);markDirty();persist();}}
 }
+/* отпустил фигуру — положение в текущий момент записалось само */
 function up3d(){
   if(drag&&drag.type==='fig'&&drag.moved){
     var f=active().figures.filter(function(x){return x.id===drag.id;})[0];
@@ -1309,6 +1327,7 @@ function up3d(){
   drag=null;
 }
 function wheel3d(e){e.preventDefault();orbit.tdist=clamp(orbit.tdist*(e.deltaY>0?1.1:.9),4,45);viewOverride=true;}
+/* резерв на случай, если 3D не загрузился: вид сверху, всё равно можно смотреть и снимать кадр */
 function init2D(){
   mode3d=false;ctx2d=canvas.getContext('2d');$('hudMode').textContent='2D · вид сверху (резерв)';markDirty=function(){};resize();loop();
   canvas.addEventListener('pointerdown',function(e){canvas.setPointerCapture(e.pointerId);var w=canvas.width,h=canvas.height,sc=Math.min(w,h)/(active().params.spread*2.6);var wx=((e.clientX*(window.devicePixelRatio||1))-w/2)/sc,wz=((e.clientY*(window.devicePixelRatio||1))-h/2)/sc;
