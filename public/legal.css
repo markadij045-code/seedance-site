@@ -66,3 +66,8 @@ body.docpage{overflow:auto;height:auto}
 
 .sheet th,.sheet td{color:#1f2937!important}
 .sheet thead th{color:#ffffff!important;background:#111827!important}
+
+.sheet table th,.sheet table td,.sheet table tr{opacity:1!important}
+.sheet table td{color:#1f2937!important}
+.sheet table th{color:#1f2937!important}
+.sheet table tr:first-child th,.sheet table thead th{color:#ffffff!important;background:#111827!important}
