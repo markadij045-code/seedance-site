@@ -60,3 +60,6 @@ body.docpage{overflow:auto;height:auto}
 .sheet td{color:#1f2937!important}
 .sheet th{color:#ffffff!important}
 .doc-links a.cur{text-decoration:underline;font-weight:700;color:#e5e7eb}
+
+.sheet th,.sheet td{color:#1f2937!important}
+.sheet thead th{color:#ffffff!important;background:#111827!important}
