@@ -3,10 +3,10 @@
 .leg-bar .logo{color:#fff;text-decoration:none;font-weight:700}
 .leg-bar .home{margin-left:auto;padding:8px 14px;border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e7eb;text-decoration:none;font-size:.85rem}
 .doc-wrap{max-width:940px;margin:0 auto;padding:10px 16px 70px}
-.doc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.doc-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 18px}
 .doc-head h1{color:#fff;font-size:1.5rem;margin:0}
 .doc-head a{color:#A3E635;font-size:.85rem;text-decoration:none;display:flex;gap:6px;align-items:center}
-.sheet{background:#fff;color:#111827;border-radius:14px;padding:42px 46px;max-height:74vh;overflow-y:auto;
+.sheet{background:#fff;color:#111827;border-radius:14px;padding:42px 46px;
  box-shadow:0 24px 70px rgba(0,0,0,.55);line-height:1.65;font-size:.95rem;scrollbar-width:thin;scrollbar-color:#9ca3af #f3f4f6}
 .sheet::-webkit-scrollbar{width:8px}
 .sheet::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:8px}
@@ -37,3 +37,18 @@
 .docwin-bar a:hover,.docwin-bar button:hover{border-color:#A3E635;color:#A3E635}
 .docwin iframe{flex:1;width:100%;border:0;background:#fff}
 @media(max-width:640px){.sheet{padding:26px 20px}.doc-head h1{font-size:1.2rem}}
+
+.doc-kicker{color:#6b7280;font-size:.72rem;letter-spacing:.08em;margin:0}
+.doc-lead{color:#9ca3af;font-size:.9rem;margin:0;max-width:72ch;line-height:1.6}
+.doc-ed{color:#6b7280;font-size:.8rem;margin:0}
+.doc-links{margin:8px 0 0;font-size:.8rem;line-height:1.9}
+.doc-links a{color:#A3E635;text-decoration:none}
+.reader{display:grid;grid-template-columns:1fr 240px;gap:18px;max-width:1180px;margin:0 auto;padding:0 16px 18px;height:calc(100vh - 150px)}
+.rpane{display:flex;flex-direction:column;min-width:0}
+.rtitle{color:#fff;font-size:1.05rem;margin:0 0 10px;font-weight:700}
+.rbody{flex:1;overflow-y:auto;max-height:none}
+.rmenu{overflow-y:auto;padding-right:4px}
+.rmenu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#9ca3af;font-size:.85rem;cursor:pointer;margin-bottom:6px}
+.rmenu button:hover{color:#e5e7eb;border-color:rgba(255,255,255,.15)}
+.rmenu button.on{background:#101308;border-color:rgba(163,230,53,.35);color:#A3E635}
+@media(max-width:860px){.reader{grid-template-columns:1fr;height:auto}.rmenu{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}.rmenu button{width:auto;margin:0}.rbody{height:70vh}}
