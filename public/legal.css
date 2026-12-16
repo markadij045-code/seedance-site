@@ -3,7 +3,7 @@
 .leg-bar .logo{color:#fff;text-decoration:none;font-weight:700}
 .leg-bar .home{margin-left:auto;padding:8px 14px;border:1px solid rgba(255,255,255,.15);border-radius:10px;color:#e5e7eb;text-decoration:none;font-size:.85rem}
 .doc-wrap{max-width:940px;margin:0 auto;padding:10px 16px 70px}
-.doc-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 0 18px}
+.doc-wrap:has(.sheet) .doc-head{display:contents}
 .doc-head h1{color:#fff;font-size:1.5rem;margin:0}
 .doc-head a{color:#A3E635;font-size:.85rem;text-decoration:none;display:flex;gap:6px;align-items:center}
 .sheet{background:#fff;color:#111827;border-radius:14px;padding:42px 46px;
@@ -52,3 +52,16 @@
 .rmenu button:hover{color:#e5e7eb;border-color:rgba(255,255,255,.15)}
 .rmenu button.on{background:#101308;border-color:rgba(163,230,53,.35);color:#A3E635}
 @media(max-width:860px){.reader{grid-template-columns:1fr;height:auto}.rmenu{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}.rmenu button{width:auto;margin:0}.rbody{height:70vh}}
+
+body:has(.sheet){overflow:hidden;height:100vh}
+.doc-wrap:has(.sheet){display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;gap:4px 18px;max-width:1180px;height:calc(100vh - 76px);margin:0 auto;padding:6px 16px 16px}
+.doc-wrap:has(.sheet) .doc-kicker{grid-column:1;grid-row:1}
+.doc-wrap:has(.sheet) .doc-head h1{grid-column:1;grid-row:2;color:#fff;font-size:1.35rem;margin:0}
+.doc-wrap:has(.sheet) .doc-lead{grid-column:1;grid-row:3}
+.doc-wrap:has(.sheet) .doc-ed{grid-column:1;grid-row:4}
+.doc-wrap:has(.sheet) .sheet{grid-column:1;grid-row:5;height:100%;max-height:none;margin:0}
+.doc-wrap:has(.sheet) .doc-links{grid-column:2;grid-row:1 / span 5;overflow-y:auto;margin:0;padding:4px 0 4px 12px;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px;font-size:.85rem;line-height:1.45}
+.doc-wrap:has(.sheet) .doc-links a{color:#A3E635;text-decoration:none;display:block;padding:7px 8px;border-radius:8px}
+.doc-wrap:has(.sheet) .doc-links a:hover{background:#101308}
+.doc-wrap:has(.sheet) > *:last-child:not(.sheet):not(.doc-head){grid-column:1 / -1;grid-row:6;font-size:.75rem;color:#6b7280;margin:6px 0 0}
+@media(max-width:860px){body:has(.sheet){overflow:auto;height:auto}.doc-wrap:has(.sheet){display:block;height:auto;padding-bottom:40px}.doc-wrap:has(.sheet) .doc-head{display:block}.doc-wrap:has(.sheet) .doc-links{flex-direction:row;flex-wrap:wrap;border-left:none;padding:0;margin:10px 0}.doc-wrap:has(.sheet) .sheet{height:auto}}
