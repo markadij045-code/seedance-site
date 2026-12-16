@@ -71,3 +71,7 @@ body.docpage{overflow:auto;height:auto}
 .sheet table td{color:#1f2937!important}
 .sheet table th{color:#1f2937!important}
 .sheet table tr:first-child th,.sheet table thead th{color:#ffffff!important;background:#111827!important}
+
+.sheet table,.sheet table *{opacity:1!important;filter:none!important}
+.sheet table td,.sheet table tbody th{color:#1f2937!important}
+.sheet table thead th,.sheet table tr:first-child th{color:#ffffff!important;background:#111827!important}
