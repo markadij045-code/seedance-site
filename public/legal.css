@@ -10,7 +10,7 @@ body.docpage{overflow:hidden;height:100vh}
 .doc-ed{color:#6b7280;font-size:.8rem;margin:4px 0 0}
 .doc-links{margin:8px 0 0;font-size:.85rem;line-height:1.5}
 .doc-links a{color:#A3E635;text-decoration:none}
-.doc-shell{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px 18px;max-width:1180px;margin:0 auto;padding:6px 16px 16px;height:calc(100vh - 64px)}
+.doc-shell{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:4px 18px;max-width:1180px;margin:0 auto;padding:6px 16px 16px;height:calc(100vh - 100px)}
 .doc-shell .doc-head{display:contents}
 .doc-shell .doc-kicker{grid-column:1;grid-row:1}
 .doc-shell .doc-lead{grid-column:1;grid-row:2}
@@ -56,3 +56,7 @@ body.docpage{overflow:auto;height:auto}
 .rmenu button{width:auto;margin:0}
 .rbody{height:70vh}
 }
+
+.sheet td{color:#1f2937!important}
+.sheet th{color:#ffffff!important}
+.doc-links a.cur{text-decoration:underline;font-weight:700;color:#e5e7eb}
