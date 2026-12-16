@@ -33,7 +33,7 @@
 <script>
 var MAP={"#offer":"/license.html","#content-policy":"/license.html","#policy":"/privacy.html","#payments":"/refunds.html","#pay-info":"/pay-info.html","#consent":"/consent-pd.html","#cookies":"/cookies.html","#ai":"/ai-content.html","#publish":"/publish.html","#requisites":"/requisites.html"};
 function load(src,title){
-  fetch(src).then(function(r){return r.text();}).then(function(t){
+  fetch(src+"?raw=1").then(function(r){return r.text();}).then(function(t){
     var d=new DOMParser().parseFromString(t,"text/html");
     var sh=d.querySelector(".sheet")||d.querySelector("main")||d.body;
     var h1=d.querySelector("h1");
@@ -54,7 +54,7 @@ document.getElementById("rBody").addEventListener("click",function(e){
   document.querySelectorAll("#rMenu button").forEach(function(b){if(b.getAttribute("data-src")===h)btn=b;});
   if(btn){e.preventDefault();load(h,btn.getAttribute("data-title"));}
 });
-load(MAP[location.hash]||"/license.html",null);
+load((location.hash.indexOf("#src=")===0?decodeURIComponent(location.hash.slice(5)):(MAP[location.hash]||"/license.html")),null);
 </script>
 </body>
 </html>
