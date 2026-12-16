@@ -65,3 +65,12 @@ body:has(.sheet){overflow:hidden;height:100vh}
 .doc-wrap:has(.sheet) .doc-links a:hover{background:#101308}
 .doc-wrap:has(.sheet) > *:last-child:not(.sheet):not(.doc-head){grid-column:1 / -1;grid-row:6;font-size:.75rem;color:#6b7280;margin:6px 0 0}
 @media(max-width:860px){body:has(.sheet){overflow:auto;height:auto}.doc-wrap:has(.sheet){display:block;height:auto;padding-bottom:40px}.doc-wrap:has(.sheet) .doc-head{display:block}.doc-wrap:has(.sheet) .doc-links{flex-direction:row;flex-wrap:wrap;border-left:none;padding:0;margin:10px 0}.doc-wrap:has(.sheet) .sheet{height:auto}}
+
+.doc-wrap:has(.sheet){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+.doc-wrap:has(.sheet) .doc-kicker{grid-row:1}
+.doc-wrap:has(.sheet) .doc-lead{grid-row:2}
+.doc-wrap:has(.sheet) .doc-ed{grid-row:3}
+.doc-wrap:has(.sheet) .doc-head h1{grid-column:1;grid-row:4;align-self:start;position:relative;z-index:2;pointer-events:none;background:#fff;color:#111827;text-align:center;font-size:1.25rem;margin:0;padding:24px 46px 10px}
+.doc-wrap:has(.sheet) .sheet{grid-column:1;grid-row:4;height:100%;min-height:0;overflow-y:auto;padding-top:78px}
+.doc-wrap:has(.sheet) > *:last-child:not(.sheet):not(.doc-head){grid-column:1;grid-row:5}
+@media(max-width:860px){.doc-wrap:has(.sheet) .doc-head h1{position:static;background:none;color:#fff;text-align:left;padding:0;margin:0 0 8px}.doc-wrap:has(.sheet) .sheet{height:auto;overflow:visible;padding-top:42px}}
