@@ -6,16 +6,23 @@
 <title>Ёшкин кот — правовая информация</title>
 <meta name="description" content="Политики и соглашения, лицензионный договор, политика персональных данных, правила платежей и информация об оплатах сервиса Ёшкин кот.">
 <link rel="stylesheet" href="/legal.css">
+<style>a.hub-card{display:block;text-decoration:none;color:inherit}.hub-card .go{color:#A3E635}</style>
 </head>
 <body style="background:#0b0e09;margin:0">
 <div class="leg-bar"><a class="logo" href="/">▶ Ёшкин кот</a><a class="home" href="/">На главную</a></div>
 <div class="doc-wrap">
 <div class="doc-head"><h1>Правовая информация</h1><span style="color:#6b7280;font-size:.85rem">Сервис Ёшкин кот · работает официально</span></div>
 <div class="hub-grid">
-  <button type="button" class="hub-card" data-doc="/license.html" data-title="Лицензионный договор (оферта)"><b>Лицензионный договор (оферта)</b><span>Предмет, акцепт, оплата, сроки, права на результат, политика контента, возвраты, реквизиты.</span><span class="go">читать в окошке →</span></button>
-  <button type="button" class="hub-card" data-doc="/privacy.html" data-title="Политика обработки персональных данных"><b>Политика обработки персональных данных</b><span>Какие данные берём, зачем, сколько храним, кому передаём и как отозвать согласие.</span><span class="go">читать в окошке →</span></button>
-  <button type="button" class="hub-card" data-doc="/refunds.html" data-title="Правила совершения платежей и возврата оплаты"><b>Правила совершения платежей и возврата оплаты</b><span>Способы оплаты, мышки и пакеты, порядок списания, возвраты, чеки, сбои.</span><span class="go">читать в окошке →</span></button>
-  <button type="button" class="hub-card" data-doc="/pay-info.html" data-title="Информация об оплатах"><b>Информация об оплатах</b><span>Простыми словами: что такое мышки, как купить, что приходит после оплаты.</span><span class="go">читать в окошке →</span></button>
+  <a class="hub-card" href="/license.html" target="_blank" rel="noopener"><b>Лицензионный договор (оферта)</b><span>Предмет, акцепт, оплата, сроки, права на результат, политика контента, возвраты, реквизиты.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/privacy.html" target="_blank" rel="noopener"><b>Политика обработки персональных данных</b><span>Какие данные берём, зачем, сколько храним, кому передаём и как отозвать согласие.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/consent-pd.html" target="_blank" rel="noopener"><b>Согласие на обработку ПДн</b><span>Что именно ты разрешаешь, на какой срок и как отозвать.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/refunds.html" target="_blank" rel="noopener"><b>Правила платежей и возврата оплаты</b><span>Способы оплаты, мышки и пакеты, порядок списания, возвраты, чеки, сбои.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/pay-card.html" target="_blank" rel="noopener"><b>Оплата банковской картой и СБП</b><span>Как проходит платёж, безопасность карт, 3-D Secure, сроки зачисления.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/pay-info.html" target="_blank" rel="noopener"><b>Информация об оплатах</b><span>Простыми словами: что такое мышки, как купить, что приходит после оплаты.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/cookies.html" target="_blank" rel="noopener"><b>Файлы cookie</b><span>Какие cookie используем, зачем и как отключить.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/ai-content.html" target="_blank" rel="noopener"><b>Политика ИИ-контента</b><span>Ответственность пользователя, запрещённые категории, модерация и жалобы.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/publish.html" target="_blank" rel="noopener"><b>Публикация работ</b><span>Как работы попадают в витрину, согласие автора и удаление.</span><span class="go">читать →</span></a>
+  <a class="hub-card" href="/requisites.html" target="_blank" rel="noopener"><b>Реквизиты</b><span>ИП, ОГРНИП, ИНН, банк, адрес и контакты для претензий.</span><span class="go">читать →</span></a>
 </div>
 <div class="sheet" style="max-height:none">
 <h2>Реквизиты</h2>
@@ -24,35 +31,10 @@
 <p class="note">Нажимая кнопку оплаты и отметку согласия, вы принимаете лицензионный договор, политику данных и правила платежей.</p>
 </div>
 </div>
-<div class="docmask" id="docMask">
-  <div class="docwin">
-    <div class="docwin-bar"><b id="docTitle">Документ</b><a id="docNew" href="#" target="_blank" rel="noopener">открыть в новой вкладке</a><button type="button" id="docClose">✕ закрыть</button></div>
-    <iframe id="docFrame" title="Документ"></iframe>
-  </div>
-</div>
 <script>
-var mask=document.getElementById('docMask'), frame=document.getElementById('docFrame'),
-    ttl=document.getElementById('docTitle'), nw=document.getElementById('docNew');
-function openDoc(src,title){
-  ttl.textContent=title; frame.src=src; nw.href=src;
-  mask.classList.add('open');
-  document.body.style.overflow='hidden';
-}
-function closeDoc(){
-  mask.classList.remove('open'); frame.src='about:blank';
-  document.body.style.overflow='';
-  if(location.hash) history.replaceState(null,'',location.pathname);
-}
-document.querySelectorAll('[data-doc]').forEach(function(b){
-  b.addEventListener('click',function(){ openDoc(b.getAttribute('data-doc'), b.getAttribute('data-title')); });
-});
-document.getElementById('docClose').addEventListener('click',closeDoc);
-mask.addEventListener('click',function(e){ if(e.target===mask) closeDoc(); });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&mask.classList.contains('open')) closeDoc(); });
 (function(){
-  var map={'#offer':'/license.html','#content-policy':'/license.html','#policy':'/privacy.html','#payments':'/refunds.html','#pay-info':'/pay-info.html'};
-  var t={'#offer':'Лицензионный договор (оферта)','#content-policy':'Лицензионный договор (оферта)','#policy':'Политика обработки персональных данных','#payments':'Правила совершения платежей и возврата оплаты','#pay-info':'Информация об оплатах'};
-  if(map[location.hash]) openDoc(map[location.hash], t[location.hash]);
+  var map={"#offer":"/license.html","#content-policy":"/license.html","#policy":"/privacy.html","#payments":"/refunds.html","#pay-info":"/pay-info.html","#consent":"/consent-pd.html","#cookies":"/cookies.html","#ai":"/ai-content.html","#publish":"/publish.html","#requisites":"/requisites.html"};
+  if(map[location.hash]) location.replace(map[location.hash]);
 })();
 </script>
 </body>
