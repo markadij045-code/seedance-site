@@ -14,13 +14,12 @@
 <div class="hub-grid">
   <button type="button" class="hub-card" data-doc="/license.html" data-title="Лицензионный договор (оферта)"><b>Лицензионный договор (оферта)</b><span>Предмет, акцепт, оплата, сроки, права на результат, политика контента, возвраты, реквизиты.</span><span class="go">читать в окошке →</span></button>
   <button type="button" class="hub-card" data-doc="/privacy.html" data-title="Политика обработки персональных данных"><b>Политика обработки персональных данных</b><span>Какие данные берём, зачем, сколько храним, кому передаём и как отозвать согласие.</span><span class="go">читать в окошке →</span></button>
-  <button type="button" class="hub-card" data-doc="/payments.html" data-title="Правила совершения платежей и возврата оплаты"><b>Правила совершения платежей и возврата оплаты</b><span>Способы оплаты, мышки и пакеты, порядок списания, возвраты, чеки, сбои.</span><span class="go">читать в окошке →</span></button>
+  <button type="button" class="hub-card" data-doc="/refunds.html" data-title="Правила совершения платежей и возврата оплаты"><b>Правила совершения платежей и возврата оплаты</b><span>Способы оплаты, мышки и пакеты, порядок списания, возвраты, чеки, сбои.</span><span class="go">читать в окошке →</span></button>
   <button type="button" class="hub-card" data-doc="/pay-info.html" data-title="Информация об оплатах"><b>Информация об оплатах</b><span>Простыми словами: что такое мышки, как купить, что приходит после оплаты.</span><span class="go">читать в окошке →</span></button>
 </div>
 <div class="sheet" style="max-height:none">
 <h2>Реквизиты</h2>
-<p>До даты перехода: Малкова Ольга Аркадьевна (Малкова О. А.), ИНН 420900493994, самозанятая (НПД); приём платежей — ЮKassa (ООО НКО «ЮМани»).<br>
-С даты перехода: <span class="fill">ИП ФАМИЛИЯ ИМЯ ОТЧЕСТВО</span>, ОГРНИП <span class="fill">ОГРНИП</span>, ИНН <span class="fill">ИНН</span>, расчётный счёт <span class="fill">СЧЁТ</span> в АО «Т-Банк»; email для претензий <span class="fill">EMAIL</span>.</p>
+<p>Индивидуальный предприниматель Малков Аркадий Николаевич, ОГРНИП 326508100777789, ИНН 420301898423, дата регистрации 16 декабря 2026. Расчётный счёт 40802810400010405845 в АО «ТБанк», БИК 044525974, корр. счёт 30101810145250000974. Email для претензий и поддержки: yoshki-n-kot@yandex.ru.</p>
 <p>Сайт: www.yoshkin-kot.online · Поддержка: ссылка «Написать в MAX» внизу любой страницы.</p>
 <p class="note">Нажимая кнопку оплаты и отметку согласия, вы принимаете лицензионный договор, политику данных и правила платежей.</p>
 </div>
@@ -51,7 +50,7 @@ document.getElementById('docClose').addEventListener('click',closeDoc);
 mask.addEventListener('click',function(e){ if(e.target===mask) closeDoc(); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&mask.classList.contains('open')) closeDoc(); });
 (function(){
-  var map={'#offer':'/license.html','#content-policy':'/license.html','#policy':'/privacy.html','#payments':'/payments.html','#pay-info':'/pay-info.html'};
+  var map={'#offer':'/license.html','#content-policy':'/license.html','#policy':'/privacy.html','#payments':'/refunds.html','#pay-info':'/pay-info.html'};
   var t={'#offer':'Лицензионный договор (оферта)','#content-policy':'Лицензионный договор (оферта)','#policy':'Политика обработки персональных данных','#payments':'Правила совершения платежей и возврата оплаты','#pay-info':'Информация об оплатах'};
   if(map[location.hash]) openDoc(map[location.hash], t[location.hash]);
 })();
