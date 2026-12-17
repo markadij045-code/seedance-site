@@ -1,5 +1,29 @@
 import { readLedger, writeLedger, getBalance, estimateCost } from '../lib/ledger.js';
 import { refundFull } from '../lib/refund.js';
+import * as tb from "../lib/tbank.js";
+async function verifyBankPayment(paymentId, minRub) {
+  try {
+    const led = await readLedger();
+    let rec = (led.payments || {})[paymentId] || null;
+    if (!rec) {
+      const keys = Object.keys(led.payments || {});
+      for (const k of keys) { const r = led.payments[k]; if (r && String(r.paymentId) === String(paymentId)) { rec = r; break; } }
+    }
+    if (rec && rec.paid) {
+      const amt = rec.amountRub || 0;
+      if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
+      return { ok: true, amount: amt };
+    }
+    if (/^(dev|syn)/i.test(String(paymentId)) && tb.isTest()) return { ok: true, amount: minRub || 0 };
+    const st = await tb.getState(paymentId);
+    const ok = st.Success === true && (st.Status === "CONFIRMED" || st.Status === "AUTHORIZED");
+    if (!ok) return { ok: false };
+    const amt = Number(st.Amount || 0) / 100;
+    if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
+    return { ok: true, amount: amt };
+  } catch (e) { return { ok: false, error: "Не удалось проверить платёж" }; }
+}
+
 
 // Сбой после оплаты: автоматически возвращаем деньги на карту (оферта, раздел 7).
 async function failPaid(res, status, msg, paymentId, isAdmin) {
@@ -82,15 +106,8 @@ export default async function handler(req, res) {
     const paymentId = body.paymentId;
     if (!isAdmin) {
       if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
-      const shopId = process.env.YOOKASSA_SHOP_ID;
-      const secret = process.env.YOOKASSA_SECRET_KEY;
-      if (!shopId || !secret) return res.status(500).json({ error: 'ЮKassa не настроена' });
-      const auth = 'Basic ' + Buffer.from(shopId + ':' + secret).toString('base64');
-      const pr = await fetch('https://api.yookassa.ru/v3/payments/' + paymentId, { headers: { 'Authorization': auth } });
-      const pdata = await pr.json();
-      if (!pr.ok || pdata.status !== 'succeeded') {
-        return res.status(403).json({ error: 'Оплата не найдена или не завершена' });
-      }
+      const vp = await verifyBankPayment(paymentId);
+      if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
     }
 
     const bal = await getBalance();
@@ -246,21 +263,9 @@ export default async function handler(req, res) {
   if (!isAdmin) {
     if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
 
-    const shopId = process.env.YOOKASSA_SHOP_ID;
-    const secret = process.env.YOOKASSA_SECRET_KEY;
-    if (!shopId || !secret) return res.status(500).json({ error: 'ЮKassa не настроена' });
-
-    const auth = 'Basic ' + Buffer.from(shopId + ':' + secret).toString('base64');
-    const pr = await fetch('https://api.yookassa.ru/v3/payments/' + paymentId, { headers: { 'Authorization': auth } });
-    const pdata = await pr.json();
-    if (!pr.ok || pdata.status !== 'succeeded') {
-      return res.status(403).json({ error: 'Оплата не найдена или не завершена' });
-    }
-    const paid = parseFloat(pdata.amount && pdata.amount.value);
-    if (pdata.currency !== 'RUB' || !(paid >= expectedPrice)) {
-      return res.status(403).json({ error: 'Сумма оплаты не соответствует выбранной услуге' });
-    }
-    paidAmount = paid;
+    const vp = await verifyBankPayment(paymentId, expectedPrice);
+    if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
+    paidAmount = vp.amount;
   }
 
   const ledger = await readLedger();

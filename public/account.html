@@ -359,8 +359,15 @@ function renderWallet(w) {
   $('ringArc').setAttribute('stroke-dashoffset', String(314 - Math.round(314 * frac)));
   $('stMice').textContent = w.mice;
   $('packs').innerHTML = (w.packs || []).map(function (p) {
-    return '<div class="pack"><div class="m">' + p.mice + ' 🐭</div><div class="r">= ' + p.rub + ' ₽</div><div class="g">' + (p.gift ? '+' + p.gift + ' 🐭 в подарок' : p.note) + '</div><div class="lock">скоро · с эквайрингом</div></div>';
+    return '<button type="button" class="pack" data-pack="' + p.id + '" style="cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%"><div class="m">' + p.mice + ' 🐭</div><div class="r">= ' + p.rub + ' ₽</div><div class="g">' + (p.gift ? '+' + p.gift + ' 🐭 в подарок' : p.note) + '</div><div class="lock">' + (w.paymentsLive ? 'оплатить на форме банка' : (w.testMode ? 'тестовая оплата банка' : 'скоро · с эквайрингом')) + '</div></button>';
   }).join('');
+  $('packs').querySelectorAll('[data-pack]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var id = +el.getAttribute('data-pack');
+      if (!w.paymentsLive && !w.testMode) { toast('Приём платежей ещё не включён — тестируем бесплатно', true); return; }
+      location.href = '/topup.html?pack=' + id;
+    });
+  });
   var tp = w.topups || [];
   $('topups').innerHTML = tp.length
     ? tp.map(function (t) { return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span>' + esc(fmtDate(t.ts)) + ' · +' + t.mice + ' 🐭</span><span style="color:var(--muted)">' + t.rub + ' ₽</span></div>'; }).join('')
