@@ -72,7 +72,6 @@ label.chk a{color:var(--cyan)}
 <script>
 'use strict';
 var $=function(id){return document.getElementById(id);};
-/* Ключ входа ищем под всеми именами, которые используют страницы студии, в обоих хранилищах. */
 var TOKEN_KEYS=['seedgen_token','yk_token','yk_session','seedgen_session','token','auth_token','yk_auth','session','seedgen_auth','yk_access_token'];
 function findToken(){
   var stores=[];
@@ -87,24 +86,27 @@ function findToken(){
 }
 var token=findToken();
 var packs=[],sel=null,live=false,test=false,needLogin=false;
+var preselect=+(new URLSearchParams(location.search).get('pack')||0)||null;
 function msg(t,cls){var m=$('msg');m.className='msg '+cls;m.textContent=t;}
 function authHeaders(){var h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;return h;}
 function refreshBtn(){$('bPay').disabled=!(sel&&$('cAccept').checked&&$('cPd').checked);}
 $('cAccept').onchange=refreshBtn;$('cPd').onchange=refreshBtn;
 function renderPacks(){
+  if(preselect&&packs.some(function(p){return p.id===preselect;}))sel=preselect;
   $('packs').innerHTML=packs.map(function(p){
     return '<button class="pack'+(sel===p.id?' on':'')+'" data-p="'+p.id+'"><b>'+p.rub+' ₽</b><span>'+p.mice+' 🐭'+(p.gift?' <span class="gift">+'+p.gift+' в подарок</span>':'')+'</span><span>'+p.note+'</span></button>';
   }).join('');
   $('packs').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){sel=+b.getAttribute('data-p');renderPacks();refreshBtn();};});
 }
 function loadBalance(){
+  token=findToken()||token;
   fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify({action:'balance',token:token||undefined})})
     .then(function(r){return r.json();})
     .then(function(d){
       if(d.error){msg(d.error,'err');return;}
       packs=d.packs||[];live=!!d.paymentsLive;test=!!d.testMode;needLogin=!!d.needLogin;
       if(needLogin||!token){
-        $('bal').innerHTML='Баланс: войди в <a href="/account.html?return='+encodeURIComponent('/topup.html')+'">кабинет</a>, чтобы пополнять. Наборы можно выбрать уже сейчас.';
+        $('bal').innerHTML='Баланс: войди в <a href="/account.html?return='+encodeURIComponent('/topup.html'+(preselect?'?pack='+preselect:''))+'">кабинет</a>, чтобы пополнять. Наборы можно выбрать уже сейчас.';
       }else{
         $('bal').innerHTML='Баланс: <b>'+(d.mice||0)+' 🐭</b>'+(live?'':' · приём платежей в тестовом режиме');
       }
@@ -113,9 +115,11 @@ function loadBalance(){
     })
     .catch(function(){msg('Не удалось прочитать баланс — обнови страницу','err');});
 }
+window.addEventListener('focus',function(){loadBalance();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadBalance();});
 $('bPay').onclick=function(){
   if(!sel){msg('Выбери набор мышек','err');return;}
-  if(!token||needLogin){window.location.href='/account.html?return='+encodeURIComponent('/topup.html');return;}
+  if(!token||needLogin){window.location.href='/account.html?return='+encodeURIComponent('/topup.html?pack='+sel);return;}
   $('bPay').disabled=true;msg('Создаём платёж в банке…','wait');
   fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify({action:'topup',pack:sel,accept:true,pd:true,token:token})})
     .then(function(r){return r.json();})
