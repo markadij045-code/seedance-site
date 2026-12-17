@@ -150,6 +150,10 @@ function decorateRes(res) {
 }
 
 const server = http.createServer(async (req, res) => {
+  // WWW redirect
+  var h=(req.headers.host||"").split(":")[0];
+  if(h.indexOf("www.")===0){res.writeHead(301,{Location:"https://"+h.slice(4)+req.url});return res.end();}
+
   const started = Date.now();
   const u = new URL(req.url, 'http://localhost');
   req.query = parseQuery(u.searchParams);
