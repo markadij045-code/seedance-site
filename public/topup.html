@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Пополнить мышки — Ёшкин кот</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#0a0d13;--surf:#141a24;--surf2:#1a2230;--line:#2a3444;--line2:#3d4c62;--steel:#94a8be;--paper:#ede8dc;--mut:#7e90a4;--lime:#A3E635;--cyan:#22d3ee;--amber:#fbbf24;--red:#f87171;--green:#34d399}
+*{box-sizing:border-box}
+html{scrollbar-color:#3d4c62 #0a0d13;scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px}*::-webkit-scrollbar-track{background:#0a0d13}*::-webkit-scrollbar-thumb{background:#2a3444;border-radius:8px;border:2px solid #0a0d13}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 85% -10%,rgba(34,211,238,.09),transparent 60%),radial-gradient(700px 380px at -10% 50%,rgba(163,230,53,.06),transparent 60%),var(--bg);color:var(--paper);font:400 15px/1.55 'Inter',system-ui,sans-serif}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.top{height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(10,13,19,.9);position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.logo{display:flex;gap:8px;align-items:center;color:var(--paper);text-decoration:none;font:700 15px 'Space Grotesk',sans-serif}
+.logo svg{width:20px;height:20px}
+.sp{flex:1}
+.tbtn{border:1px solid var(--line);background:var(--surf);color:var(--steel);border-radius:10px;padding:7px 12px;font:600 .78rem 'Inter',sans-serif;cursor:pointer;text-decoration:none;transition:all .15s}
+.tbtn:hover{border-color:var(--lime);color:var(--lime)}
+.wrap{max-width:760px;margin:0 auto;padding:26px 16px 60px;animation:rise .4s ease both}
+h1{font:700 26px 'Space Grotesk',sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);font-size:.86rem;margin:0 0 18px}
+.banner{border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:.8rem;margin-bottom:16px}
+.card{border:1px solid var(--line);background:rgba(20,26,36,.8);border-radius:16px;padding:16px;margin-bottom:14px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.pack{border:1px solid var(--line);background:var(--surf2);border-radius:14px;padding:14px;cursor:pointer;transition:all .15s;text-align:left}
+.pack:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.pack.on{border-color:var(--lime);box-shadow:0 0 0 1px rgba(163,230,53,.4)}
+.pack b{display:block;font:700 20px 'Space Grotesk',sans-serif;color:var(--paper)}
+.pack span{display:block;color:var(--mut);font-size:.76rem;margin-top:4px}
+.pack .gift{color:var(--lime)}
+label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:.8rem;margin-bottom:10px;cursor:pointer}
+label.chk input{accent-color:var(--lime);margin-top:3px}
+label.chk a{color:var(--cyan)}
+.pay{width:100%;border:none;border-radius:12px;background:var(--lime);color:#0a0d13;font:700 .95rem 'Inter',sans-serif;padding:13px;cursor:pointer;transition:all .15s}
+.pay:hover{box-shadow:0 8px 22px rgba(163,230,53,.3)}
+.pay:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.msg{border-radius:12px;padding:12px 14px;font-size:.84rem;margin-bottom:14px;display:none}
+.msg.err{display:block;border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.08);color:var(--red)}
+.msg.ok{display:block;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.08);color:var(--green)}
+.msg.wait{display:block;border:1px solid var(--line2);background:var(--surf2);color:var(--steel)}
+.bal{color:var(--steel);font-size:.84rem}
+.bal b{color:var(--lime);font-family:'Space Grotesk'}
+.hint{color:var(--mut);font-size:.74rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>Ёшкин кот</a>
+  <span class="sp"></span>
+  <a class="tbtn" href="/account.html">Кабинет</a>
+  <a class="tbtn" href="/gen.html">Студия видео</a>
+</div>
+<div class="wrap">
+  <h1>Пополнить мышки</h1>
+  <p class="sub">Мышки — внутренняя валюта студии: 1 мышка = 1 ₽. Оплата проходит на защищённой форме Т-Банка: картой, СБП или T-Pay. Данные карты на наш сайт не попадают.</p>
+  <div class="banner" id="testBanner" style="display:none">Тестовый режим банка: деньги не списываются. Тестовая карта 5469 9800 0000 0007, CVV любой, срок любой будущий.</div>
+  <div class="msg" id="msg"></div>
+  <div class="card">
+    <div class="bal" id="bal">Баланс: …</div>
+    <div class="packs" id="packs" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="cAccept"/><span>Принимаю <a href="/legal.html" target="_blank">оферту и правила платежей</a>: неиспользованные мышки возвращаются по заявлению за вычетом расходов, исчерпанный объём — нет.</span></label>
+    <label class="chk"><input type="checkbox" id="cPd"/><span>Даю <a href="/privacy.html" target="_blank">согласие на обработку персональных данных</a>.</span></label>
+    <button class="pay" id="bPay" disabled>Перейти к оплате на форме банка</button>
+    <div class="hint">Чек придёт на почту аккаунта: услуги генерации контента, УСН «доходы», без НДС. Возврат при сбое генерации — автоматически на ту же карту.</div>
+  </div>
+</div>
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var token='';try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
+var packs=[],sel=null,balance=0,live=false,test=false;
+function msg(t,cls){var m=$('msg');m.className='msg '+cls;m.textContent=t;}
+function authHeaders(){var h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;return h;}
+function refreshBtn(){$('bPay').disabled=!(sel&&$('cAccept').checked&&$('cPd').checked&&token);}
+$('cAccept').onchange=refreshBtn;$('cPd').onchange=refreshBtn;
+function renderPacks(){
+  $('packs').innerHTML=packs.map(function(p){
+    return '<button class="pack'+(sel===p.id?' on':'')+'" data-p="'+p.id+'"><b>'+p.rub+' ₽</b><span>'+p.mice+' 🐭'+(p.gift?' <span class="gift">+'+p.gift+' в подарок</span>':'')+'</span><span>'+p.note+'</span></button>';
+  }).join('');
+  $('packs').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){sel=+b.getAttribute('data-p');renderPacks();refreshBtn();};});
+}
+function loadBalance(){
+  if(!token){$('bal').innerHTML='Баланс: войди в <a href="/account.html" style="color:var(--cyan)">кабинет</a>, чтобы пополнять';return;}
+  fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify({action:'balance',token:token})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.error){msg(d.error,'err');return;}
+      balance=d.mice||0;packs=d.packs||[];live=!!d.paymentsLive;test=!!d.testMode;
+      $('bal').innerHTML='Баланс: <b>'+balance+' 🐭</b>'+(live?'':' · приём платежей в тестовом режиме');
+      $('testBanner').style.display=test?'':'none';
+      renderPacks();
+    })
+    .catch(function(){msg('Не удалось прочитать баланс','err');});
+}
+$('bPay').onclick=function(){
+  if(!sel){msg('Выбери набор мышек','err');return;}
+  $('bPay').disabled=true;msg('Создаём платёж в банке…','wait');
+  fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify({action:'topup',pack:sel,accept:true,pd:true,token:token})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.error){msg(d.error,'err');$('bPay').disabled=false;return;}
+      if(!d.confirmationUrl){msg('Банк не вернул ссылку на оплату','err');$('bPay').disabled=false;return;}
+      try{localStorage.setItem('yk_last_order',d.orderId||'');}catch(e){}
+      window.location.href=d.confirmationUrl;
+    })
+    .catch(function(e){msg('Связь не прошла: '+e.message,'err');$('bPay').disabled=false;});
+};
+// возврат с формы банка
+(function(){
+  var q=new URLSearchParams(location.search);
+  var result=q.get('result'),order=q.get('order')||q.get('paymentId');
+  if(!result)return;
+  if(result==='fail'){msg('Оплата не завершилась. Деньги не списаны — попробуй ещё раз или выбери другой способ на форме банка.','err');return;}
+  if(!order){msg('Оплата прошла, но номер заказа не вернулся. Проверь баланс в кабинете через минуту.','wait');return;}
+  msg('Оплата прошла, подтверждаем начисление…','wait');
+  var tries=0;
+  var t=setInterval(function(){
+    tries++;
+    fetch('/api/check-payment?order='+encodeURIComponent(order),{headers:authHeaders()})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.paid){clearInterval(t);msg('Готово! Начислено '+(d.mice||'')+' 🐭. Баланс обновлён.','ok');loadBalance();}
+        else if(tries>30){clearInterval(t);msg('Банк ещё подтверждает платёж. Мышки начислятся по уведомлению банка — обнови кабинет через минуту.','wait');}
+      })
+      .catch(function(){if(tries>30){clearInterval(t);msg('Не дождались подтверждения — обнови кабинет через минуту.','wait');}});
+  },2000);
+})();
+loadBalance();
+</script>
+</body>
+</html>
