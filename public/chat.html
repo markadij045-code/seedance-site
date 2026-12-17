@@ -75,7 +75,6 @@
 .msg.a .bubble{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text)}
 .msg-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .msg-imgs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid rgba(163,230,53,.4);display:block}
-.msg-sources{margin-top:6px;font-size:.72rem;color:var(--muted);line-height:1.6}.msg-sources b{color:var(--lime)}.msg-sources a{color:#9ca3af;text-decoration:underline;word-break:break-all}
 .mmeta{color:var(--muted);font-size:.66rem;margin-top:3px}
 .msg.u .mmeta{text-align:right}
 .bubble.typing{min-width:120px;background:linear-gradient(100deg,#11150e 30%,#1b2219 45%,#11150e 60%);background-size:220% 100%;animation:shim 1.4s linear infinite;border-color:#2c351d}
@@ -232,7 +231,6 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
         <button class="pchip" id="pcAttach" type="button" title="Прикрепить картинки">📎 Картинки</button>
         <button class="pchip mode" id="pcModel" type="button">🤖 Claude Sonnet 5.5 ⌄</button>
         <button class="pchip" id="pcNew" type="button">🧹 Новый</button>
-        <label class="pchip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="webToggle" style="accent-color:#A3E635;width:14px;height:14px">🌐 С интернетом</label>
         <div class="barRight">
           <div class="priceBox" title="Цена включится в день запуска"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
           <button class="sendbtn" id="sendBtn" type="button" title="Отправить">↑</button>
@@ -283,7 +281,6 @@ var MODELS=[
   {id:'claude-opus-5-5',n:'Claude Opus 5.5',f:'Claude',m:15,s:1},
   {id:'gpt-5.1',n:'GPT-5.1',f:'GPT',m:5,s:0},
   {id:'gpt-5.4',n:'GPT-5.4',f:'GPT',m:8,s:1},
-  {id:'gpt-6.3-astra',n:'GPT 6.3 Astra',f:'GPT',m:6,s:1},
   {id:'qwen3.8-omni-flash',n:'Qwen Omni Flash',f:'Qwen',m:3,s:0},
   {id:'qwen4-max',n:'Qwen4 Max',f:'Qwen',m:6,s:1}
 ];
@@ -292,7 +289,6 @@ var INFO={
   'claude-opus-5-5':{d:'Сильная Claude: длинные тексты, сложные задачи и тонкие правки промтов.',s:['рассуждения','длинные тексты','картинки']},
   'gpt-5.1':{d:'Быстрый GPT для повседневных вопросов и черновиков промтов.',s:['вопросы','черновики']},
   'gpt-5.4':{d:'Сильная GPT: код, документы и многосоставные задачи.',s:['код','документы','картинки']},
-  'gpt-6.3-astra':{d:'Свежая GPT Astra: быстрый и умный ответ, а с тумблером «С интернетом» — свежие данные со ссылками на источники.',s:['быстро','интернет']},
   'qwen3.8-omni-flash':{d:'Самая дешёвая: короткие вопросы и быстрые ответы за секунды.',s:['быстро','дёшево']},
   'qwen4-max':{d:'Сильная Qwen: большой контекст, картинки и документы.',s:['большой контекст','картинки']}
 };
@@ -360,7 +356,7 @@ function renderThread(){
   tb.innerHTML=d.messages.map(function(m){
     var imgs=(m.imgs&&m.imgs.length)?'<div class="msg-imgs">'+m.imgs.map(function(u){return '<img src="'+u+'" alt="прикреплённая картинка">';}).join('')+'</div>':'';
     if(m.r==='user')return '<div class="msg u"><span class="msg-av">ты</span><div class="msg-body">'+imgs+(m.c?'<div class="bubble">'+esc(m.c)+'</div>':'')+'<div class="mmeta">ты</div></div></div>';
-    var src=(m.sources&&m.sources.length)?'<div class="msg-sources"><b>Источники:</b> '+m.sources.map(function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>';}).join(' · ')+'</div>':'';return '<div class="msg a"><span class="msg-av">'+famLetter(modelOf(m.model||d.model).f)+'</span><div class="msg-body"><div class="bubble">'+esc(m.c)+'</div>'+src+'<div class="mmeta">'+esc(modelOf(m.model||d.model).n)+'</div></div></div>';
+    return '<div class="msg a"><span class="msg-av">'+famLetter(modelOf(m.model||d.model).f)+'</span><div class="msg-body"><div class="bubble">'+esc(m.c)+'</div><div class="mmeta">'+esc(modelOf(m.model||d.model).n)+'</div></div></div>';
   }).join('');
   tb.scrollTop=tb.scrollHeight;
 }
@@ -495,7 +491,7 @@ function send(){
   box.value='';
   busy=true;sendBtn.disabled=true;
   saveDialogs();renderList();renderThread();pushTyping();saveDraft();
-  var reqBody={model:curModel,messages:apiMessages(d),withWeb:!!document.getElementById('webToggle').checked};
+  var reqBody={model:curModel,messages:apiMessages(d)};
   if(adminPw())reqBody.adminPassword=adminPw();
   fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reqBody)})
     .then(function(r){return r.json();})
@@ -503,7 +499,7 @@ function send(){
       popTyping();
       if(res.code==='owner-only'){showToast(res.error);busy=false;sendBtn.disabled=false;return;}
       if(res.error)throw new Error(res.error);
-      d.messages.push({r:'a',c:res.reply,model:res.model||curModel,ts:Date.now(),sources:res.sources||[]});
+      d.messages.push({r:'a',c:res.reply,model:res.model||curModel,ts:Date.now()});
       d.ts=Date.now();
       saveDialogs();renderList();renderThread();
     })
