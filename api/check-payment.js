@@ -1,34 +1,30 @@
+import { readLedger } from '../lib/ledger.js';
+import * as tb from '../lib/tbank.js';
+import { creditTopup, markPaid, findRec } from './wallet.js';
+
 export default async function handler(req, res) {
-  const shopId = process.env.YOOKASSA_SHOP_ID;
-  const secret = process.env.YOOKASSA_SECRET_KEY;
-  if (!shopId || !secret) {
-    return res.status(500).json({ error: 'ЮKassa не настроена' });
+  const id = req.query.paymentId || req.query.order;
+  if (!id) return res.status(400).json({ error: 'Нет paymentId' });
+  const led = await readLedger();
+  const rec = findRec(led, id);
+  if (rec && rec.paid) {
+    return res.json({ paid: true, status: rec.status, mice: rec.kind === 'topup' ? rec.mice + rec.gift : undefined, credited: !!rec.credited });
   }
-
-  const paymentId = req.query.paymentId;
-  if (!paymentId) {
-    return res.status(400).json({ error: 'Нет paymentId' });
-  }
-
-  const auth = 'Basic ' + Buffer.from(shopId + ':' + secret).toString('base64');
-
+  // синтетика режима разработчика в тестовом контуре
+  if (/^(dev|syn)/i.test(String(id)) && tb.isTest()) return res.json({ paid: true, status: 'CONFIRMED', synthetic: true });
+  const paymentId = rec ? rec.paymentId : id;
   try {
-    const r = await fetch('https://api.yookassa.ru/v3/payments/' + paymentId, {
-      headers: { 'Authorization': auth }
-    });
-    const data = await r.json();
-
-    if (!r.ok) {
-      return res.status(502).json({ error: 'Не удалось проверить платёж' });
+    const d = await tb.getState(paymentId);
+    const st = String(d.Status || '');
+    const ok = d.Success === true && (st === 'CONFIRMED' || st === 'AUTHORIZED');
+    if (!ok) return res.json({ paid: false, status: st });
+    if (rec && rec.kind === 'topup') {
+      const c = await creditTopup(rec.orderId, paymentId, st);
+      return res.json({ paid: true, status: st, mice: c.mice, credited: true });
     }
-
-    if (data.status !== 'succeeded') {
-      return res.json({ paid: false, status: data.status });
-    }
-
-    return res.json({ paid: true });
-
+    await markPaid(rec ? rec.orderId : paymentId, paymentId, st);
+    return res.json({ paid: true, status: st });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    return res.status(502).json({ error: 'Не удалось проверить платёж: ' + (e.message || e) });
   }
 }
