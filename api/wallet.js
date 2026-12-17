@@ -22,7 +22,6 @@ export const PACKS = [
 export function liveNow() { return process.env.PAYMENTS_LIVE === 'true'; }
 export function payAllowed() { return liveNow() || tb.isTest(); }
 
-// Создание платежа на пополнение: возвращает ссылку на форму банка.
 export async function startTopup(email, packId) {
   const pack = PACKS.filter(function (p) { return p.id === Number(packId); })[0];
   if (!pack) throw new Error('Неизвестный набор мышек');
@@ -58,7 +57,6 @@ function findRec(led, id) {
   return null;
 }
 
-// Однократное начисление мышек по оплаченному пополнению.
 export async function creditTopup(id, paymentId, status) {
   const led = await readLedger();
   const rec = findRec(led, id);
@@ -93,16 +91,23 @@ export { findRec };
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Метод не поддерживается' });
+  const b = req.body || {};
   const me = authUser(req);
+
+  // Баланс и наборы видны и без входа: вход нужен только на шаге оплаты.
+  if (b.action === 'balance') {
+    if (!me) return res.json({ mice: 0, packs: PACKS, topups: [], paymentsLive: liveNow(), testMode: tb.isTest() && !liveNow(), needLogin: true });
+    const U = read('users.json', {});
+    const u = U[me.email];
+    if (!u) return res.status(401).json({ error: 'Аккаунт удалён' });
+    return res.json({ mice: u.mice || 0, packs: PACKS, topups: u.topups || [], paymentsLive: liveNow(), testMode: tb.isTest() && !liveNow() });
+  }
+
   if (!me) return res.status(401).json({ error: 'Сессия истекла — войди заново' });
   const U = read('users.json', {});
   const u = U[me.email];
   if (!u) return res.status(401).json({ error: 'Аккаунт удалён' });
-  const b = req.body || {};
 
-  if (b.action === 'balance') {
-    return res.json({ mice: u.mice || 0, packs: PACKS, topups: u.topups || [], paymentsLive: liveNow(), testMode: tb.isTest() && !liveNow() });
-  }
   if (b.action === 'topup') {
     if (!payAllowed()) return res.status(503).json({ error: 'Приём платежей ещё не включён. Деньги не спишутся.', paymentsLive: false });
     if (b.accept !== true || b.pd !== true) return res.status(403).json({ error: 'Перед оплатой отметь обе галочки: оферта с правилами платежей и согласие на обработку данных', needAccept: true });
