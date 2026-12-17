@@ -1,15 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getBalance } from '../lib/ledger.js';
-import { readLedger, writeLedger } from '../lib/ledger.js';
+import { getBalance, readLedger, writeLedger } from '../lib/ledger.js';
 import * as tb from '../lib/tbank.js';
-import { PACKS, startTopup, liveNow, payAllowed } from './wallet.js';
+import { startTopup, payAllowed } from './wallet.js';
 
 const DATA = path.join(process.cwd(), 'data');
 function read(f, def) { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch (e) { return def; } }
 function write(f, obj) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(path.join(DATA, f), JSON.stringify(obj, null, 2)); }
 
-// Утверждённая сетка видео: HappyWan — секунды × ставка качества + 39; Seedance — прежняя формула.
 const VIDEO = {
   'wan-3.0': { name: 'HappyWan', max: 45, rates: { '480p': 12, '720p': 24, '1080p': 48 }, fixed: 39 },
   'seedance-2.0': { name: 'Seedance 2.0', max: 15, base: 129, per: 15, sur: { '480p': 0, '720p': 200, '1080p': 300 } },
@@ -81,7 +79,7 @@ export default async function handler(req, res) {
       description: pr.desc,
       email: email,
       receiptObject: 'full_payment',
-      successUrl: tb.ORIGIN + ret + '?paymentId=' + init_payment_placeholder(init),
+      successUrl: tb.ORIGIN + ret + '?order=' + orderId,
       failUrl: tb.ORIGIN + ret + '?payfail=1'
     });
     const led = await readLedger();
@@ -97,4 +95,3 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Банк не создал платёж: ' + (e.message || e) });
   }
 }
-function init_payment_placeholder() { return ''; }
