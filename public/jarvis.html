@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Джарвис · консоль владельца</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #141b26; --panel2: #1b2432; --line: #22304a;
+    --text: #e6ecf5; --muted: #8aa0c2; --accent: #9cff4a; --danger: #ff6b6b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; gap: 12px; align-items: center; padding: 10px 16px;
+    border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: .5px; }
+  header .spacer { flex: 1; }
+  header button {
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  header button:hover { color: var(--text); border-color: var(--accent); }
+
+  main { flex: 1; display: flex; overflow: hidden; }
+  #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 82%; padding: 12px 14px; border-radius: var(--radius); white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: #1e2a3e; border: 1px solid var(--line); }
+  .msg.bot  { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); }
+  .msg.system { align-self: center; color: var(--muted); font-size: 13px; background: transparent; border: none; }
+  .msg.error { color: var(--danger); }
+  .msg .src { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .msg .src a { color: var(--accent); text-decoration: none; }
+  .msg .src a:hover { text-decoration: underline; }
+  .typing { opacity: .6; font-style: italic; }
+
+  aside {
+    width: 280px; border-left: 1px solid var(--line); background: var(--panel);
+    padding: 16px; overflow-y: auto;
+  }
+  aside h2 { font-size: 13px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  aside label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
+  aside select, aside input[type=text], aside textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 8px; font-size: 14px; font-family: inherit;
+  }
+  aside select:disabled { opacity: .5; }
+  aside .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+  aside .row input[type=checkbox] { accent-color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--line); background: var(--panel); padding: 12px;
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  #composer {
+    flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
+    border-radius: var(--radius); padding: 10px 14px; font-size: 15px; font-family: inherit;
+    resize: none; min-height: 48px; max-height: 240px;
+  }
+  #send {
+    background: var(--accent); color: #0b0f17; border: 0; border-radius: var(--radius);
+    padding: 0 18px; height: 48px; cursor: pointer; font-weight: 600;
+  }
+  #send:disabled { opacity: .4; cursor: not-allowed; }
+
+  #gate {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center; z-index: 10;
+  }
+  #gate .box {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; width: 320px;
+  }
+  #gate h2 { margin: 0 0 12px; font-size: 16px; }
+  #gate input {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); font-size: 15px; margin-bottom: 12px;
+  }
+  #gate button {
+    width: 100%; padding: 10px; border: 0; border-radius: 8px;
+    background: var(--accent); color: #0b0f17; font-weight: 600; cursor: pointer;
+  }
+  #gate .err { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+  .badge { display: inline-block; background: var(--panel2); border: 1px solid var(--line);
+    padding: 2px 8px; border-radius: 10px; font-size: 12px; color: var(--muted); margin-left: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐱 Джарвис · консоль владельца</h1>
+  <span class="badge" id="modelCount">моделей: —</span>
+  <div class="spacer"></div>
+  <button id="newChat" title="Очистить историю в браузере">Новый чат</button>
+  <button id="logout" title="Забыть пароль в этой вкладке">Выйти</button>
+</header>
+
+<main>
+  <div id="chat"></div>
+  <aside>
+    <h2>Настройки</h2>
+    <label for="modelSel">Модель</label>
+    <select id="modelSel" disabled><option>загрузка…</option></select>
+
+    <label for="searchBox" class="row">
+      <input type="checkbox" id="searchBox"> С интернетом (deepsearch)
+    </label>
+    <label for="attachBox" class="row">
+      <input type="checkbox" id="attachBox"> Приложить файлы сайта
+    </label>
+    <textarea id="attachList" rows="4" placeholder="public/images.html&#10;api/generate.js&#10;server.js" style="display:none"></textarea>
+
+    <label>Подсказка</label>
+    <div style="font-size:12px;color:var(--muted);line-height:1.5">
+      Файлы берутся с диска, интернет — не нужен.
+      Один файл на строку. Разрешены <code>.html .js .css .md .json</code> из <code>public/ api/ lib/ legal/</code>.
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <textarea id="composer" placeholder="Спроси Джарвиса…  (Enter — отправить, Shift+Enter — перенос строки)"></textarea>
+  <button id="send">Отправить</button>
+</footer>
+
+<div id="gate">
+  <div class="box">
+    <h2>Вход в консоль</h2>
+    <input type="password" id="passInput" placeholder="Пароль владельца" autofocus>
+    <button id="gateOk">Войти</button>
+    <div class="err" id="gateErr"></div>
+  </div>
+</div>
+
+<script>
+const PASS_KEY = 'jarvis_pass_v1';
+const HIST_KEY = 'jarvis_hist_v1';
+const $ = (s) => document.querySelector(s);
+const chat = $('#chat');
+const composer = $('#composer');
+const sendBtn = $('#send');
+const modelSel = $('#modelSel');
+const gate = $('#gate');
+const passInput = $('#passInput');
+const gateErr = $('#gateErr');
+const modelCount = $('#modelCount');
+const searchBox = $('#searchBox');
+const attachBox = $('#attachBox');
+const attachList = $('#attachList');
+
+function esc(s) {
+  return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+function addMsg(role, text, extra) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = esc(text);
+  if (extra && extra.sources && extra.sources.length) {
+    const src = document.createElement('div');
+    src.className = 'src';
+    src.innerHTML = 'Источники:<br>' +
+      extra.sources.map((s) => `• <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join('<br>');
+    d.appendChild(src);
+  }
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+function setBusy(on, txt) {
+  if (on) {
+    const d = document.createElement('div');
+    d.className = 'msg system typing'; d.id = 'typing'; d.textContent = txt || 'Джарвис думает…';
+    chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  } else {
+    const t = document.getElementById('typing'); if (t) t.remove();
+  }
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; }
+}
+function saveHistory(arr) {
+  localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(-40)));
+}
+function renderHistory(arr) {
+  chat.innerHTML = '';
+  arr.forEach((m) => { if (m.role === 'user' || m.role === 'bot') addMsg(m.role, m.content, m.extra); });
+}
+
+async function tryLogin(pass) {
+  const r = await fetch('/api/jarvis-chat?action=models', { headers: { 'x-jarvis-pass': pass } });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return j.models || [];
+}
+async function loadModels(pass) {
+  const list = await tryLogin(pass);
+  if (!list) { gate.style.display = 'flex'; gateErr.textContent = 'Пароль не подошёл'; return; }
+  localStorage.setItem(PASS_KEY, pass);
+  gate.style.display = 'none';
+  modelSel.innerHTML = '';
+  const fav = ['gpt-5', 'gpt-6', 'claude-sonnet', 'claude-opus', 'qwen-max', 'qwen-plus', 'deepseek', 'gemini'];
+  const ranked = [...list].sort((a, b) => {
+    const ai = fav.findIndex((f) => a.toLowerCase().includes(f));
+    const bi = fav.findIndex((f) => a.toLowerCase().includes(f)); // оставлено намеренно — сравним ниже
+    const bi2 = fav.findIndex((f) => b.toLowerCase().includes(f));
+    return (ai === -1 ? 999 : ai) - (bi2 === -1 ? 999 : bi2) || a.localeCompare(b);
+  });
+  ranked.forEach((m) => { const o = document.createElement('option'); o.value = m; o.textContent = m; modelSel.appendChild(o); });
+  modelSel.disabled = false;
+  modelCount.textContent = 'моделей: ' + list.length;
+}
+
+attachBox.addEventListener('change', () => { attachList.style.display = attachBox.checked ? 'block' : 'none'; });
+
+composer.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+sendBtn.addEventListener('click', send);
+
+async function send() {
+  const text = composer.value.trim();
+  if (!text) return;
+  const pass = localStorage.getItem(PASS_KEY);
+  if (!pass) { gate.style.display = 'flex'; return; }
+  const history = loadHistory();
+  history.push({ role: 'user', content: text });
+  saveHistory(history); renderHistory(history);
+  composer.value = ''; composer.style.height = 'auto';
+  setBusy(true);
+
+  const attach = attachBox.checked
+    ? attachList.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 6)
+    : [];
+
+  try {
+    const r = await fetch('/api/jarvis-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-jarvis-pass': pass },
+      body: JSON.stringify({
+        model: modelSel.value,
+        messages: history.filter((m) => m.role === 'user' || m.role === 'bot').map((m) => ({ role: m.role, content: m.content })),
+        useSearch: searchBox.checked,
+        attach
+      })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      setBusy(false);
+      const err = j.error || ('HTTP ' + r.status);
+      const detail = j.detail ? '\n\n' + j.detail.slice(0, 500) : '';
+      addMsg('bot', 'Ошибка: ' + err + detail);
+      history.push({ role: 'bot', content: 'Ошибка: ' + err });
+      saveHistory(history);
+      return;
+    }
+    setBusy(false);
+    addMsg('bot', j.reply || '(пустой ответ)', { sources: j.sources });
+    history.push({ role: 'bot', content: j.reply || '(пустой ответ)', extra: { sources: j.sources } });
+    saveHistory(history);
+  } catch (e) {
+    setBusy(false);
+    addMsg('error', 'Сеть недоступна: ' + e.message);
+  }
+}
+
+$('#newChat').addEventListener('click', () => {
+  if (confirm('Очистить историю диалога в этом браузере?')) {
+    localStorage.removeItem(HIST_KEY); chat.innerHTML = '';
+    addMsg('system', 'Начат новый диалог.');
+  }
+});
+$('#logout').addEventListener('click', () => {
+  localStorage.removeItem(PASS_KEY); location.reload();
+});
+$('#gateOk').addEventListener('click', async () => {
+  gateErr.textContent = '';
+  const pass = passInput.value;
+  if (!pass) { gateErr.textContent = 'введите пароль'; return; }
+  await loadModels(pass);
+});
+passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#gateOk').click(); });
+
+// Старт
+(async () => {
+  const pass = localStorage.getItem(PASS_KEY);
+  if (pass) await loadModels(pass);
+  const hist = loadHistory();
+  if (hist.length) renderHistory(hist);
+  else addMsg('system', 'Джарвис слушает. Выбери модель справа и напиши вопрос.');
+})();
+</script>
+</body>
+</html>
