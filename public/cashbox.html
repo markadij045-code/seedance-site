@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow, noarchive"/>
+<title>Служебная касса — Ёшкин кот</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--bg:#070a10;--surf:#111825;--surf2:#172032;--surf3:#1e293e;--line:#26324a;--line2:#3a4a68;--steel:#93a7c0;--paper:#efe9dc;--mut:#7c8ea6;--mut2:#56677d;--lime:#A3E635;--cyan:#22d3ee;--amber:#fbbf24;--magenta:#f472b6;--red:#f87171;--green:#34d399}
+*{box-sizing:border-box}
+::selection{background:rgba(163,230,53,.3);color:#fff}
+html{scrollbar-color:#3a4a68 #070a10;scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-track{background:#070a10}*::-webkit-scrollbar-thumb{background:#26324a;border-radius:8px;border:2px solid #070a10}*::-webkit-scrollbar-thumb:hover{background:#A3E635}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--paper);font:400 15px/1.55 'Inter',system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E")}
+.aurora{position:fixed;inset:-25%;z-index:0;pointer-events:none;filter:blur(80px);opacity:.5;background:radial-gradient(44% 36% at 20% 20%,rgba(34,211,238,.20),transparent 62%),radial-gradient(40% 34% at 80% 14%,rgba(163,230,53,.16),transparent 60%),radial-gradient(46% 40% at 60% 88%,rgba(244,114,182,.12),transparent 62%);animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.95);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+@keyframes scan{0%{top:6%}100%{top:92%}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top{position:fixed;top:0;left:0;right:0;height:58px;z-index:40;display:flex;align-items:center;gap:9px;padding:0 16px;background:rgba(7,10,16,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:9px;color:var(--paper);text-decoration:none;font:700 16px 'Space Grotesk',sans-serif}
+.logo svg{width:21px;height:21px;filter:drop-shadow(0 0 8px rgba(163,230,53,.5))}
+.badge{border:1px solid rgba(244,114,182,.5);background:rgba(244,114,182,.1);color:var(--magenta);border-radius:999px;padding:4px 11px;font:700 .66rem 'Inter';letter-spacing:.07em}
+.sp{flex:1}
+.tbtn{border:1px solid var(--line);background:var(--surf);color:var(--steel);border-radius:10px;padding:8px 12px;font:600 .77rem 'Inter',sans-serif;cursor:pointer;text-decoration:none;transition:all .16s;white-space:nowrap}
+.tbtn:hover{border-color:var(--lime);color:var(--lime);transform:translateY(-1px)}
+.tbtn.warn{border-color:rgba(251,191,36,.5);color:var(--amber)}
+.tbtn.danger{border-color:rgba(248,113,113,.5);color:var(--red)}
+.tbtn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:84px 18px 70px}
+h1{margin:0 0 6px;font:700 clamp(26px,3.6vw,36px)/1.1 'Space Grotesk',sans-serif}
+h1 em{font-style:normal;background:linear-gradient(92deg,var(--lime),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:.88rem;margin:0 0 16px;max-width:660px}
+.flags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.flag{border:1px solid var(--line2);background:var(--surf2);border-radius:999px;padding:5px 12px;font:600 .7rem 'Inter';color:var(--steel)}
+.flag.ok{border-color:rgba(52,211,153,.5);color:var(--green);background:rgba(52,211,153,.08)}
+.flag.bad{border-color:rgba(248,113,113,.55);color:var(--red);background:rgba(248,113,113,.08)}
+.flag.warn{border-color:rgba(251,191,36,.5);color:var(--amber);background:rgba(251,191,36,.08)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(23,32,50,.9),rgba(17,24,37,.9));border-radius:18px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.36);animation:rise .5s ease both}
+.card h2{margin:0 0 12px;font:700 14px 'Space Grotesk',sans-serif;display:flex;align-items:center;gap:9px;color:var(--paper)}
+.card h2 .n{flex:0 0 24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--surf3);border:1px solid var(--line2);color:var(--lime);font:700 .72rem 'Space Grotesk'}
+.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+.amt{border:1px solid var(--line);background:var(--surf2);border-radius:13px;padding:13px 8px;cursor:pointer;color:var(--paper);font:700 17px 'Space Grotesk',sans-serif;transition:all .16s}
+.amt:hover{border-color:var(--line2);transform:translateY(-2px)}
+.amt.on{border-color:var(--lime);box-shadow:0 0 0 1px rgba(163,230,53,.45);color:var(--lime)}
+.amt small{display:block;font:500 .62rem 'Inter';color:var(--mut2);margin-top:3px}
+.row{display:flex;gap:9px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.inp{flex:1;min-width:120px;border:1px solid var(--line);background:var(--surf2);color:var(--paper);border-radius:11px;padding:11px 13px;font:600 .9rem 'Space Grotesk',sans-serif;outline:none;transition:border-color .16s}
+.inp:focus{border-color:var(--cyan)}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:none;background:var(--surf2);color:var(--mut);padding:10px 14px;font:600 .78rem 'Inter';cursor:pointer;transition:all .16s}
+.seg button.on{background:rgba(163,230,53,.14);color:var(--lime)}
+.go{width:100%;border:none;border-radius:14px;padding:15px;cursor:pointer;font:700 .95rem 'Inter';color:#07110a;background:linear-gradient(94deg,var(--lime),#7ddf6a 55%,var(--cyan));background-size:180% 100%;transition:background-position .35s,transform .16s,box-shadow .2s}
+.go:hover:not(:disabled){background-position:100% 0;transform:translateY(-1px);box-shadow:0 12px 30px rgba(163,230,53,.26)}
+.go:disabled{opacity:.42;cursor:not-allowed}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(7,17,10,.35);border-top-color:#07110a;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.qrwrap{position:relative;margin:14px auto 0;width:min(280px,80vw);aspect-ratio:1;border-radius:16px;background:#fff;display:none;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--line2),0 16px 40px rgba(34,211,238,.16)}
+.qrwrap.show{display:grid;animation:pop .4s ease both}
+.qrwrap svg,.qrwrap img{width:88%;height:88%}
+.qrwrap .scanline{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 14px var(--cyan);animation:scan 2.4s ease-in-out infinite alternate}
+.qrnote{text-align:center;color:var(--mut);font-size:.76rem;margin-top:10px}
+.msg{border-radius:13px;padding:12px 14px;font-size:.83rem;margin-bottom:14px;display:none;line-height:1.5;animation:pop .3s ease both}
+.msg.err{display:block;border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.09);color:var(--red)}
+.msg.ok{display:block;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.09);color:var(--green)}
+.msg.wait{display:block;border:1px solid var(--line2);background:var(--surf2);color:var(--steel)}
+.receipt{border:1px dashed var(--line2);border-radius:14px;padding:14px;background:rgba(7,10,16,.5);font-family:'Space Grotesk',monospace}
+.rrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dotted var(--line);color:var(--mut);font-size:.78rem}
+.rrow:last-child{border-bottom:none}
+.rrow b{color:var(--paper)}
+.rrow.sum b{color:var(--lime);font-size:1.2rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.st{border:1px solid var(--line);background:var(--surf2);border-radius:11px;padding:9px 6px;text-align:center;color:var(--mut2);font-size:.64rem;transition:all .25s}
+.st i{display:block;font-style:normal;font-size:15px;margin-bottom:4px;filter:grayscale(1);opacity:.5}
+.st.now{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.3)}
+.st.now i{filter:none;opacity:1;animation:pulse 1.4s infinite}
+.st.done{border-color:rgba(52,211,153,.5);color:var(--green)}
+.st.done i{filter:none;opacity:1}
+.log{margin-top:12px;max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.lrow{font:500 .7rem 'Space Grotesk',monospace;color:var(--mut);border-left:2px solid var(--line2);padding:3px 9px}
+.lrow.ok{border-color:var(--green);color:var(--green)}
+.lrow.err{border-color:var(--red);color:var(--red)}
+.gate{position:fixed;inset:0;z-index:90;background:rgba(5,8,13,.96);display:grid;place-items:center;backdrop-filter:blur(8px)}
+.gate .box{width:min(420px,92vw);border:1px solid var(--line2);border-radius:20px;background:var(--surf);padding:26px;text-align:center;animation:rise .4s ease both}
+.gate h2{font:700 20px 'Space Grotesk';margin:0 0 6px}
+.gate p{color:var(--mut);font-size:.82rem;margin:0 0 16px}
+#burst{position:fixed;inset:0;z-index:70;pointer-events:none}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.amounts{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div><canvas id="burst"></canvas>
+<div class="top">
+  <a class="logo" href="/"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="#A3E635"/></svg>Ёшкин кот</a>
+  <span class="badge">СЛУЖЕБНАЯ КАССА</span>
+  <span class="sp"></span>
+  <button class="tbtn" id="bSound">🔊 Звук</button>
+  <button class="tbtn" id="bRefresh">↻ Статус</button>
+  <a class="tbtn" href="/account.html">Кабинет</a>
+</div>
+
+<main>
+  <h1>Проверка кассы: <em>СБП с формы банка</em></h1>
+  <p class="sub">Создаём настоящий платёж на рабочем терминале, открываем форму Т-Банка и платим по QR через СБП. Публичная касса для посетителей остаётся закрытой до запуска. После проверки — возврат денег той же кнопкой.</p>
+  <div class="flags" id="flags"></div>
+  <div class="msg" id="msg"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">1</span>Сумма и способ</h2>
+      <div class="amounts" id="amounts"></div>
+      <div class="row">
+        <input class="inp" id="custom" type="number" min="10" max="100000" step="1" placeholder="своя сумма, ₽"/>
+        <div class="seg" id="method">
+          <button data-m="form" class="on">Форма банка · СБП</button>
+          <button data-m="qr">QR прямо здесь</button>
+        </div>
+      </div>
+      <button class="go" id="bCreate">Создать платёж</button>
+      <div class="row" style="margin-top:12px">
+        <a class="tbtn" id="bOpen" target="_blank" rel="noopener" style="display:none">🏦 Открыть форму банка</a>
+        <button class="tbtn" id="bCopy" style="display:none">Скопировать ссылку</button>
+        <button class="tbtn" id="bQrDl" style="display:none">⬇ Скачать QR</button>
+        <button class="tbtn" id="bPoll">⏱ Автопроверка: вкл</button>
+      </div>
+      <div class="qrwrap" id="qrwrap"><div class="scanline"></div><div id="qrbox"></div></div>
+      <div class="qrnote" id="qrnote" style="display:none">Открой приложение банка → оплата по QR → наведи камеру. Статус обновится сам.</div>
+    </div>
+
+    <aside class="card">
+      <h2><span class="n">2</span>Чек и статус</h2>
+      <div class="steps" id="steps">
+        <div class="st" data-s="0"><i>🧾</i>создан</div>
+        <div class="st" data-s="1"><i>🏦</i>ожидает</div>
+        <div class="st" data-s="2"><i>✅</i>оплачен</div>
+        <div class="st" data-s="3"><i>↩</i>возврат</div>
+      </div>
+      <div class="receipt">
+        <div class="rrow"><span>заказ</span><b id="rOrder">—</b></div>
+        <div class="rrow"><span>платёж банка</span><b id="rPid">—</b></div>
+        <div class="rrow"><span>статус</span><b id="rStatus">—</b></div>
+        <div class="rrow"><span>чек</span><b style="font-size:.72rem">услуги · УСН · без НДС</b></div>
+        <div class="rrow sum"><span>сумма</span><b id="rSum">—</b></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="tbtn danger" id="bRefund" disabled style="flex:1">↩ Вернуть деньги</button>
+      </div>
+      <div class="log" id="log"></div>
+    </aside>
+  </div>
+</main>
+
+<div class="gate" id="gate">
+  <div class="box">
+    <h2>Служебная касса</h2>
+    <p>Только для владельца. Введи пароль админа — тот же, что для админки.</p>
+    <input class="inp" id="pwd" type="password" placeholder="пароль админа" style="width:100%;text-align:center"/>
+    <button class="go" id="bEnter" style="margin-top:12px">Войти</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var pwd='',amount=10,method='form',pid='',order='',payUrl='',pollOn=true,pollT=null,lastStatus='',svgData='';
+var AC=null,master=null,soundOn=true;
+function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=soundOn?.18:0;master.connect(AC.destination);}catch(e){AC=null;}}
+function beep(f,d,type){if(!AC||!soundOn)return;var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
+function chord(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.35,'triangle');},i*90);});}
+$('bSound').onclick=function(){soundOn=!soundOn;audio();if(master)master.gain.setTargetAtTime(soundOn?.18:0,AC.currentTime,.05);this.textContent=soundOn?'🔊 Звук':'🔇 Тихо';this.classList.toggle('warn',!soundOn);};
+function log(t,c){var d=document.createElement('div');d.className='lrow'+(c?' '+c:'');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+t;$('log').prepend(d);}
+function msg(t,c){var m=$('msg');m.className='msg '+c;m.innerHTML=t;}
+function api(body){body.adminPassword=pwd;return fetch('/api/cashbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j;});});}
+function steps(n){document.querySelectorAll('.st').forEach(function(el){var i=+el.getAttribute('data-s');el.className='st'+(i<n?' done':i===n?' now':'');});}
+function renderAmounts(){
+  $('amounts').innerHTML=[10,100,500,1000].map(function(v){return '<button class="amt'+(amount===v?' on':'')+'" data-a="'+v+'">'+v+' ₽<small>'+(v===10?'проверка':'пополнение')+'</small></button>';}).join('');
+  $('amounts').querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){amount=+b.getAttribute('data-a');$('custom').value='';renderAmounts();beep(660,.06);};});
+}
+$('custom').oninput=function(){var v=Math.round(+this.value||0);if(v>=10){amount=v;renderAmounts();}};
+$('method').querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){method=b.getAttribute('data-m');$('method').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});beep(520,.06);};});
+function flags(c){
+  var f=[];
+  f.push('<span class="flag '+(c.terminalDemo?'bad':'ok')+'">терминал: '+(c.terminalDemo?'DEMO — нужен рабочий':'рабочий '+c.keyMasked)+'</span>');
+  f.push('<span class="flag '+(c.passwordSet?'ok':'bad')+'">пароль терминала: '+(c.passwordSet?'задан':'пусто')+'</span>');
+  f.push('<span class="flag '+(c.testMode?'warn':'ok')+'">адрес: '+(c.testMode?'тестовый':'боевой')+'</span>');
+  f.push('<span class="flag '+(c.caSet?'ok':'bad')+'">доверие Минцифры: '+(c.caSet?'включено':'нет')+'</span>');
+  f.push('<span class="flag '+(c.paymentsLive?'warn':'ok')+'">касса для посетителей: '+(c.paymentsLive?'ОТКРЫТА':'закрыта (заглушка)')+'</span>');
+  $('flags').innerHTML=f.join('');
+}
+function loadConfig(){return api({action:'config'}).then(flags);}
+$('bEnter').onclick=function(){
+  pwd=$('pwd').value.trim();if(!pwd)return;
+  audio();if(AC&&AC.state==='suspended')AC.resume();
+  loadConfig().then(function(){$('gate').style.display='none';log('вход выполнен','ok');beep(784,.12);}).catch(function(e){msg('Пароль не подошёл: '+e.message,'err');});
+};
+$('pwd').addEventListener('keydown',function(e){if(e.key==='Enter')$('bEnter').click();});
+$('bCreate').onclick=function(){
+  if(!(amount>=10)){msg('Сумма от 10 ₽','err');return;}
+  $('bCreate').disabled=true;$('bCreate').innerHTML='<span class="spin"></span>Создаём платёж…';
+  steps(0);msg('Создаём платёж в банке…','wait');
+  api({action:'create',amount:amount}).then(function(d){
+    pid=d.paymentId;order=d.orderId;payUrl=d.url||'';
+    $('rOrder').textContent=order;$('rPid').textContent=pid;$('rSum').textContent=d.amount+' ₽';$('rStatus').textContent='NEW';
+    log('платёж создан: '+pid,'ok');beep(880,.1);
+    if(payUrl){$('bOpen').href=payUrl;$('bOpen').style.display='';$('bCopy').style.display='';}
+    steps(1);msg('Платёж создан. '+(method==='form'?'Открывай форму банка и выбирай СБП.':'Запрашиваем QR…'),'wait');
+    if(method==='qr')return api({action:'qr',paymentId:pid}).then(function(q){
+      if(q.image){svgData=q.image;$('qrbox').innerHTML=q.image;$('qrwrap').classList.add('show');$('qrnote').style.display='';$('bQrDl').style.display='';log('QR получен','ok');}
+      else if(q.payload){$('qrbox').innerHTML='';$('qrnote').style.display='';$('qrnote').textContent='Банк отдал ссылку оплаты вместо картинки — открой форму банка, там будет QR.';msg('QR-картинки нет, плати через форму банка.','wait');}
+      else{msg('Банк не отдал QR — плати через форму банка.','wait');}
+    });
+  }).then(function(){startPoll();})
+    .catch(function(e){msg('Банк не создал платёж: '+e.message,'err');log('ошибка: '+e.message,'err');beep(180,.25,'sawtooth');})
+    .then(function(){$('bCreate').disabled=false;$('bCreate').textContent='Создать платёж';});
+};
+function check(){
+  if(!pid)return;
+  api({action:'state',paymentId:pid}).then(function(s){
+    $('rStatus').textContent=s.status;
+    if(s.status!==lastStatus){
+      lastStatus=s.status;log('статус: '+s.status);
+      if(s.status==='CONFIRMED'||s.status==='AUTHORIZED'){
+        steps(2);msg('Оплачено! '+s.amount+' ₽ прошли через банк. Можно вернуть деньги кнопкой справа.','ok');
+        $('bRefund').disabled=false;chord();burst();stopPoll();
+      }else if(s.status==='REJECTED'||s.status==='DEADLINE_EXPIRED'||s.status==='CANCELLED'){
+        msg('Платёж не прошёл: '+s.status+'. Деньги не списаны.','err');stopPoll();beep(180,.25,'sawtooth');
+      }else if(s.status==='REFUNDED'||s.status==='PARTIAL_REFUNDED'){
+        steps(3);msg('Возврат выполнен: '+s.amount+' ₽ ушли обратно на карту.','ok');$('bRefund').disabled=true;stopPoll();
+      }else{steps(1);}
+    }
+  }).catch(function(e){log('проверка: '+e.message,'err');});
+}
+function startPoll(){stopPoll();if(pollOn)pollT=setInterval(check,3000);check();}
+function stopPoll(){if(pollT){clearInterval(pollT);pollT=null;}}
+$('bRefresh').onclick=function(){check();beep(600,.06);};
+$('bPoll').onclick=function(){pollOn=!pollOn;this.textContent='⏱ Автопроверка: '+(pollOn?'вкл':'выкл');if(pollOn)startPoll();else stopPoll();};
+$('bCopy').onclick=function(){if(!payUrl)return;var done=function(){$('bCopy').textContent='скопировано ✓';setTimeout(function(){$('bCopy').textContent='Скопировать ссылку';},1500);};if(navigator.clipboard)navigator.clipboard.writeText(payUrl).then(done,done);else done();};
+$('bQrDl').onclick=function(){if(!svgData)return;var b=new Blob([svgData],{type:'image/svg+xml'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sbp-qr-'+order+'.svg';a.click();};
+$('bRefund').onclick=function(){
+  if(!pid)return;if(!confirm('Вернуть '+amount+' ₽ на карту?'))return;
+  $('bRefund').disabled=true;msg('Отправляем возврат в банк…','wait');
+  api({action:'refund',paymentId:pid}).then(function(d){
+    steps(3);$('rStatus').textContent=d.status;msg('Возврат оформлен: '+d.amount+' ₽. Статус банка: '+d.status+'.','ok');log('возврат: '+d.status,'ok');chord();
+  }).catch(function(e){msg('Возврат не прошёл: '+e.message,'err');log('возврат: '+e.message,'err');$('bRefund').disabled=false;});
+};
+var bc=$('burst'),bx=bc.getContext('2d'),parts=[],run=false;
+function size(){bc.width=innerWidth;bc.height=innerHeight;}size();addEventListener('resize',size);
+function burst(){var cols=['#A3E635','#22d3ee','#fbbf24','#34d399'];for(var i=0;i<80;i++){var a=Math.random()*Math.PI*2,s=2+Math.random()*5;parts.push({x:bc.width*.5,y:bc.height*.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:1,c:cols[i%4]});}if(!run){run=true;requestAnimationFrame(loop);}}
+function loop(){bx.clearRect(0,0,bc.width,bc.height);parts=parts.filter(function(p){return p.l>0;});parts.forEach(function(p){p.l-=.016;p.vy+=.12;p.x+=p.vx;p.y+=p.vy;bx.globalAlpha=Math.max(0,p.l);bx.fillStyle=p.c;bx.fillRect(p.x,p.y,3,3);});bx.globalAlpha=1;if(parts.length)requestAnimationFrame(loop);else{run=false;bx.clearRect(0,0,bc.width,bc.height);}}
+renderAmounts();steps(-1);
+try{var s=sessionStorage.getItem('cashbox_pwd');if(s){pwd=s;loadConfig().then(function(){$('gate').style.display='none';}).catch(function(){});}}catch(e){}
+$('bEnter').addEventListener('click',function(){try{sessionStorage.setItem('cashbox_pwd',pwd);}catch(e){}});
+</script>
+</body>
+</html>
