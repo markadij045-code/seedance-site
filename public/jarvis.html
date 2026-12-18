@@ -36,9 +36,6 @@
   .msg.bot  { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); }
   .msg.system { align-self: center; color: var(--muted); font-size: 13px; background: transparent; border: none; }
   .msg.error { color: var(--danger); }
-  .msg .src { margin-top: 8px; font-size: 12px; color: var(--muted); }
-  .msg .src a { color: var(--accent); text-decoration: none; }
-  .msg .src a:hover { text-decoration: underline; }
   .typing { opacity: .6; font-style: italic; }
 
   aside {
@@ -47,7 +44,7 @@
   }
   aside h2 { font-size: 13px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
   aside label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
-  aside select, aside input[type=text], aside textarea {
+  aside select, aside textarea {
     width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
     border-radius: 8px; padding: 8px; font-size: 14px; font-family: inherit;
   }
@@ -55,10 +52,23 @@
   aside .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
   aside .row input[type=checkbox] { accent-color: var(--accent); }
 
+  #pending { padding: 0 12px; }
+  .chip {
+    display: inline-flex; gap: 6px; align-items: center; background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px;
+    font-size: 12px; color: var(--muted); margin: 0 6px 6px 0;
+  }
+  .chip button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 14px; padding: 0 2px; }
+
   footer {
     border-top: 1px solid var(--line); background: var(--panel); padding: 12px;
     display: flex; gap: 8px; align-items: flex-end;
   }
+  #clip {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius);
+    width: 48px; height: 48px; font-size: 20px; cursor: pointer; flex: none;
+  }
+  #clip:hover { border-color: var(--accent); }
   #composer {
     flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text);
     border-radius: var(--radius); padding: 10px 14px; font-size: 15px; font-family: inherit;
@@ -110,23 +120,27 @@
     <label for="modelSel">Модель</label>
     <select id="modelSel" disabled><option>загрузка…</option></select>
 
-    <label for="searchBox" class="row">
+    <label class="row">
       <input type="checkbox" id="searchBox"> С интернетом (deepsearch)
     </label>
-    <label for="attachBox" class="row">
+    <label class="row">
       <input type="checkbox" id="attachBox"> Приложить файлы сайта
     </label>
     <textarea id="attachList" rows="4" placeholder="public/images.html&#10;api/generate.js&#10;server.js" style="display:none"></textarea>
 
     <label>Подсказка</label>
     <div style="font-size:12px;color:var(--muted);line-height:1.5">
-      Файлы берутся с диска, интернет — не нужен.
-      Один файл на строку. Разрешены <code>.html .js .css .md .json</code> из <code>public/ api/ lib/ legal/</code>.
+      📎 слева от поля ввода — фото, скрин или текстовый файл с твоего компьютера (до 8МБ картинка, до 300КБ текст).
+      Файлы сайта берутся с диска. Картинки уходят только с текущим сообщением, в истории остаются имена.
     </div>
   </aside>
 </main>
 
+<div id="pending"></div>
+
 <footer>
+  <button id="clip" title="Прикрепить фото, скриншот или файл">📎</button>
+  <input type="file" id="fileInput" multiple hidden accept="image/*,.txt,.md,.html,.css,.js,.json,.csv,.log">
   <textarea id="composer" placeholder="Спроси Джарвиса…  (Enter — отправить, Shift+Enter — перенос строки)"></textarea>
   <button id="send">Отправить</button>
 </footer>
@@ -155,21 +169,18 @@ const modelCount = $('#modelCount');
 const searchBox = $('#searchBox');
 const attachBox = $('#attachBox');
 const attachList = $('#attachList');
+const clipBtn = $('#clip');
+const fileInput = $('#fileInput');
+const pendingBox = $('#pending');
+let pending = [];
 
 function esc(s) {
   return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 }
-function addMsg(role, text, extra) {
+function addMsg(role, text) {
   const d = document.createElement('div');
   d.className = 'msg ' + role;
-  d.innerHTML = esc(text);
-  if (extra && extra.sources && extra.sources.length) {
-    const src = document.createElement('div');
-    src.className = 'src';
-    src.innerHTML = 'Источники:<br>' +
-      extra.sources.map((s) => `• <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>`).join('<br>');
-    d.appendChild(src);
-  }
+  d.textContent = text;
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
   return d;
@@ -191,35 +202,47 @@ function saveHistory(arr) {
 }
 function renderHistory(arr) {
   chat.innerHTML = '';
-  arr.forEach((m) => { if (m.role === 'user' || m.role === 'bot') addMsg(m.role, m.content, m.extra); });
+  arr.forEach((m) => { if (m.role === 'user' || m.role === 'bot') addMsg(m.role, m.content); });
 }
-
-async function tryLogin(pass) {
-  const r = await fetch('/api/jarvis-chat?action=models', { headers: { 'x-jarvis-pass': pass } });
-  if (!r.ok) return null;
-  const j = await r.json();
-  return j.models || [];
+function readAsDataURL(f) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 }
-async function loadModels(pass) {
-  const list = await tryLogin(pass);
-  if (!list) { gate.style.display = 'flex'; gateErr.textContent = 'Пароль не подошёл'; return; }
-  localStorage.setItem(PASS_KEY, pass);
-  gate.style.display = 'none';
-  modelSel.innerHTML = '';
-  const fav = ['gpt-5', 'gpt-6', 'claude-sonnet', 'claude-opus', 'qwen-max', 'qwen-plus', 'deepseek', 'gemini'];
-  const ranked = [...list].sort((a, b) => {
-    const ai = fav.findIndex((f) => a.toLowerCase().includes(f));
-    const bi = fav.findIndex((f) => a.toLowerCase().includes(f)); // оставлено намеренно — сравним ниже
-    const bi2 = fav.findIndex((f) => b.toLowerCase().includes(f));
-    return (ai === -1 ? 999 : ai) - (bi2 === -1 ? 999 : bi2) || a.localeCompare(b);
+function readAsText(f) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(f); });
+}
+function renderPending() {
+  pendingBox.innerHTML = '';
+  pending.forEach((p, i) => {
+    const s = document.createElement('span');
+    s.className = 'chip';
+    s.textContent = (p.kind === 'image' ? '🖼 ' : '📄 ') + p.name + ' ';
+    const x = document.createElement('button');
+    x.textContent = '×'; x.title = 'убрать';
+    x.onclick = () => { pending.splice(i, 1); renderPending(); };
+    s.appendChild(x);
+    pendingBox.appendChild(s);
   });
-  ranked.forEach((m) => { const o = document.createElement('option'); o.value = m; o.textContent = m; modelSel.appendChild(o); });
-  modelSel.disabled = false;
-  modelCount.textContent = 'моделей: ' + list.length;
 }
 
+clipBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  for (const f of Array.from(fileInput.files)) {
+    if (f.type.startsWith('image/')) {
+      if (f.size > 8 * 1024 * 1024) { addMsg('system', f.name + ': картинка больше 8МБ, пропущена'); continue; }
+      const dataUrl = await readAsDataURL(f);
+      pending.push({ kind: 'image', name: f.name, dataUrl });
+    } else if (/\.(txt|md|html|css|js|json|csv|log)$/i.test(f.name) || f.type.startsWith('text/')) {
+      if (f.size > 300 * 1024) { addMsg('system', f.name + ': больше 300КБ, пропущен'); continue; }
+      const text = await readAsText(f);
+      pending.push({ kind: 'text', name: f.name, text });
+    } else {
+      addMsg('system', f.name + ': формат пока не читается (картинки и текстовые файлы)');
+    }
+  }
+  fileInput.value = '';
+  renderPending();
+});
 attachBox.addEventListener('change', () => { attachList.style.display = attachBox.checked ? 'block' : 'none'; });
-
 composer.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 });
@@ -227,11 +250,12 @@ sendBtn.addEventListener('click', send);
 
 async function send() {
   const text = composer.value.trim();
-  if (!text) return;
+  if (!text && !pending.length) return;
   const pass = localStorage.getItem(PASS_KEY);
   if (!pass) { gate.style.display = 'flex'; return; }
   const history = loadHistory();
-  history.push({ role: 'user', content: text });
+  const note = pending.length ? '\n📎 ' + pending.map((p) => p.name).join(', ') : '';
+  history.push({ role: 'user', content: (text || 'Посмотри на приложенное.') + note });
   saveHistory(history); renderHistory(history);
   composer.value = ''; composer.style.height = 'auto';
   setBusy(true);
@@ -239,6 +263,9 @@ async function send() {
   const attach = attachBox.checked
     ? attachList.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 6)
     : [];
+  const images = pending.filter((p) => p.kind === 'image').map((p) => ({ name: p.name, dataUrl: p.dataUrl }));
+  const attachClient = pending.filter((p) => p.kind === 'text').map((p) => ({ name: p.name, text: p.text }));
+  pending = []; renderPending();
 
   try {
     const r = await fetch('/api/jarvis-chat', {
@@ -248,7 +275,9 @@ async function send() {
         model: modelSel.value,
         messages: history.filter((m) => m.role === 'user' || m.role === 'bot').map((m) => ({ role: m.role, content: m.content })),
         useSearch: searchBox.checked,
-        attach
+        attach,
+        attachClient,
+        images
       })
     });
     const j = await r.json().catch(() => ({}));
@@ -262,13 +291,29 @@ async function send() {
       return;
     }
     setBusy(false);
-    addMsg('bot', j.reply || '(пустой ответ)', { sources: j.sources });
-    history.push({ role: 'bot', content: j.reply || '(пустой ответ)', extra: { sources: j.sources } });
+    addMsg('bot', j.reply || '(пустой ответ)');
+    history.push({ role: 'bot', content: j.reply || '(пустой ответ)' });
     saveHistory(history);
   } catch (e) {
     setBusy(false);
     addMsg('error', 'Сеть недоступна: ' + e.message);
   }
+}
+
+async function loadModels(pass) {
+  const r = await fetch('/api/jarvis-chat?action=models', { headers: { 'x-jarvis-pass': pass } });
+  if (!r.ok) { gate.style.display = 'flex'; gateErr.textContent = 'Пароль не подошёл'; return; }
+  const j = await r.json();
+  const list = j.models || [];
+  localStorage.setItem(PASS_KEY, pass);
+  gate.style.display = 'none';
+  modelSel.innerHTML = '';
+  const fav = ['gpt-5', 'gpt-6', 'claude-sonnet', 'claude-opus', 'qwen-max', 'qwen-plus', 'deepseek', 'gemini'];
+  const rank = (m) => { const i = fav.findIndex((f) => m.toLowerCase().includes(f)); return i === -1 ? 999 : i; };
+  const ranked = [...list].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  ranked.forEach((m) => { const o = document.createElement('option'); o.value = m; o.textContent = m; modelSel.appendChild(o); });
+  modelSel.disabled = false;
+  modelCount.textContent = 'моделей: ' + list.length;
 }
 
 $('#newChat').addEventListener('click', () => {
@@ -288,7 +333,6 @@ $('#gateOk').addEventListener('click', async () => {
 });
 passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#gateOk').click(); });
 
-// Старт
 (async () => {
   const pass = localStorage.getItem(PASS_KEY);
   if (pass) await loadModels(pass);
