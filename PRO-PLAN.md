@@ -41,3 +41,14 @@
 - PRO-студия = долгая дорога: почти всё на нодах (граф), поэтапно; видео-монтаж и редактор картинок — другой UI (таймлайн / слои), не ноды.
 - Ноды для профи + простые шаги для новичка (два слоя).
 - Правило GitHub-first: прежде чем делать своё — искать готовое в GitHub/opensource; проверять лицензию (MIT/Apache берём, GPL/AGPL осторожно), активность и безопасность; не выдумывать велосипед.
+
+## Разведка GitHub 19.12 (вечер): готовые куски вместо переписывания
+- Целиком готовый генератор под нашу схему (удалённые платные API + мышки + стена + одобрение) не подходит: ComfyUI и подобные требуют локальный GPU и веса моделей (https://github.com/comfyanonymous/ComfyUI). Готовые студии-агрегаторы (например Open-Generative-AI, MIT) — образец для изучения, не основа: их backend и биллинг не наши.
+- Берём кусками:
+  - Редактор-виджет (кроп/фильтры/маска): Filerobot Image Editor (MIT, встраивается несколькими строками) https://github.com/scaleflex/filerobot-image-editor ; альтернативы TUI Image Editor https://github.com/nhn/tui.image-editor и miniPaint https://github.com/viliusle/miniPaint .
+  - Canvas-движок под маску-кисть и слои: fabric.js https://github.com/fabricjs/fabric.js , Konva, LeaferJS https://www.leaferjs.com .
+  - Нод-граф для будущей PRO: litegraph.js https://github.com/jagenjo/litegraph.js .
+  - Превиз: three.js https://github.com/mrdoob/three.js (MIT).
+- Оболочку генерации (провайдеры, мышки, стена, одобрение, гейт) оставляем своей — это продукт и деньги.
+- Редактор картинок перестаём переписывать: готовый MIT-виджет плюс наш вид.
+- Перед взятием проверяем: лицензия (MIT/Apache ок, GPL/AGPL осторожно), активность, безопасность.
