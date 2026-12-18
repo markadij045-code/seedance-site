@@ -1494,11 +1494,12 @@ renderModes();
 })();
 </script>
 <style>#popMenu{scrollbar-width:thin;scrollbar-color:#A3E635 #0e1210}#popMenu::-webkit-scrollbar{width:8px}#popMenu::-webkit-scrollbar-track{background:#0e1210;border-radius:8px}#popMenu::-webkit-scrollbar-thumb{background:#6f9a25;border-radius:8px}#popMenu::-webkit-scrollbar-thumb:hover{background:#A3E635}</style>
+<style>#popMenu{display:none;position:fixed;z-index:300;background:rgba(14,18,16,.98);border:1px solid #232b16;border-radius:16px;padding:12px;width:min(560px,94vw);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(12px);scrollbar-width:thin;scrollbar-color:#A3E635 #0e1210}#popMenu.open{display:block}#popMenu::-webkit-scrollbar{width:8px}#popMenu::-webkit-scrollbar-track{background:#0e1210;border-radius:8px}#popMenu::-webkit-scrollbar-thumb{background:#6f9a25;border-radius:8px}#popMenu::-webkit-scrollbar-thumb:hover{background:#A3E635}</style>
 <script>
-/* ykPopClamp2: панель выбора в фиксированных координатах экрана, якорь — кнопка выбора */
-(function(){var p=document.getElementById(popMenu);var chip=document.getElementById(sumChip);if(!p||!chip)return;function place(){var st=getComputedStyle(p);if(st.display===none||!p.offsetHeight)return;var vh=window.innerHeight,vw=window.innerWidth;p.style.position=fixed;p.style.maxHeight=(vh-16)+px;p.style.overflowY=auto;var h=p.offsetHeight,w=p.offsetWidth;var cr=chip.getBoundingClientRect();var top=cr.top-h-8;if(top<8)top=cr.bottom+8;if(top+h>vh-8)top=Math.max(8,vh-8-h);var left=Math.max(8,Math.min(cr.left,vw-w-8));p.style.top=top+px;p.style.left=left+px;p.style.bottom=auto;p.style.right=auto;}
+/* ykPopBody: панель выбора живёт в body, координаты экрана, якорь к кнопке выбора */
+(function(){var p=document.getElementById(popMenu);var chip=document.getElementById(sumChip);if(!p||!chip)return;document.body.appendChild(p);function place(){var st=getComputedStyle(p);if(st.display===none||!p.offsetHeight)return;var vh=window.innerHeight,vw=window.innerWidth;p.style.maxHeight=(vh-16)+px;p.style.overflowY=auto;var h=p.offsetHeight,w=p.offsetWidth;var cr=chip.getBoundingClientRect();var top=cr.top-h-8;if(top<8)top=cr.bottom+8;if(top+h>vh-8)top=Math.max(8,vh-8-h);var left=Math.max(8,Math.min(cr.left,vw-w-8));p.style.top=top+px;p.style.left=left+px;p.style.bottom=auto;p.style.right=auto;}
 new MutationObserver(place).observe(p,{attributes:true,attributeFilter:[style,class],childList:true,subtree:true});
-setInterval(place,250);window.addEventListener(resize,place);window.addEventListener(scroll,place,true);})();
+setInterval(place,200);window.addEventListener(resize,place);window.addEventListener(scroll,place,true);})();
 </script>
 </body>
 </html>
