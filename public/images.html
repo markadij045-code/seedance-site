@@ -1495,10 +1495,10 @@ renderModes();
 </script>
 <style>#popMenu{scrollbar-width:thin;scrollbar-color:#A3E635 #0e1210}#popMenu::-webkit-scrollbar{width:8px}#popMenu::-webkit-scrollbar-track{background:#0e1210;border-radius:8px}#popMenu::-webkit-scrollbar-thumb{background:#6f9a25;border-radius:8px}#popMenu::-webkit-scrollbar-thumb:hover{background:#A3E635}</style>
 <script>
-/* ykPopClamp: панель выбора не уходит за экран при большом промпте */
-(function(){var p=document.getElementById(popMenu);if(!p)return;function clamp(){if(!p.classList.contains(open))return;var vh=window.innerHeight;p.style.maxHeight=(vh-16)+px;p.style.overflowY=auto;var r=p.getBoundingClientRect();if(r.top<8){var cur=parseFloat(p.style.top);if(isNaN(cur))cur=p.offsetTop;p.style.top=(cur+(8-r.top))+px;}var r2=p.getBoundingClientRect();if(r2.bottom>vh-8){var t=parseFloat(p.style.top);if(isNaN(t))t=p.offsetTop;p.style.top=Math.max(8,t-(r2.bottom-(vh-8)))+px;}}
-new MutationObserver(clamp).observe(p,{attributes:true,attributeFilter:[style,class]});
-setInterval(clamp,300);window.addEventListener(resize,clamp);})();
+/* ykPopClamp2: панель выбора в фиксированных координатах экрана, якорь — кнопка выбора */
+(function(){var p=document.getElementById(popMenu);var chip=document.getElementById(sumChip);if(!p||!chip)return;function place(){var st=getComputedStyle(p);if(st.display===none||!p.offsetHeight)return;var vh=window.innerHeight,vw=window.innerWidth;p.style.position=fixed;p.style.maxHeight=(vh-16)+px;p.style.overflowY=auto;var h=p.offsetHeight,w=p.offsetWidth;var cr=chip.getBoundingClientRect();var top=cr.top-h-8;if(top<8)top=cr.bottom+8;if(top+h>vh-8)top=Math.max(8,vh-8-h);var left=Math.max(8,Math.min(cr.left,vw-w-8));p.style.top=top+px;p.style.left=left+px;p.style.bottom=auto;p.style.right=auto;}
+new MutationObserver(place).observe(p,{attributes:true,attributeFilter:[style,class],childList:true,subtree:true});
+setInterval(place,250);window.addEventListener(resize,place);window.addEventListener(scroll,place,true);})();
 </script>
 </body>
 </html>
