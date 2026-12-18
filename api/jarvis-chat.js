@@ -1,6 +1,6 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис».
-// Вход только по паролю (ADMIN_SECRET). Модели — CometAPI, интернет — Tavily (опционально),
-// файлы сайта подкладываются с диска без интернета.
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v2
+// Вход только по паролю (ADMIN_SECRET). Модели — CometAPI, файлы сайта — с диска,
+// файлы и фото владельца — приложением с компьютера, интернет — Tavily (опционально).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +10,12 @@ const ROOT = path.normalize(path.join(__dirname, '..'));
 
 const COMET_BASE = (process.env.COMET_BASE || 'https://api.cometapi.com/v1').replace(/\/+$/, '');
 const MAX_FILE_BYTES = 300 * 1024;
+const MAX_CLIENT_TEXT = 300 * 1024;
+const MAX_IMAGE_B64 = 11 * 1024 * 1024;
 const ALLOW_EXT = new Set(['.html', '.js', '.css', '.md', '.json']);
 const ALLOW_PREFIX = ['public/', 'api/', 'lib/', 'legal/'];
 const ALLOW_EXACT = new Set(['server.js', 'package.json', 'JOURNAL.md', 'README.md', 'vercel.json']);
+const IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -45,6 +48,22 @@ function readAttached(rel) {
   if (!st.isFile()) return { ok: false, error: 'не файл' };
   if (st.size > MAX_FILE_BYTES) return { ok: false, error: 'файл больше 300КБ, прикрепи частями' };
   return { ok: true, text: fs.readFileSync(full, 'utf8') };
+}
+
+function cleanName(n) {
+  const s = String(n || '').replace(/[\u0000-\u001f<>:"/\\|?*]/g, '_').trim();
+  return s.slice(0, 80) || 'файл';
+}
+
+function sanitizeMessages(raw) {
+  const out = [];
+  for (const m of raw) {
+    if (!m || typeof m !== 'object') continue;
+    const role = m.role === 'bot' ? 'assistant' : m.role;
+    if (role !== 'user' && role !== 'assistant') continue;
+    if (typeof m.content === 'string' || Array.isArray(m.content)) out.push({ role, content: m.content });
+  }
+  return out.slice(-40);
 }
 
 async function tavilySearch(query, key) {
@@ -84,12 +103,12 @@ export default async function handler(req, res) {
     return;
   }
   const body = req.body || {};
-  const messages = Array.isArray(body.messages) ? body.messages.slice(-40) : [];
+  const messages = sanitizeMessages(body.messages);
   if (!messages.length || !body.model) {
     res.status(400).json({ error: 'нет сообщения или модели' });
     return;
   }
-  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код сайта — опирайся на него, а не на догадки.'];
+  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
   if (body.useSearch) {
     const key = process.env.TAVILY_KEY || '';
     if (!key) {
@@ -111,6 +130,37 @@ export default async function handler(req, res) {
     const r = readAttached(rel);
     if (!r.ok) { res.status(400).json({ error: rel + ': ' + r.error }); return; }
     system.push(`--- файл ${rel} ---\n${r.text}`);
+  }
+  const clientFiles = Array.isArray(body.attachClient) ? body.attachClient.slice(0, 6) : [];
+  for (const f of clientFiles) {
+    if (!f || typeof f.text !== 'string') continue;
+    if (f.text.length > MAX_CLIENT_TEXT) {
+      res.status(400).json({ error: 'файл ' + cleanName(f.name) + ' больше 300КБ' });
+      return;
+    }
+    system.push(`--- приложен файл ${cleanName(f.name)} ---\n${f.text}`);
+  }
+  const images = Array.isArray(body.images) ? body.images.slice(0, 4) : [];
+  const parts = [];
+  for (const im of images) {
+    if (!im || typeof im.dataUrl !== 'string' || !IMAGE_RE.test(im.dataUrl)) {
+      res.status(400).json({ error: 'плохой формат изображения' });
+      return;
+    }
+    if (im.dataUrl.length > MAX_IMAGE_B64) {
+      res.status(400).json({ error: 'изображение ' + cleanName(im.name) + ' больше 8МБ' });
+      return;
+    }
+    parts.push({ type: 'image_url', image_url: { url: im.dataUrl } });
+  }
+  if (parts.length) {
+    const last = messages[messages.length - 1];
+    if (last.role !== 'user') {
+      res.status(400).json({ error: 'изображения без вопроса' });
+      return;
+    }
+    const text = typeof last.content === 'string' ? last.content : '';
+    last.content = [{ type: 'text', text: text || 'Посмотри на приложенные изображения и ответь на вопрос.' }, ...parts];
   }
   const full = [{ role: 'system', content: system.join('\n\n') }, ...messages];
   try {
