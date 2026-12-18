@@ -134,8 +134,16 @@ export default async function handler(req, res) {
     try {
       if (GEMINI_IMAGE_MODELS[modelKey]) {
         const modelId = GEMINI_IMAGE_MODELS[modelKey];
+        const XMODE={create:'',edit:'Измени приложенное изображение по описанию, остальное сохрани без изменений. ',style:'Первое изображение — источник стиля, второе — содержание. Перенеси стиль первого на второе, сохранив композицию второго. ',inpaint:'Приложены фото и маска: белое на маске = область правки, чёрное = не трогать. Измени только белую область по описанию. ',outpaint:'Расширь сцену за пределы исходного кадра: серые поля дорисуй естественно в том же стиле и освещении, исходную часть не меняй. ',upscale:'Повтори это изображение в максимальном качестве и детализации, композицию не меняй. ',nobg:'Удали фон: оставь только главный объект на чисто белом фоне, без теней и артефактов. '};
+        const xMode = XMODE[body.mode]!==undefined ? body.mode : 'create';
+        const xRefs=[]; if(Array.isArray(body.refs)){ for(const xr of body.refs.slice(0,5)){ try{ const rr=await resolveMedia(xr,'image'); if(rr) xRefs.push(rr); }catch(e){} } }
+        let xMask=null; if(body.mask){ try{ xMask=await resolveMedia(body.mask,'image'); }catch(e){} }
+        const IMG_CFG={aspectRatio:aspect}; if(['nano-banana-2','nano-banana-2.1','nano-banana-3'].indexOf(modelKey)!==-1 && ['1K','2K','4K'].indexOf(body.resolution)!==-1) IMG_CFG.imageSize=body.resolution;
         const baseParts = [{ text: prompt }];
         if (ref) baseParts.push({ inlineData: { mimeType: ref.mime, data: ref.buffer.toString('base64') } });
+        xRefs.forEach(function(rr){ baseParts.push({ inlineData: { mimeType: rr.mime, data: rr.buffer.toString('base64') } }); });
+        if(xMask && xMode==='inpaint') baseParts.push({ inlineData: { mimeType: xMask.mime, data: xMask.buffer.toString('base64') } });
+        if(baseParts[0] && baseParts[0].text) baseParts[0].text = (XMODE[xMode]||'') + baseParts[0].text;
 
         const runOne = async () => {
           const r = await fetch('https://api.cometapi.com/v1beta/models/' + modelId + ':generateContent', {
@@ -143,7 +151,7 @@ export default async function handler(req, res) {
             headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: baseParts }],
-              generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: aspect } }
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: IMG_CFG }
             })
           });
           const data = await r.json();
