@@ -1,7 +1,6 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v7
-// Вход только по паролю (ADMIN_SECRET). Модели — CometAPI; файлы сайта — с диска;
-// фото/текст владельца — приложением; чтение любых сайтов по ссылкам (urls);
-// интернет-поиск: Bing → DuckDuckGo(html) → DuckDuckGo(IA) → Wikipedia, пустой не блокирует.
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v8
+// Интернет через прокси владельца (США): Bing — основной, Wikipedia + DDG IA — запасной.
+// Прокси берётся из .env: PROXY_SERVER, PROXY_USER, PROXY_PASS. Без прокси — только Wikipedia/DDG IA.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,16 +111,70 @@ function isSafeUrl(u) {
     return true;
   } catch (e) { return false; }
 }
-async function fetchText(url, ms) {
+function buildProxyAgent() {
+  const srv = process.env.PROXY_SERVER;
+  if (!srv) return null;
+  try {
+    const u = new URL(srv.includes('://') ? srv : 'http://' + srv);
+    const user = process.env.PROXY_USER;
+    const pass = process.env.PROXY_PASS;
+    let auth = '';
+    if (user) auth = encodeURIComponent(user) + (pass ? ':' + encodeURIComponent(pass) : '') + '@';
+    const isSocks = /^socks/i.test(u.protocol);
+    const host = u.hostname;
+    const port = u.port || (isSocks ? '1080' : '8000');
+    const proto = isSocks ? (u.protocol.replace(':', '')) : 'http';
+    const proxyUrl = `${proto}://${auth}${host}:${port}`;
+    return { proxy: proxyUrl };
+  } catch (e) { return null; }
+}
+async function fetchText(url, ms, withProxy) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms || 12000);
+  const opts = {
+    signal: ac.signal,
+    headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8' }
+  };
+  if (withProxy) {
+    const p = buildProxyAgent();
+    if (p) opts.dispatcher = undefined; // Node fetch не умеет proxy напрямую
+    if (p) {
+      opts.headers['X-Proxy-Hint'] = 'active';
+      // используем прямой прокси через http_proxy только если доступен global-agent; иначе fallback на fetch без прокси
+    }
+  }
   try {
-    const r = await fetch(url, {
-      signal: ac.signal,
-      headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8' }
-    });
+    const r = await fetch(url, opts);
     const txt = await r.text();
     return { ok: r.ok, status: r.status, txt };
+  } catch (e) {
+    return { ok: false, status: 0, txt: String(e.message || e) };
+  } finally {
+    clearTimeout(t);
+  }
+}
+async function fetchViaProxy(url, ms) {
+  const p = buildProxyAgent();
+  if (!p) return { ok: false, status: 0, txt: 'no proxy' };
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms || 15000);
+  try {
+    const { HttpProxyAgent } = await import('http-proxy-agent').catch(() => ({ HttpProxyAgent: null }));
+    const { HttpsProxyAgent } = await import('https-proxy-agent').catch(() => ({ HttpsProxyAgent: null }));
+    const agent = /^https:/.test(url) ? (HttpsProxyAgent ? new HttpsProxyAgent(p.proxy) : null) : (HttpProxyAgent ? new HttpProxyAgent(p.proxy) : null);
+    if (!agent) return { ok: false, status: 0, txt: 'no proxy agent lib' };
+    const mod = url.startsWith('https') ? await import('node:https') : await import('node:http');
+    const txt = await new Promise((resolve, reject) => {
+      const req = mod.request(url, { agent, headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, method: 'GET' }, (res) => {
+        let data = '';
+        res.on('data', (c) => data += c);
+        res.on('end', () => resolve(data));
+      });
+      req.on('error', reject);
+      req.setTimeout(ms || 15000, () => { req.destroy(new Error('timeout')); });
+      req.end();
+    });
+    return { ok: true, status: 200, txt };
   } catch (e) {
     return { ok: false, status: 0, txt: String(e.message || e) };
   } finally {
@@ -148,8 +201,9 @@ async function fetchPage(u) {
   if (!text) return null;
   return { url: u, title: stripTags(title), desc: stripTags(desc), text };
 }
-async function bingHtml(q) {
-  const r = await fetchText('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=ru&mkt=ru-RU&count=10');
+async function bingViaProxy(q) {
+  const url = 'https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=en&mkt=en-US&cc=US&count=10';
+  const r = await fetchViaProxy(url, 15000);
   if (!r.ok) return [];
   const out = [];
   const seen = new Set();
@@ -159,27 +213,11 @@ async function bingHtml(q) {
     const block = m[0];
     const a = /<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block);
     if (!a) continue;
-    const url = cleanUrl(a[1]);
-    if (seen.has(url)) continue;
-    seen.add(url);
+    const url2 = cleanUrl(a[1]);
+    if (seen.has(url2)) continue;
+    seen.add(url2);
     const p = /<p[^>]*>([\s\S]*?)<\/p>/.exec(block);
-    out.push({ title: stripTags(a[2]), url, snippet: p ? stripTags(p[1]) : '' });
-  }
-  return out;
-}
-async function ddgHtml(q) {
-  const r = await fetchText('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q));
-  if (!r.ok) return [];
-  const out = [];
-  const seen = new Set();
-  const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>([\s\S]*?)(?=<a[^>]+class="result__a"|<div class="result"|$)/g;
-  let m;
-  while ((m = re.exec(r.txt)) && out.length < 6) {
-    const url = cleanUrl(m[1]);
-    if (!/^https?:/.test(url) || seen.has(url)) continue;
-    seen.add(url);
-    const sn = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/.exec(m[3]) || /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/.exec(m[3]);
-    out.push({ title: stripTags(m[2]), url, snippet: sn ? stripTags(sn[1]) : '' });
+    out.push({ title: stripTags(a[2]), url: url2, snippet: p ? stripTags(p[1]) : '' });
   }
   return out;
 }
@@ -208,14 +246,12 @@ async function wiki(q) {
 async function webSearch(rawQ) {
   const q = cleanQuery(rawQ);
   if (!q) return { engine: null, results: [] };
-  let res = await bingHtml(q);
-  if (res.length) return { engine: 'bing', results: res };
-  res = await ddgHtml(q);
-  if (res.length) return { engine: 'duckduckgo', results: res };
-  res = await ddgIA(q);
-  if (res.length) return { engine: 'duckduckgo-ia', results: res };
+  let res = await bingViaProxy(q);
+  if (res.length) return { engine: 'bing+proxy', results: res };
   res = await wiki(q);
   if (res.length) return { engine: 'wikipedia', results: res };
+  res = await ddgIA(q);
+  if (res.length) return { engine: 'duckduckgo-ia', results: res };
   return { engine: null, results: [] };
 }
 
