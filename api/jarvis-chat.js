@@ -332,13 +332,43 @@ export default async function handler(req, res) {
     const r = await fetch(COMET_BASE + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}` },
-      body: JSON.stringify({ model: body.model, messages: full })
+      body: JSON.stringify({ model: body.model, messages: full, stream: true, max_tokens: 16000 })
     });
-    const txt = await r.text();
-    if (!r.ok) { res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) }); return; }
-    const j = JSON.parse(txt);
-    const reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-    res.json({ reply, usage: j.usage || null, sources, engine, searchEmpty });
+    if (!r.ok) { const txt = await r.text(); res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) }); return; }
+    let reply = '';
+    let usage = null;
+    const ct = r.headers.get('content-type') || '';
+    if (ct.indexOf('text/event-stream') !== -1 && r.body) {
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += dec.decode(chunk.value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n')) !== -1) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (line.indexOf('data:') !== 0) continue;
+          const payload = line.slice(5).trim();
+          if (payload === '[DONE]') continue;
+          try {
+            const j = JSON.parse(payload);
+            const d = j.choices && j.choices[0] && j.choices[0].delta;
+            if (d && typeof d.content === 'string') reply += d.content;
+            if (j.usage) usage = j.usage;
+          } catch (e) {}
+        }
+      }
+    } else {
+      const txt = await r.text();
+      const j = JSON.parse(txt);
+      reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      usage = j.usage || null;
+    }
+    if (!reply) { res.status(502).json({ error: 'провайдер вернул пустой ответ', detail: 'model=' + body.model + ', content-type=' + ct, usage: usage }); return; }
+    res.json({ reply, usage, sources, engine, searchEmpty });
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) });
   }
