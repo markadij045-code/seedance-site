@@ -1,6 +1,7 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v2
-// Вход только по паролю (ADMIN_SECRET). Модели — CometAPI, файлы сайта — с диска,
-// файлы и фото владельца — приложением с компьютера, интернет — Tavily (опционально).
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v4
+// Вход только по паролю (ADMIN_SECRET). Модели — CometAPI; файлы сайта — с диска;
+// фото/текст владельца — приложением; интернет —:keyless-поиск (DDG IA → Bing → Wikipedia),
+// без API-ключей и карт; прокси подключится отдельным проходом сёрфера (Playwright).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,7 @@ const ALLOW_EXT = new Set(['.html', '.js', '.css', '.md', '.json']);
 const ALLOW_PREFIX = ['public/', 'api/', 'lib/', 'legal/'];
 const ALLOW_EXACT = new Set(['server.js', 'package.json', 'JOURNAL.md', 'README.md', 'vercel.json']);
 const IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -26,11 +28,9 @@ function safeEqual(a, b) {
   for (let i = 0; i < bufA.length; i++) diff |= bufA[i] ^ bufB[i];
   return diff === 0;
 }
-
 function authorized(req) {
   return safeEqual(req.headers['x-jarvis-pass'] || '', process.env.ADMIN_SECRET || '');
 }
-
 function isAllowed(rel) {
   if (!rel || rel.includes('..')) return false;
   const norm = path.normalize(rel).replace(/\\/g, '/');
@@ -39,7 +39,6 @@ function isAllowed(rel) {
   if (ALLOW_EXACT.has(norm)) return true;
   return ALLOW_PREFIX.some((p) => norm.startsWith(p));
 }
-
 function readAttached(rel) {
   const full = path.normalize(path.join(ROOT, rel));
   if (full !== ROOT && !full.startsWith(ROOT + path.sep)) return { ok: false, error: 'вне репо' };
@@ -49,12 +48,10 @@ function readAttached(rel) {
   if (st.size > MAX_FILE_BYTES) return { ok: false, error: 'файл больше 300КБ, прикрепи частями' };
   return { ok: true, text: fs.readFileSync(full, 'utf8') };
 }
-
 function cleanName(n) {
   const s = String(n || '').replace(/[\u0000-\u001f<>:"/\\|?*]/g, '_').trim();
   return s.slice(0, 80) || 'файл';
 }
-
 function sanitizeMessages(raw) {
   const out = [];
   for (const m of raw) {
@@ -65,68 +62,112 @@ function sanitizeMessages(raw) {
   }
   return out.slice(-40);
 }
-
-async function tavilySearch(query, key) {
-  const r = await fetch('https://api.tavily.com/search', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ query, max_results: 5, include_answer: true })
-  });
-  if (!r.ok) return { ok: false, error: 'tavily ' + r.status };
-  const j = await r.json();
-  const lines = (j.results || []).map((x, i) => `${i + 1}. ${x.title} — ${x.url}\n${(x.content || '').slice(0, 700)}`);
-  return { ok: true, answer: j.answer || '', lines };
+function stripTags(s) {
+  return String(s)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+async function fetchText(url, ms) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms || 12000);
+  try {
+    const r = await fetch(url, {
+      signal: ac.signal,
+      headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8' }
+    });
+    const txt = await r.text();
+    return { ok: r.ok, status: r.status, txt };
+  } catch (e) {
+    return { ok: false, status: 0, txt: String(e.message || e) };
+  } finally {
+    clearTimeout(t);
+  }
+}
+async function ddgIA(q) {
+  const r = await fetchText('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1');
+  if (!r.ok) return [];
+  let j; try { j = JSON.parse(r.txt); } catch { return []; }
+  const out = [];
+  if (j.AbstractText && j.AbstractURL) out.push({ title: j.Heading || q, url: j.AbstractURL, snippet: j.AbstractText });
+  for (const t of (j.RelatedTopics || [])) {
+    if (t.FirstURL && t.Text) out.push({ title: stripTags(t.Text).slice(0, 90), url: t.FirstURL, snippet: t.Text });
+    else if (Array.isArray(t.Topics)) for (const x of t.Topics) if (x.FirstURL && x.Text) out.push({ title: stripTags(x.Text).slice(0, 90), url: x.FirstURL, snippet: x.Text });
+  }
+  return out.slice(0, 6);
+}
+async function bingHtml(q) {
+  const r = await fetchText('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=ru');
+  if (!r.ok) return [];
+  const out = [];
+  const re = /<li class="b_algo"[\s\S]*?<\/li>/g;
+  let m;
+  while ((m = re.exec(r.txt)) && out.length < 6) {
+    const block = m[0];
+    const a = /<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block);
+    if (!a) continue;
+    const p = /<p[^>]*>([\s\S]*?)<\/p>/.exec(block);
+    out.push({ title: stripTags(a[2]), url: a[1], snippet: p ? stripTags(p[1]) : '' });
+  }
+  return out;
+}
+async function wiki(q) {
+  const r = await fetchText('https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&srlimit=5&format=json');
+  if (!r.ok) return [];
+  let j; try { j = JSON.parse(r.txt); } catch { return []; }
+  return ((j.query && j.query.search) || []).map((s) => ({
+    title: s.title,
+    url: 'https://ru.wikipedia.org/wiki/' + encodeURIComponent(String(s.title).replace(/ /g, '_')),
+    snippet: stripTags(s.snippet)
+  }));
+}
+async function webSearch(q) {
+  let res = await ddgIA(q);
+  if (res.length) return { engine: 'duckduckgo', results: res };
+  res = await bingHtml(q);
+  if (res.length) return { engine: 'bing', results: res };
+  res = await wiki(q);
+  if (res.length) return { engine: 'wikipedia', results: res };
+  return { engine: null, results: [] };
 }
 
 export default async function handler(req, res) {
-  if (!authorized(req)) {
-    res.status(401).json({ error: 'нет входа' });
-    return;
-  }
+  if (!authorized(req)) { res.status(401).json({ error: 'нет входа' }); return; }
   const u = new URL(req.url, 'http://local');
   if (req.method === 'GET' && u.searchParams.get('action') === 'models') {
     try {
-      const r = await fetch(COMET_BASE + '/models', {
-        headers: { Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}` }
-      });
+      const r = await fetch(COMET_BASE + '/models', { headers: { Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}` } });
       if (!r.ok) { res.status(502).json({ error: 'models ' + r.status }); return; }
       const j = await r.json();
-      const ids = (j.data || []).map((m) => m.id).sort();
-      res.json({ models: ids });
-    } catch (e) {
-      res.status(502).json({ error: String(e.message || e) });
-    }
+      res.json({ models: (j.data || []).map((m) => m.id).sort() });
+    } catch (e) { res.status(502).json({ error: String(e.message || e) }); }
     return;
   }
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'method' });
-    return;
-  }
+  if (req.method !== 'POST') { res.status(405).json({ error: 'method' }); return; }
   const body = req.body || {};
   const messages = sanitizeMessages(body.messages);
-  if (!messages.length || !body.model) {
-    res.status(400).json({ error: 'нет сообщения или модели' });
-    return;
-  }
-  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
+  if (!messages.length || !body.model) { res.status(400).json({ error: 'нет сообщения или модели' }); return; }
+
+  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их. Если даны свежие данные из интернета — опирайся на них и указывай источники.'];
+  let sources = [];
+  let engine = null;
   if (body.useSearch) {
-    const key = process.env.TAVILY_KEY || '';
-    if (!key) {
-      res.status(400).json({ error: 'в .env нет TAVILY_KEY — интернет ещё не подключён' });
-      return;
-    }
     const last = messages[messages.length - 1];
     const q = typeof last.content === 'string' ? last.content : JSON.stringify(last.content);
-    const s = await tavilySearch(q, key);
-    if (!s.ok) { res.status(502).json({ error: s.error }); return; }
-    system.push('Свежие данные из интернета:\n' + (s.answer ? s.answer + '\n' : '') + s.lines.join('\n'));
-  }
-  const attach = Array.isArray(body.attach) ? body.attach.slice(0, 6) : [];
-  for (const rel of attach) {
-    if (!isAllowed(rel)) {
-      res.status(400).json({ error: 'файл не разрешён: ' + rel });
+    const s = await webSearch(q);
+    if (!s.results.length) {
+      res.status(502).json({ error: 'поиск не вернул результатов: движки недоступны с этой машины. Попробуй позже или выключи тумблер.' });
       return;
     }
+    engine = s.engine;
+    sources = s.results;
+    system.push('Свежие данные из интернета (движок ' + engine + '):\n' + s.results.map((r, i) => `${i + 1}. ${r.title} — ${r.url}\n${r.snippet}`).join('\n'));
+  }
+
+  const attach = Array.isArray(body.attach) ? body.attach.slice(0, 6) : [];
+  for (const rel of attach) {
+    if (!isAllowed(rel)) { res.status(400).json({ error: 'файл не разрешён: ' + rel }); return; }
     const r = readAttached(rel);
     if (!r.ok) { res.status(400).json({ error: rel + ': ' + r.error }); return; }
     system.push(`--- файл ${rel} ---\n${r.text}`);
@@ -134,34 +175,23 @@ export default async function handler(req, res) {
   const clientFiles = Array.isArray(body.attachClient) ? body.attachClient.slice(0, 6) : [];
   for (const f of clientFiles) {
     if (!f || typeof f.text !== 'string') continue;
-    if (f.text.length > MAX_CLIENT_TEXT) {
-      res.status(400).json({ error: 'файл ' + cleanName(f.name) + ' больше 300КБ' });
-      return;
-    }
+    if (f.text.length > MAX_CLIENT_TEXT) { res.status(400).json({ error: 'файл ' + cleanName(f.name) + ' больше 300КБ' }); return; }
     system.push(`--- приложен файл ${cleanName(f.name)} ---\n${f.text}`);
   }
   const images = Array.isArray(body.images) ? body.images.slice(0, 4) : [];
   const parts = [];
   for (const im of images) {
-    if (!im || typeof im.dataUrl !== 'string' || !IMAGE_RE.test(im.dataUrl)) {
-      res.status(400).json({ error: 'плохой формат изображения' });
-      return;
-    }
-    if (im.dataUrl.length > MAX_IMAGE_B64) {
-      res.status(400).json({ error: 'изображение ' + cleanName(im.name) + ' больше 8МБ' });
-      return;
-    }
+    if (!im || typeof im.dataUrl !== 'string' || !IMAGE_RE.test(im.dataUrl)) { res.status(400).json({ error: 'плохой формат изображения' }); return; }
+    if (im.dataUrl.length > MAX_IMAGE_B64) { res.status(400).json({ error: 'изображение ' + cleanName(im.name) + ' больше 8МБ' }); return; }
     parts.push({ type: 'image_url', image_url: { url: im.dataUrl } });
   }
   if (parts.length) {
     const last = messages[messages.length - 1];
-    if (last.role !== 'user') {
-      res.status(400).json({ error: 'изображения без вопроса' });
-      return;
-    }
+    if (last.role !== 'user') { res.status(400).json({ error: 'изображения без вопроса' }); return; }
     const text = typeof last.content === 'string' ? last.content : '';
     last.content = [{ type: 'text', text: text || 'Посмотри на приложенные изображения и ответь на вопрос.' }, ...parts];
   }
+
   const full = [{ role: 'system', content: system.join('\n\n') }, ...messages];
   try {
     const r = await fetch(COMET_BASE + '/chat/completions', {
@@ -170,13 +200,10 @@ export default async function handler(req, res) {
       body: JSON.stringify({ model: body.model, messages: full })
     });
     const txt = await r.text();
-    if (!r.ok) {
-      res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) });
-      return;
-    }
+    if (!r.ok) { res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) }); return; }
     const j = JSON.parse(txt);
     const reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-    res.json({ reply, usage: j.usage || null });
+    res.json({ reply, usage: j.usage || null, sources, engine });
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) });
   }
