@@ -1,7 +1,7 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v4
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v5
 // Вход только по паролю (ADMIN_SECRET). Модели — CometAPI; файлы сайта — с диска;
-// фото/текст владельца — приложением; интернет —:keyless-поиск (DDG IA → Bing → Wikipedia),
-// без API-ключей и карт; прокси подключится отдельным проходом сёрфера (Playwright).
+// фото/текст владельца — приложением; интернет — keyless-поиск (DDG IA → Bing → Wikipedia)
+// с раскодировкой прямых ссылок Bing; прокси/браузер — отдельным проходом сёрфера.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,12 +62,28 @@ function sanitizeMessages(raw) {
   }
   return out.slice(-40);
 }
-function stripTags(s) {
+function decodeEntities(s) {
   return String(s)
-    .replace(/<[^>]*>/g, ' ')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ').trim();
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+}
+function stripTags(s) {
+  return decodeEntities(String(s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+function cleanUrl(u) {
+  u = decodeEntities(u);
+  try {
+    const url = new URL(u);
+    if (url.hostname.endsWith('bing.com') && url.pathname.startsWith('/ck/')) {
+      const raw = url.searchParams.get('u') || '';
+      if (raw.startsWith('a1')) {
+        const b64 = raw.slice(2).replace(/-/g, '+').replace(/_/g, '/');
+        const dec = Buffer.from(b64, 'base64').toString('utf8');
+        if (/^https?:\/\//.test(dec)) return dec;
+      }
+    }
+  } catch (e) { /* leave as-is */ }
+  return u;
 }
 async function fetchText(url, ms) {
   const ac = new AbortController();
@@ -90,10 +106,10 @@ async function ddgIA(q) {
   if (!r.ok) return [];
   let j; try { j = JSON.parse(r.txt); } catch { return []; }
   const out = [];
-  if (j.AbstractText && j.AbstractURL) out.push({ title: j.Heading || q, url: j.AbstractURL, snippet: j.AbstractText });
+  if (j.AbstractText && j.AbstractURL) out.push({ title: j.Heading || q, url: cleanUrl(j.AbstractURL), snippet: j.AbstractText });
   for (const t of (j.RelatedTopics || [])) {
-    if (t.FirstURL && t.Text) out.push({ title: stripTags(t.Text).slice(0, 90), url: t.FirstURL, snippet: t.Text });
-    else if (Array.isArray(t.Topics)) for (const x of t.Topics) if (x.FirstURL && x.Text) out.push({ title: stripTags(x.Text).slice(0, 90), url: x.FirstURL, snippet: x.Text });
+    if (t.FirstURL && t.Text) out.push({ title: stripTags(t.Text).slice(0, 90), url: cleanUrl(t.FirstURL), snippet: t.Text });
+    else if (Array.isArray(t.Topics)) for (const x of t.Topics) if (x.FirstURL && x.Text) out.push({ title: stripTags(x.Text).slice(0, 90), url: cleanUrl(x.FirstURL), snippet: x.Text });
   }
   return out.slice(0, 6);
 }
@@ -101,14 +117,18 @@ async function bingHtml(q) {
   const r = await fetchText('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=ru');
   if (!r.ok) return [];
   const out = [];
+  const seen = new Set();
   const re = /<li class="b_algo"[\s\S]*?<\/li>/g;
   let m;
   while ((m = re.exec(r.txt)) && out.length < 6) {
     const block = m[0];
     const a = /<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block);
     if (!a) continue;
+    const url = cleanUrl(a[1]);
+    if (seen.has(url)) continue;
+    seen.add(url);
     const p = /<p[^>]*>([\s\S]*?)<\/p>/.exec(block);
-    out.push({ title: stripTags(a[2]), url: a[1], snippet: p ? stripTags(p[1]) : '' });
+    out.push({ title: stripTags(a[2]), url, snippet: p ? stripTags(p[1]) : '' });
   }
   return out;
 }
@@ -149,7 +169,7 @@ export default async function handler(req, res) {
   const messages = sanitizeMessages(body.messages);
   if (!messages.length || !body.model) { res.status(400).json({ error: 'нет сообщения или модели' }); return; }
 
-  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их. Если даны свежие данные из интернета — опирайся на них и указывай источники.'];
+  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
   let sources = [];
   let engine = null;
   if (body.useSearch) {
@@ -162,7 +182,7 @@ export default async function handler(req, res) {
     }
     engine = s.engine;
     sources = s.results;
-    system.push('Свежие данные из интернета (движок ' + engine + '):\n' + s.results.map((r, i) => `${i + 1}. ${r.title} — ${r.url}\n${r.snippet}`).join('\n'));
+    system.push('У тебя ЕСТЬ свежие данные из интернета (движок ' + engine + '), приведены ниже. Опирайся на них и указывай источники; НЕ заявляй об отсутствии доступа и не выдумывай факты. Если данных мало — честно скажи, что именно подтверждено источниками.\n' + s.results.map((r, i) => `${i + 1}. ${r.title} — ${r.url}\n${r.snippet}`).join('\n'));
   }
 
   const attach = Array.isArray(body.attach) ? body.attach.slice(0, 6) : [];
