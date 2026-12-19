@@ -1,7 +1,7 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v6
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v7
 // Вход только по паролю (ADMIN_SECRET). Модели — CometAPI; файлы сайта — с диска;
-// фото/текст владельца — приложением; чтение ЛЮБЫХ сайтов по ссылкам (urls);
-// интернет-поиск keyless (DDG IA → Bing → Wikipedia), пустой поиск не блокирует ответ.
+// фото/текст владельца — приложением; чтение любых сайтов по ссылкам (urls);
+// интернет-поиск: Bing → DuckDuckGo(html) → DuckDuckGo(IA) → Wikipedia, пустой не блокирует.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,8 +86,15 @@ function cleanUrl(u) {
         if (/^https?:\/\//.test(dec)) return dec;
       }
     }
+    if (url.hostname.endsWith('duckduckgo.com') && url.pathname.startsWith('/l/')) {
+      const uddg = url.searchParams.get('uddg');
+      if (uddg) return decodeURIComponent(uddg);
+    }
   } catch (e) { /* leave as-is */ }
   return u;
+}
+function cleanQuery(q) {
+  return String(q).replace(/https?:\/\/\S+/g, ' ').replace(/[#@*`_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
 function isSafeUrl(u) {
   try {
@@ -141,20 +148,8 @@ async function fetchPage(u) {
   if (!text) return null;
   return { url: u, title: stripTags(title), desc: stripTags(desc), text };
 }
-async function ddgIA(q) {
-  const r = await fetchText('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1');
-  if (!r.ok) return [];
-  let j; try { j = JSON.parse(r.txt); } catch { return []; }
-  const out = [];
-  if (j.AbstractText && j.AbstractURL) out.push({ title: j.Heading || q, url: cleanUrl(j.AbstractURL), snippet: j.AbstractText });
-  for (const t of (j.RelatedTopics || [])) {
-    if (t.FirstURL && t.Text) out.push({ title: stripTags(t.Text).slice(0, 90), url: cleanUrl(t.FirstURL), snippet: t.Text });
-    else if (Array.isArray(t.Topics)) for (const x of t.Topics) if (x.FirstURL && x.Text) out.push({ title: stripTags(x.Text).slice(0, 90), url: cleanUrl(x.FirstURL), snippet: x.Text });
-  }
-  return out.slice(0, 6);
-}
 async function bingHtml(q) {
-  const r = await fetchText('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=ru');
+  const r = await fetchText('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=ru&mkt=ru-RU&count=10');
   if (!r.ok) return [];
   const out = [];
   const seen = new Set();
@@ -172,6 +167,34 @@ async function bingHtml(q) {
   }
   return out;
 }
+async function ddgHtml(q) {
+  const r = await fetchText('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q));
+  if (!r.ok) return [];
+  const out = [];
+  const seen = new Set();
+  const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>([\s\S]*?)(?=<a[^>]+class="result__a"|<div class="result"|$)/g;
+  let m;
+  while ((m = re.exec(r.txt)) && out.length < 6) {
+    const url = cleanUrl(m[1]);
+    if (!/^https?:/.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const sn = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/.exec(m[3]) || /class="result__snippet"[^>]*>([\s\S]*?)<\/div>/.exec(m[3]);
+    out.push({ title: stripTags(m[2]), url, snippet: sn ? stripTags(sn[1]) : '' });
+  }
+  return out;
+}
+async function ddgIA(q) {
+  const r = await fetchText('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1');
+  if (!r.ok) return [];
+  let j; try { j = JSON.parse(r.txt); } catch { return []; }
+  const out = [];
+  if (j.AbstractText && j.AbstractURL) out.push({ title: j.Heading || q, url: cleanUrl(j.AbstractURL), snippet: j.AbstractText });
+  for (const t of (j.RelatedTopics || [])) {
+    if (t.FirstURL && t.Text) out.push({ title: stripTags(t.Text).slice(0, 90), url: cleanUrl(t.FirstURL), snippet: t.Text });
+    else if (Array.isArray(t.Topics)) for (const x of t.Topics) if (x.FirstURL && x.Text) out.push({ title: stripTags(x.Text).slice(0, 90), url: cleanUrl(x.FirstURL), snippet: x.Text });
+  }
+  return out.slice(0, 6);
+}
 async function wiki(q) {
   const r = await fetchText('https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&srlimit=5&format=json');
   if (!r.ok) return [];
@@ -182,11 +205,15 @@ async function wiki(q) {
     snippet: stripTags(s.snippet)
   }));
 }
-async function webSearch(q) {
-  let res = await ddgIA(q);
-  if (res.length) return { engine: 'duckduckgo', results: res };
-  res = await bingHtml(q);
+async function webSearch(rawQ) {
+  const q = cleanQuery(rawQ);
+  if (!q) return { engine: null, results: [] };
+  let res = await bingHtml(q);
   if (res.length) return { engine: 'bing', results: res };
+  res = await ddgHtml(q);
+  if (res.length) return { engine: 'duckduckgo', results: res };
+  res = await ddgIA(q);
+  if (res.length) return { engine: 'duckduckgo-ia', results: res };
   res = await wiki(q);
   if (res.length) return { engine: 'wikipedia', results: res };
   return { engine: null, results: [] };
