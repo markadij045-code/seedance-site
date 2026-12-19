@@ -1,7 +1,7 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v5
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v6
 // Вход только по паролю (ADMIN_SECRET). Модели — CometAPI; файлы сайта — с диска;
-// фото/текст владельца — приложением; интернет — keyless-поиск (DDG IA → Bing → Wikipedia)
-// с раскодировкой прямых ссылок Bing; прокси/браузер — отдельным проходом сёрфера.
+// фото/текст владельца — приложением; чтение ЛЮБЫХ сайтов по ссылкам (urls);
+// интернет-поиск keyless (DDG IA → Bing → Wikipedia), пустой поиск не блокирует ответ.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +18,10 @@ const ALLOW_PREFIX = ['public/', 'api/', 'lib/', 'legal/'];
 const ALLOW_EXACT = new Set(['server.js', 'package.json', 'JOURNAL.md', 'README.md', 'vercel.json']);
 const IMAGE_RE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
+const URL_MAX = 3;
+const PAGE_MAX_BYTES = 1000000;
+const PAGE_TEXT_MAX = 6000;
+const PAGE_TIMEOUT = 15000;
 
 function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -85,6 +89,22 @@ function cleanUrl(u) {
   } catch (e) { /* leave as-is */ }
   return u;
 }
+function isSafeUrl(u) {
+  try {
+    const x = new URL(u);
+    if (x.protocol !== 'http:' && x.protocol !== 'https:') return false;
+    const h = x.hostname.toLowerCase();
+    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
+      const p = h.split('.').map(Number);
+      if (p[0] === 10 || p[0] === 127 || p[0] === 0) return false;
+      if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return false;
+      if (p[0] === 192 && p[1] === 168) return false;
+      if (h === '169.254.169.254' || h.startsWith('169.254.')) return false;
+    }
+    return true;
+  } catch (e) { return false; }
+}
 async function fetchText(url, ms) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms || 12000);
@@ -100,6 +120,26 @@ async function fetchText(url, ms) {
   } finally {
     clearTimeout(t);
   }
+}
+async function fetchPage(u) {
+  const r = await fetchText(u, PAGE_TIMEOUT);
+  if (!r.ok) return null;
+  let html = r.txt;
+  if (html.length > PAGE_MAX_BYTES) html = html.slice(0, PAGE_MAX_BYTES);
+  const title = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '';
+  const desc = (/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i.exec(html) || [])[1] || '';
+  const body = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<head[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
+    .replace(/<header[\s\S]*?<\/header>/gi, ' ');
+  const text = stripTags(body).slice(0, PAGE_TEXT_MAX);
+  if (!text) return null;
+  return { url: u, title: stripTags(title), desc: stripTags(desc), text };
 }
 async function ddgIA(q) {
   const r = await fetchText('https://api.duckduckgo.com/?q=' + encodeURIComponent(q) + '&format=json&no_html=1&skip_disambig=1');
@@ -169,20 +209,32 @@ export default async function handler(req, res) {
   const messages = sanitizeMessages(body.messages);
   if (!messages.length || !body.model) { res.status(400).json({ error: 'нет сообщения или модели' }); return; }
 
-  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код или файлы — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
+  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код, файлы или содержимое страниц — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
   let sources = [];
   let engine = null;
+  let searchEmpty = false;
   if (body.useSearch) {
     const last = messages[messages.length - 1];
     const q = typeof last.content === 'string' ? last.content : JSON.stringify(last.content);
     const s = await webSearch(q);
-    if (!s.results.length) {
-      res.status(502).json({ error: 'поиск не вернул результатов: движки недоступны с этой машины. Попробуй позже или выключи тумблер.' });
-      return;
+    if (s.results.length) {
+      engine = s.engine;
+      sources = s.results.slice();
+      system.push('У тебя ЕСТЬ свежие данные из интернета (движок ' + engine + '), приведены ниже. Опирайся на них и указывай источники; НЕ заявляй об отсутствии доступа и не выдумывай факты.\n' + s.results.map((r, i) => `${i + 1}. ${r.title} — ${r.url}\n${r.snippet}`).join('\n'));
+    } else {
+      searchEmpty = true;
+      system.push('Поиск по запросу не дал результатов. Отвечай без внешних данных и честно помечай, что свежих данных из сети нет.');
     }
-    engine = s.engine;
-    sources = s.results;
-    system.push('У тебя ЕСТЬ свежие данные из интернета (движок ' + engine + '), приведены ниже. Опирайся на них и указывай источники; НЕ заявляй об отсутствии доступа и не выдумывай факты. Если данных мало — честно скажи, что именно подтверждено источниками.\n' + s.results.map((r, i) => `${i + 1}. ${r.title} — ${r.url}\n${r.snippet}`).join('\n'));
+  }
+  const urls = (Array.isArray(body.urls) ? body.urls : []).filter(isSafeUrl).slice(0, URL_MAX);
+  const pages = [];
+  for (const url of urls) {
+    const p = await fetchPage(url);
+    if (p) pages.push(p);
+  }
+  if (pages.length) {
+    system.push('Страницы из интернета, прочитанные целиком (опирайся на их содержимое):\n' + pages.map((p) => `--- ${p.title || p.url} (${p.url}) ---\n${p.desc ? p.desc + '\n' : ''}${p.text}`).join('\n\n'));
+    sources = sources.concat(pages.map((p) => ({ url: p.url, title: p.title || p.url })));
   }
 
   const attach = Array.isArray(body.attach) ? body.attach.slice(0, 6) : [];
@@ -223,7 +275,7 @@ export default async function handler(req, res) {
     if (!r.ok) { res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) }); return; }
     const j = JSON.parse(txt);
     const reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-    res.json({ reply, usage: j.usage || null, sources, engine });
+    res.json({ reply, usage: j.usage || null, sources, engine, searchEmpty });
   } catch (e) {
     res.status(502).json({ error: String(e.message || e) });
   }
