@@ -9,10 +9,9 @@
   :root{
     --bg:#0a0e15; --bg2:#0d1320; --panel:#121a29; --panel2:#182338; --line:#243450;
     --text:#e8eef8; --muted:#8ba1c4; --dim:#5f7396;
-    --lime:#9cff4a; --cyan:#39d0ff; --amber:#ffb347; --red:#ff6b6b; --violet:#b18cff;
+    --lime:#9cff4a; --cyan:#39d0ff; --amber:#ffb347; --red:#ff6b6b;
     --ok:#4ade80; --warn:#fbbf24; --err:#f87171; --info:#60a5fa;
     --r:14px; --fs:15px;
-    --sb-track:#0d1320; --sb-thumb:#2b3d5e; --sb-thumb-h:#3d5480;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -26,17 +25,12 @@
     display:flex;flex-direction:column;overflow:hidden;
   }
   ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-track{background:var(--sb-track)}
-  ::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:8px;border:2px solid var(--sb-track)}
-  ::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-h)}
-  *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+  ::-webkit-scrollbar-track{background:#0d1320}
+  ::-webkit-scrollbar-thumb{background:#2b3d5e;border-radius:8px;border:2px solid #0d1320}
+  ::-webkit-scrollbar-thumb:hover{background:#3d5480}
+  *{scrollbar-width:thin;scrollbar-color:#2b3d5e #0d1320}
 
-  header{
-    display:flex;gap:10px;align-items:center;padding:10px 16px;
-    border-bottom:1px solid var(--line);
-    background:linear-gradient(90deg,rgba(18,26,41,.95),rgba(18,26,41,.8));
-    backdrop-filter:blur(6px);z-index:5;
-  }
+  header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(18,26,41,.95),rgba(18,26,41,.8));backdrop-filter:blur(6px);z-index:5}
   .logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.4px}
   .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 2.4s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
@@ -44,7 +38,7 @@
   .badge.ok{color:var(--ok);border-color:rgba(74,222,128,.4)}
   .spacer{flex:1}
   .hbtn{background:transparent;border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:10px;cursor:pointer;font-size:13px;transition:.15s}
-  .hbtn:hover{color:var(--text);border-color:var(--lime);transform:translateY(-1px)}
+  .hbtn:hover{color:var(--text);border-color:var(--lime)}
   .hbtn.danger:hover{border-color:var(--red);color:var(--red)}
 
   main{flex:1;display:flex;min-height:0}
@@ -71,7 +65,7 @@
   .msg a{color:var(--cyan)}
   .msg ul{margin:.3em 0;padding-left:20px}
   .sources{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
-  .sources a{font-size:12px;text-decoration:none;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);padding:3px 10px;border-radius:999px}
+  .sources a{font-size:12px;text-decoration:none;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);padding:3px 10px;border-radius:999px;word-break:break-all}
   .sources a:hover{border-color:var(--cyan)}
   .typing{opacity:.7;font-style:italic}
   .typing .dots::after{content:'…';animation:pulse 1.2s infinite}
@@ -81,20 +75,22 @@
   #empty p{color:var(--muted);margin:0 0 16px}
   .sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
   .sugg button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;transition:.15s}
-  .sugg button:hover{color:var(--text);border-color:var(--lime);transform:translateY(-1px)}
+  .sugg button:hover{color:var(--text);border-color:var(--lime)}
 
-  #pending{padding:0 16px;display:flex;flex-wrap:wrap;gap:6px}
-  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
+  #pending, #urlchips{padding:0 16px;display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);max-width:100%}
+  .chip.url{color:var(--cyan);border-color:rgba(57,208,255,.35)}
+  .chip > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
   .chip button{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 2px}
 
   footer{border-top:1px solid var(--line);background:var(--panel);padding:12px 16px;display:flex;gap:8px;align-items:flex-end}
   #clip{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);width:48px;height:48px;font-size:20px;cursor:pointer;flex:none;transition:.15s}
-  #clip:hover{border-color:var(--lime);transform:translateY(-1px)}
+  #clip:hover{border-color:var(--lime)}
   #composer{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:var(--r);padding:12px 14px;font:var(--fs)/1.5 inherit;font-family:inherit;resize:none;min-height:48px;max-height:220px;outline:none;transition:border .15s}
   #composer:focus{border-color:var(--cyan)}
   #send{background:linear-gradient(135deg,var(--lime),#6fe03a);color:#08110a;border:0;border-radius:var(--r);padding:0 20px;height:48px;cursor:pointer;font-weight:700;transition:.15s;flex:none}
-  #send:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  #send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  #send:hover{filter:brightness(1.08)}
+  #send:disabled{opacity:.4;cursor:not-allowed}
   .charcount{position:absolute;right:20px;bottom:4px;font-size:11px;color:var(--dim)}
 
   aside{width:300px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
@@ -152,6 +148,7 @@
 <main>
   <div id="chatwrap">
     <div id="chat"></div>
+    <div id="urlchips"></div>
     <div id="pending"></div>
     <footer style="position:relative">
       <button id="clip" title="Прикрепить фото, скрин или файл">📎</button>
@@ -170,11 +167,17 @@
       <label class="row"><input type="checkbox" id="chatOnly" checked> только чат-модели</label>
     </div>
 
+    <h2>Ссылки для чтения</h2>
+    <div class="ctl">
+      <input type="text" id="urlInput" placeholder="https://…  (Enter — добавить)">
+      <div class="hint">До 3 ссылок. Джарвис прочитает каждую целиком и опирается на содержимое. localhost и внутренние сети закрыты.</div>
+    </div>
+
     <h2>Контекст</h2>
     <div class="ctl">
       <label>Глубина истории: <span class="rangeval" id="depthVal">12</span> сообщ.</label>
       <input type="range" id="depth" min="2" max="40" step="2" value="12">
-      <label class="row"><input type="checkbox" id="searchBox"> С интернетом</label>
+      <label class="row"><input type="checkbox" id="searchBox"> С интернетом (поиск)</label>
       <label class="row"><input type="checkbox" id="attachBox"> файлы сайта с диска</label>
       <textarea id="attachList" rows="3" placeholder="public/prices.html&#10;api/generate.js" style="display:none"></textarea>
     </div>
@@ -185,7 +188,7 @@
       <input type="range" id="fontSize" min="13" max="19" step="1" value="15">
     </div>
 
-    <div class="hint">📎 — фото/скрин/текст с компьютера (до 8МБ картинка, 300КБ текст). Файлы сайта читаются с диска без интернета. Картинки уходят только с текущим сообщением.</div>
+    <div class="hint">📎 — фото/скрин/текст с компьютера (до 8МБ картинка, 300КБ текст). Файлы сайта читаются с диска без интернета.</div>
     <button class="sidebtn" id="resetSettings">Сбросить настройки</button>
   </aside>
 </main>
@@ -216,8 +219,9 @@
       searchBox=$('#searchBox'), attachBox=$('#attachBox'), attachList=$('#attachList'),
       clipBtn=$('#clip'), fileInput=$('#fileInput'), pendingBox=$('#pending'),
       depth=$('#depth'), depthVal=$('#depthVal'), fontSize=$('#fontSize'), fsVal=$('#fsVal'),
-      charcount=$('#charcount'), toasts=$('#toasts');
-  var allModels=[], pending=[], busy=false;
+      charcount=$('#charcount'), toasts=$('#toasts'),
+      urlInput=$('#urlInput'), urlchips=$('#urlchips');
+  var allModels=[], pending=[], urls=[], busy=false;
 
   function loadSet(){ try{return JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(e){return{}} }
   function saveSet(s){ localStorage.setItem(SET_KEY, JSON.stringify(s)); }
@@ -293,8 +297,8 @@
   function renderHist(a){ chat.innerHTML=''; a.forEach(function(m){ if(m.role==='user'||m.role==='bot') addMsg(m.role,m.content,m.sources); }); if(!a.length) showEmpty(); }
   function showEmpty(){
     var e=document.createElement('div'); e.id='empty';
-    e.innerHTML='<h2>Джарвис на связи</h2><p>Выбери модель справа, прикрепи файл или скрин — и спроси. Я читаю код сайта прямо с диска.</p><div class="sugg">'+
-      ['Где задаётся цена услуги «Создать видео»?','Объясни структуру public/prices.html','Прикрепи images.html и найди потенциальный баг','Что нового в видеомоделях за месяц?']
+    e.innerHTML='<h2>Джарвис на связи</h2><p>Модель, файлы с диска, 📎 с компьютера, ссылки для чтения — всё здесь. Включи тумблер «С интернетом» для свежих данных из поиска.</p><div class="sugg">'+
+      ['Прочитай https://yoshkin-kot.online и оцени первый экран','Что нового в видеомоделях за месяц? (интернет)','Приложи images.html и найди потенциальный баг']
       .map(function(s){return '<button data-s="'+esc(s)+'">'+esc(s)+'</button>'}).join('')+'</div>';
     chat.appendChild(e);
   }
@@ -312,6 +316,37 @@
   composer.addEventListener('input', updateCount);
   composer.addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
   sendBtn.addEventListener('click', send);
+
+  function isValidUrl(s){
+    try { var u=new URL(s); return u.protocol==='http:' || u.protocol==='https:'; }
+    catch(e){ return false; }
+  }
+  function renderUrls(){
+    urlchips.innerHTML='';
+    urls.forEach(function(u,i){
+      var s=document.createElement('span'); s.className='chip url';
+      var sp=document.createElement('span'); sp.textContent=u; sp.title=u;
+      var x=document.createElement('button'); x.textContent='×'; x.title='убрать';
+      x.onclick=function(){ urls.splice(i,1); renderUrls(); };
+      s.appendChild(sp); s.appendChild(x); urlchips.appendChild(s);
+    });
+  }
+  urlInput.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      var v=urlInput.value.trim().replace(/[,;]+$/,'');
+      if(!v) return;
+      var parts=v.split(/[\s,;]+/).filter(Boolean);
+      var added=0;
+      parts.forEach(function(p){
+        if(!isValidUrl(p)){ toast(p+': не URL','warn'); return; }
+        if(urls.length>=3){ toast('максимум 3 ссылки','warn'); return; }
+        if(urls.indexOf(p)<0){ urls.push(p); added++; }
+      });
+      urlInput.value='';
+      if(added) renderUrls();
+    }
+  });
 
   function renderPending(){
     pendingBox.innerHTML='';
@@ -336,7 +371,7 @@
           if(f.size>300*1024){ toast(f.name+': больше 300КБ, пропущен','warn'); return; }
           return new Promise(function(ok){ var r=new FileReader(); r.onload=function(){ pending.push({kind:'text',name:f.name,text:r.result}); ok(); }; r.onerror=function(){ok()}; r.readAsText(f); });
         }
-        toast(f.name+': формат не читается (картинки/текст)','warn');
+        toast(f.name+': формат не читается','warn');
       });
     });
     chain.then(function(){ fileInput.value=''; renderPending(); });
@@ -387,12 +422,13 @@
 
   function send(){
     var text=composer.value.trim();
-    if((!text&&!pending.length)||busy) return;
+    if((!text&&!pending.length&&!urls.length)||busy) return;
     var pass=localStorage.getItem(PASS_KEY);
     if(!pass){ gate.style.display='flex'; return; }
     var hist=loadHist();
-    var note=pending.length? '\n📎 '+pending.map(function(p){return p.name}).join(', ') : '';
-    hist.push({role:'user',content:(text||'Посмотри на приложенное.')+note});
+    var urlNote=urls.length? '\n🔗 '+urls.join(' ') : '';
+    var fileNote=pending.length? '\n📎 '+pending.map(function(p){return p.name}).join(', ') : '';
+    hist.push({role:'user',content:(text||'Посмотри на приложенное.')+urlNote+fileNote});
     saveHist(hist); renderHist(hist);
     composer.value=''; updateCount();
     setBusy(true);
@@ -402,22 +438,18 @@
     pending=[]; renderPending();
     var msgs=hist.filter(function(m){return m.role==='user'||m.role==='bot'}).slice(-(+depth.value)).map(function(m){return {role:m.role,content:m.content}});
     fetch('/api/jarvis-chat',{method:'POST',headers:{'Content-Type':'application/json','x-jarvis-pass':pass},
-      body:JSON.stringify({model:modelSel.value,messages:msgs,useSearch:searchBox.checked,attach:attach,attachClient:attachClient,images:images})})
+      body:JSON.stringify({model:modelSel.value,messages:msgs,useSearch:searchBox.checked,attach:attach,attachClient:attachClient,images:images,urls:urls.slice()})})
       .then(function(r){ return r.json().catch(function(){return{}}).then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); })
       .then(function(res){
         setBusy(false);
         if(!res.ok){
           var err=res.j.error||('HTTP '+res.status);
-          if(/TAVILY|интернет ещё не подключ/.test(err)){
-            searchBox.checked=false; persist();
-            addMsg('system','Интернет-модуль (сёрфер) ещё в работе — тумблер выключен. Чат и файлы работают.');
-            err='интернет недоступен';
-          }
           addMsg('error','Ошибка: '+err+(res.j.detail? '\n'+String(res.j.detail).slice(0,400):''));
           hist.push({role:'bot',content:'Ошибка: '+err}); saveHist(hist);
           return;
         }
         var reply=res.j.reply||'(пустой ответ)';
+        if(res.j.searchEmpty) reply += '\n\n_(поиск не дал результатов — ответ дан без свежих данных из сети)_';
         addMsg('bot',reply,res.j.sources);
         hist.push({role:'bot',content:reply,sources:res.j.sources}); saveHist(hist);
       })
@@ -425,7 +457,7 @@
   }
 
   $('#newChat').addEventListener('click', function(){
-    if(confirm('Очистить историю диалога в этом браузере?')){ localStorage.removeItem(HIST_KEY); chat.innerHTML=''; showEmpty(); toast('Новый диалог','ok'); }
+    if(confirm('Очистить историю диалога в этом браузере?')){ localStorage.removeItem(HIST_KEY); urls=[]; renderUrls(); chat.innerHTML=''; showEmpty(); toast('Новый диалог','ok'); }
   });
   $('#exportBtn').addEventListener('click', function(){
     var hist=loadHist();
