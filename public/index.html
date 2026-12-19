@@ -4,34 +4,31 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Ёшкин кот — нейросеть снимет для тебя кино</title>
+<meta name="description" content="Ёшкин кот — студия нейросетей: видео из одной фразы, картинки и правка, чат с моделями и музыка. Обычно 1–5 минут, от 99 ₽, без подписки. Оплата картой и через СБП откроется в день запуска.">
+<link rel="canonical" href="https://yoshkin-kot.online/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Ёшкин кот">
 <meta property="og:title" content="Ёшкин кот — нейросеть снимет для тебя кино">
-<meta property="og:description" content="Коты, мемы, музыка. Опиши сцену словами — получи готовый ролик обычно за 1–5 минут. От 99 ₽">
-<meta property="og:image" content="https://www.yoshkin-kot.online/og-image.png">
+<meta property="og:description" content="Коты, мемы, музыка. Опиши сцену словами — получи готовый ролик обычно за 1–5 минут. От 99 ₽. Оплата откроется в день запуска.">
+<meta property="og:image" content="https://yoshkin-kot.online/og-image.png">
+<meta property="og:image:width" content="1408">
+<meta property="og:image:height" content="768">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.yoshkin-kot.online/">
+<meta property="og:url" content="https://yoshkin-kot.online/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ёшкин кот — нейросеть снимет для тебя кино">
+<meta name="twitter:description" content="Опиши сцену словами — получи готовый ролик обычно за 1–5 минут. От 99 ₽, без подписки.">
+<meta name="twitter:image" content="https://yoshkin-kot.online/og-image.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ёшкин кот","url":"https://yoshkin-kot.online/","logo":"https://yoshkin-kot.online/og-image.png","identifier":[{"@type":"PropertyValue","name":"ОГРНИП","value":"326508100777789"},{"@type":"PropertyValue","name":"ИНН","value":"420301898423"}]}</script>
 <style>
 section[id]{scroll-margin-top:80px}
-.stat{position:absolute;bottom:14px;right:14px;padding:4px 10px;border-radius:999px;font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.stat.ok{color:var(--lime);background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.4)}
 .svc-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .tstrip{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:center}
 .tstrip span{color:var(--muted);font-size:.8rem;display:flex;gap:7px;align-items:center}
 .tstrip b{color:var(--text);font-weight:600}
 .tstrip i{width:6px;height:6px;border-radius:50%;background:var(--lime);flex:0 0 auto}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-bottom:60px}
-.feat.flip .feat-media{order:2}
-.feat-media{position:relative;aspect-ratio:16/9;border-radius:20px;border:1px solid var(--border);background:radial-gradient(420px 200px at 50% 0,rgba(163,230,53,.07),transparent 70%),#0b0e09;display:grid;place-items:center;overflow:hidden}
-.feat-media .fico{width:64px;height:64px;border-radius:16px;background:rgba(163,230,53,.1);color:var(--lime);display:grid;place-items:center}
-.feat-media .fico svg{width:30px;height:30px}
-.feat h3{font-size:1.5rem;margin-bottom:10px}
-.feat p{color:var(--muted);line-height:1.7;margin-bottom:14px}
-.feat p b{color:var(--lime);font-weight:600}
-.feat ul{list-style:none;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;padding:0}
-.feat li{color:rgba(244,245,246,.8);font-size:.9rem;padding-left:22px;position:relative}
-.feat li::before{content:'✓';position:absolute;left:0;color:var(--lime)}
 .feat-list{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .feat.txt{display:block;margin-bottom:0;border:1px solid var(--border);border-radius:18px;padding:22px 24px;background:linear-gradient(180deg,#101308,#0b0e09)}
 .feat.txt h3{font-size:1.2rem;margin:0 0 10px}
@@ -45,20 +42,23 @@ section[id]{scroll-margin-top:80px}
 .step .sico{position:relative;width:52px;height:52px;border-radius:14px;background:var(--lime);color:#0a0c08;display:grid;place-items:center;margin-bottom:16px}
 .step .sico svg{width:24px;height:24px}
 .step .sico .num{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:#0a0c08;color:var(--lime);font-size:.7rem;font-weight:700;display:grid;place-items:center;border:1px solid rgba(163,230,53,.5)}
+.show-item video{cursor:pointer}
+.burger:focus-visible,.logo:focus-visible,.menu a:focus-visible,.sidebar a:focus-visible,.sidebar-close:focus-visible,.show-item video:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .footnew{border-top:1px solid rgba(255,255,255,.06);background:#0b0e09;padding:46px 0 26px;margin-top:50px}
 .fn-in{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.25fr;gap:30px}
-.fn-h{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:#6b7280;margin-bottom:12px}
+.fn-h{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:#9ca3af;margin-bottom:12px}
 .fn-col a,.fn-col span.it{display:block;color:#9ca3af;font-size:.88rem;margin:7px 0;text-decoration:none}
 .fn-col a:hover{color:#A3E635}
 .fn-col .soon{color:#fbbf24}
 .fn-brand p{color:#9ca3af;font-size:.88rem;line-height:1.65;margin:12px 0 0}
-.fn-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.06);margin-top:32px;padding-top:18px;color:#6b7280;font-size:.8rem}
+.fn-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.06);margin-top:32px;padding-top:18px;color:#9ca3af;font-size:.8rem}
 .fn-bottom a{color:#9ca3af;text-decoration:none;margin:0 8px 0 0}
 .fn-bottom a:hover{color:#A3E635}
-.fn-bottom .slog{color:#6b7280}
-@media(max-width:900px){.feat{grid-template-columns:1fr;gap:20px}.feat.flip .feat-media{order:0}.feat-list{grid-template-columns:1fr}.fn-in{grid-template-columns:1fr 1fr}}
+.fn-bottom .slog{color:#9ca3af}
+@media(max-width:900px){.feat-list{grid-template-columns:1fr}.fn-in{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.fn-in{grid-template-columns:1fr}}
 </style>
+<noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 
@@ -77,13 +77,13 @@ section[id]{scroll-margin-top:80px}
     </nav>
     <div style="display:flex;gap:10px;align-items:center">
       <a class="btn btn-primary" href="/gen.html">Создать видео</a>
-      <button class="burger" onclick="toggleSidebar()">☰</button>
+      <button class="burger" id="burgerBtn" type="button" aria-label="Меню" aria-expanded="false" aria-controls="sidebar">☰</button>
     </div>
   </div>
 </header>
-<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
-<div class="sidebar" id="sidebar">
-  <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="sidebar" id="sidebar" aria-hidden="true">
+  <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Закрыть меню">✕</button>
   <a href="/">Главная</a>
   <a href="/gen.html">Создать видео</a>
   <a href="/images.html">Картинка и правка</a>
@@ -96,14 +96,14 @@ section[id]{scroll-margin-top:80px}
 </div>
 
 <section class="hero">
-  <video class="hero-video" autoplay muted loop playsinline preload="metadata">
+  <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/cat-hero.jpg">
     <source src="/cat-hero.mp4" type="video/mp4">
   </video>
   <div class="hero-veil"></div>
   <div class="hero-in">
     <div class="eyebrow"><i></i> HappyWan · Seedance 2.0 / 2.5</div>
     <h1>Твоё кино<br>из одной <span class="grad">фразы</span></h1>
-    <p>Опиши сцену словами — получи готовый ролик, мем, картинку или трек. Обычно 1–5 минут, без монтажа и навыков. Пополни баланс мышками (от 100 ₽) и плати ими за заказы, без подписок.</p>
+    <p>Опиши сцену словами — получи готовый ролик, мем, картинку или трек. Обычно 1–5 минут, без монтажа и навыков. Оплата картой и через СБП откроется в день запуска; баланс — мышки от 100 ₽, без подписок.</p>
     <div class="hero-cta">
       <a class="btn btn-primary btn-lg" href="/gen.html">Создать видео</a>
       <a class="btn btn-ghost btn-lg" href="#services">Выбрать услугу</a>
@@ -112,6 +112,7 @@ section[id]{scroll-margin-top:80px}
       <span class="chip">🎞 <b>без монтажа</b> и программ</span>
       <span class="chip">⏱ <b>обычно 1–5 минут</b></span>
       <span class="chip">₽ <b>от 99 ₽</b> · без подписки</span>
+      <span class="chip">🔒 <b>оплата откроется</b> в день запуска</span>
     </div>
   </div>
 </section>
@@ -123,6 +124,7 @@ section[id]{scroll-margin-top:80px}
       <span><i></i>Внутренняя валюта — <b>мышки 🐭</b>, 1 🐭 = 1 ₽</span>
       <span><i></i><b>Возврат сразу</b>, если не сгенерилось</span>
       <span><i></i>Работы хранятся <b>30 дней</b></span>
+      <span><i></i>Оплата картой и через СБП <b>откроется в день запуска</b></span>
     </div>
   </div>
 </section>
@@ -131,13 +133,13 @@ section[id]{scroll-margin-top:80px}
   <div class="container">
     <div class="sec-head rv">
       <h2>Это не стоки. Это твои слова, снятые нейросетью</h2>
-      <p>Каждое видео ниже создано на Ёшкин кот из одной фразы. Наведи курсор — ролик оживёт.</p>
+      <p>Каждое видео ниже создано на Ёшкин кот из одной фразы. Ролики запускаются сами — нажми, чтобы поставить на паузу.</p>
     </div>
     <div class="show rv">
-      <div class="show-item"><video src="/cat-city.mp4" muted loop preload="metadata" playsinline></video><div class="show-cap">Гигантский кот в городе — одна фраза</div></div>
-      <div class="show-item"><video src="/cat-space.mp4" muted loop preload="metadata" playsinline></video><div class="show-cap">Кот-пилот в космосе — одна фраза</div></div>
-      <div class="show-item"><video src="/cat-dance.mp4" muted loop preload="metadata" playsinline></video><div class="show-cap">Танцующий котёнок — одна фраза</div></div>
-      <div class="show-item"><video src="/cat-knight.mp4" muted loop preload="metadata" playsinline></video><div class="show-cap">Кот-рыцарь против дракона — одна фраза</div></div>
+      <div class="show-item"><video src="/cat-city.mp4" poster="/cat-city.jpg" muted loop preload="none" playsinline></video><div class="show-cap">Гигантский кот в городе — одна фраза</div></div>
+      <div class="show-item"><video src="/cat-space.mp4" poster="/cat-space.jpg" muted loop preload="none" playsinline></video><div class="show-cap">Кот-пилот в космосе — одна фраза</div></div>
+      <div class="show-item"><video src="/cat-dance.mp4" poster="/cat-dance.jpg" muted loop preload="none" playsinline></video><div class="show-cap">Танцующий котёнок — одна фраза</div></div>
+      <div class="show-item"><video src="/cat-knight.mp4" poster="/cat-knight.jpg" muted loop preload="none" playsinline></video><div class="show-cap">Кот-рыцарь против дракона — одна фраза</div></div>
     </div>
   </div>
 </section>
@@ -171,6 +173,7 @@ section[id]{scroll-margin-top:80px}
         <span class="price">цена в чате</span>
       </a>
       <a class="svc" href="/music.html">
+        <span class="tag">Suno</span>
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
         <h3>Студия музыки</h3>
         <p>Трек с вокалом за пару минут: жанр, настроение, слова — Suno делает остальное.</p>
@@ -190,8 +193,8 @@ section[id]{scroll-margin-top:80px}
     <div class="feat-list rv">
       <div class="feat txt">
         <h3>Создать видео: из слов и из картинки</h3>
-        <p>Опиши сцену своими словами — нейросеть снимет кино с нуля: камера, свет, движение. Добавь фото кружком 「+」— и <b>@-упоминание</b> сделает его героем: лицо, окрас и одежда держатся во всех кадрах.</p>
-        <ul><li>До 10 фото, 1 видео и 1 звук в качестве своих материалов</li><li>5–45 секунд, улучшение чёткости до 1080p</li><li>Результат обычно через 1–5 минут</li></ul>
+        <p>Опиши сцену своими словами — нейросеть снимет кино с нуля: камера, свет, движение. Добавь фото кружком «+» — и <b>@-упоминание</b> сделает его героем: лицо, окрас и одежда держатся во всех кадрах.</p>
+        <ul><li>До 10 фото, 1 видео и 1 звук в качестве своих материалов</li><li>Длительность до 45 с у HappyWan, до 30 с у Seedance 2.5 и до 15 с у Seedance 2.0; улучшение чёткости до 1080p</li><li>Результат обычно через 1–5 минут</li></ul>
         <a class="btn btn-primary" href="/gen.html">Попробовать →</a>
       </div>
       <div class="feat txt">
@@ -207,7 +210,7 @@ section[id]{scroll-margin-top:80px}
         <a class="btn btn-primary" href="/chat.html">Открыть чат →</a>
       </div>
       <div class="feat txt">
-        <h3>Студия музыки: трек с вокалом за минуту</h3>
+        <h3>Студия музыки: трек с вокалом за пару минут</h3>
         <p>Опиши жанр и настроение строкой, напиши пару строк для припева — <b>Suno</b> соберёт трек с вокалом и аранжировкой. Для мемов, заставок, рилс и своих альбомов.</p>
         <ul><li>До нескольких минут готового трека</li><li>Слова или инструментал по выбору</li><li>Скачивание в MP3</li></ul>
         <a class="btn btn-primary" href="/music.html">Открыть студию →</a>
@@ -224,8 +227,8 @@ section[id]{scroll-margin-top:80px}
     </div>
     <div class="steps rv">
       <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="num">1</span></div><h3>Опиши или загрузи</h3><p>Текст, фото, видео или озвучка — смотря какую студию выбрал. Свои материалы и @-упоминания помогают попасть в цель с первого дубля.</p></div>
-      <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg><span class="num">2</span></div><h3>Настрой</h3><p>Длительность до 45 секунд, формат кадра и качество: 480p, 720p или 1080p.</p></div>
-      <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span class="num">3</span></div><h3>Пополни баланс и оплати</h3><p>Пополни кошелёк мышками (от 100 ₽) через СБП или карту. Без подписок и скрытых списаний. Мышки не сгорают. <a href="/prices.html" style="color:var(--lime)">Все цены →</a></p></div>
+      <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg><span class="num">2</span></div><h3>Настрой</h3><p>Длительность до 45 секунд (зависит от модели), формат кадра и качество: 480p, 720p или 1080p.</p></div>
+      <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span class="num">3</span></div><h3>Пополни баланс и оплати</h3><p>Пополнение кошелька мышками (от 100 ₽) через СБП или карту откроется в день запуска. Без подписок и скрытых списаний. Мышки не сгорают. <a href="/prices.html" style="color:var(--lime)">Все цены →</a></p></div>
       <div class="step"><div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="num">4</span></div><h3>Скачай</h3><p>Результат появится на странице обычно через 1–5 минут и сохранится в кабинете 30 дней — скачай заранее.</p></div>
     </div>
   </div>
@@ -279,18 +282,18 @@ section[id]{scroll-margin-top:80px}
   <div class="container">
     <div class="sec-head rv">
       <h2>Свои фото и видео — подсказка нейросети</h2>
-      <p>Нейросеть читает не только текст, но и твои файлы. Кружок 「+」загружает фото, видео и звук, а знак @ вставляет их в текст по именам.</p>
+      <p>Нейросеть читает не только текст, но и твои файлы. Кружок «+» загружает фото, видео и звук, а знак @ вставляет их в текст по именам.</p>
     </div>
     <div class="ai-grid rv">
       <div class="ai-pair">
         <div><div class="ai-lbl">Ты загрузил</div><div class="ai-before">фото кота и фото кухни</div></div>
         <div class="ai-arrow">↓</div>
-        <div><div class="ai-lbl lime">Нейросеть видит</div><div class="ai-after">「@Image1 — герой сцены, @Image2 — место действия」: морда, окрас и интерьер сохраняются во всех кадрах</div></div>
+        <div><div class="ai-lbl lime">Нейросеть видит</div><div class="ai-after">«@Image1 — герой сцены, @Image2 — место действия»: морда, окрас и интерьер сохраняются во всех кадрах</div></div>
       </div>
       <div class="ai-pair">
-        <div><div class="ai-lbl">Ты написал</div><div class="ai-before">「@Image1 идёт по ночному городу, неон отражается в лужах」</div></div>
+        <div><div class="ai-lbl">Ты написал</div><div class="ai-before">«@Image1 идёт по ночному городу, неон отражается в лужах»</div></div>
         <div class="ai-arrow">↓</div>
-        <div><div class="ai-lbl lime">Нейросеть сняла</div><div class="ai-after">героя с твоего фото, а не 「случайного кота из интернета」— сходство держится весь ролик</div></div>
+        <div><div class="ai-lbl lime">Нейросеть сняла</div><div class="ai-after">героя с твоего фото, а не «случайного кота из интернета» — сходство держится весь ролик</div></div>
       </div>
       <div class="ai-pair">
         <div><div class="ai-lbl">Ты загрузил</div><div class="ai-before">видео танца + фото персонажа</div></div>
@@ -304,12 +307,12 @@ section[id]{scroll-margin-top:80px}
 <section class="sec">
   <div class="container">
     <div class="sec-head rv">
-      <h2>Работаем официально</h2>
+      <h2>Работаем официально — ИП открыто 16.12.2026</h2>
       <p>Ёшкин кот — проект ИП Малкова А. Н. Всё прозрачно: мышки, чеки, оферта, возврат сразу при сбое.</p>
     </div>
     <div class="guar rv">
-      <div class="guar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><h3>Индивидуальный предприниматель</h3><p>Малков Аркадий Николаевич, реквизиты на странице «Реквизиты»</p></div>
-      <div class="guar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/><path d="M8 15h4"/></svg><h3>Чек по 54-ФЗ</h3><p>Приходит на почту сразу после оплаты через Т-Банк</p></div>
+      <div class="guar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><h3>Индивидуальный предприниматель</h3><p>Малков Аркадий Николаевич, ОГРНИП 326508100777789, ИНН 420301898423 — реквизиты на странице «Реквизиты»</p></div>
+      <div class="guar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/><path d="M8 15h4"/></svg><h3>Чек по 54-ФЗ</h3><p>Оплата картой и через СБП откроется в день запуска. Чек по 54-ФЗ будет приходить на почту сразу после оплаты</p></div>
       <div class="guar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M9.5 12l2 2 3.5-4"/></svg><h3>Возврат при сбое</h3><p>Не сгенерилось — мышки возвращаются на счёт сразу, ждать не нужно</p></div>
     </div>
   </div>
@@ -322,11 +325,12 @@ section[id]{scroll-margin-top:80px}
       <p>Студия посчитает точно при выборе модели и длительности. Пример: Seedance 2.5, 720p, 5 секунд = 199 + 200 = 399 ₽. Здесь главное: платишь один раз за один заказ.</p>
     </div>
     <div class="prows rv">
-      <div class="prow"><span>Создать видео · 5–45 сек · три модели · 480p/720p/1080p · пример: Seedance 2.5 + 720p + 5 сек = 399 ₽</span><b>от 99 ₽</b></div>
+      <div class="prow"><span>Создать видео · до 45 сек (по модели) · три модели · 480p/720p/1080p · пример: Seedance 2.5 + 720p + 5 сек = 399 ₽</span><b>от 99 ₽</b></div>
       <div class="prow"><span>Картинка и правка · генерация и правка по описанию, 8 моделей</span><b>цена в студии</b></div>
       <div class="prow"><span>Чат с моделями · 6 моделей, тарификация по токенам</span><b>цена в чате</b></div>
       <div class="prow"><span>Студия музыки · трек с вокалом за пару минут</span><b>цена в студии</b></div>
     </div>
+    <div class="soonline rv">Оплата картой и через СБП откроется в день запуска. Первое видео от 99 ₽, пополнение в кабинете от 100 ₽.</div>
     <div style="text-align:center;margin-top:24px"><a class="btn btn-ghost" href="/prices.html">Все цены →</a></div>
   </div>
 </section>
@@ -335,7 +339,7 @@ section[id]{scroll-margin-top:80px}
   <div class="container">
     <div class="sec-head rv">
       <h2>Твоё первое видео — через 5 минут</h2>
-      <p>Открой 「Создать видео」, напиши пару слов, добавь свои материалы кружком 「+」— и жми белую стрелку. Дальше — магия.</p>
+      <p>Открой «Создать видео», напиши пару слов, добавь свои материалы кружком «+» — и жми белую стрелку. Дальше — магия.</p>
       <div class="hero-cta" style="justify-content:center">
         <a class="btn btn-primary btn-lg" href="/gen.html">Начать с промпта</a>
         <a class="btn btn-ghost btn-lg" href="#examples">Смотреть примеры</a>
@@ -384,24 +388,46 @@ section[id]{scroll-margin-top:80px}
 </footer>
 
 <script>
-function toggleSidebar(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('sidebarBackdrop').classList.toggle('open');
-}
 (function(){
+  var sb=document.getElementById('sidebar'),bd=document.getElementById('sidebarBackdrop'),
+      btn=document.getElementById('burgerBtn'),cls=document.getElementById('sidebarClose');
+  function setMenu(open){
+    sb.classList.toggle('open',open);bd.classList.toggle('open',open);
+    btn.setAttribute('aria-expanded',String(open));sb.setAttribute('aria-hidden',String(!open));
+    (open?cls:btn).focus();
+  }
+  btn.addEventListener('click',function(){setMenu(!sb.classList.contains('open'));});
+  cls.addEventListener('click',function(){setMenu(false);});
+  bd.addEventListener('click',function(){setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sb.classList.contains('open'))setMenu(false);});
+
+  var rvs=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){rvs.forEach(function(el){el.classList.add('on');});return;}
   var io=new IntersectionObserver(function(es){
-    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});
   },{threshold:0.12});
-  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  rvs.forEach(function(el){io.observe(el);});
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero=document.querySelector('.hero-video');
+  if(reduce&&hero){hero.removeAttribute('autoplay');hero.pause();}
 
   var vids=document.querySelectorAll('.show-item video');
   vids.forEach(function(v){
-    v.addEventListener('click',function(){ if(v.paused){v.play().catch(function(){});}else{v.pause();} });
+    v.setAttribute('tabindex','0');
+    function toggle(){
+      if(v.paused){delete v.dataset.userPaused;v.play().catch(function(){});}
+      else{v.dataset.userPaused='1';v.pause();}
+    }
+    v.addEventListener('click',toggle);
+    v.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle();}});
   });
+  if(reduce)return;
   var vo=new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if(e.isIntersecting&&e.intersectionRatio>0.4){e.target.play().catch(function(){});}
-      else{e.target.pause();}
+      var v=e.target;
+      if(e.isIntersecting&&e.intersectionRatio>0.4){if(!v.dataset.userPaused)v.play().catch(function(){});}
+      else{v.pause();}
     });
   },{threshold:[0,0.4,0.8]});
   vids.forEach(function(v){vo.observe(v);});
