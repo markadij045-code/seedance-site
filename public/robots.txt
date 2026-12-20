@@ -5,3 +5,7 @@ Disallow: /pro-studio.html
 Disallow: /account.html
 
 Sitemap: https://www.yoshkin-kot.online/sitemap.xml
+Disallow: /gen.html
+Disallow: /admin.html
+Disallow: /topup.html
+Sitemap: https://yoshkin-kot.online/sitemap.xml
