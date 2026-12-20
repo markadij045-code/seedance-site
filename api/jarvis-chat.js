@@ -1,6 +1,8 @@
-// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v8
-// Интернет через прокси владельца (США): Bing — основной, Wikipedia + DDG IA — запасной.
-// Прокси берётся из .env: PROXY_SERVER, PROXY_USER, PROXY_PASS. Без прокси — только Wikipedia/DDG IA.
+// api/jarvis-chat.js — приватный чат владельца, зона Фёдора 4 «Джарвис». v10
+// Стрим + max_tokens 32000 (целые большие файлы в ответе), пустой ответ = честная 502.
+// Поле preset (строка) — пресет-инструкция диалога, добавляется в system.
+// Keyless-поиск (Bing через прокси → Wikipedia → DDG IA), чтение сайтов по ссылкам,
+// файлы с диска, фото владельца. Вход только по паролю (ADMIN_SECRET).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +11,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.normalize(path.join(__dirname, '..'));
 
 const COMET_BASE = (process.env.COMET_BASE || 'https://api.cometapi.com/v1').replace(/\/+$/, '');
+const MAX_TOKENS = 32000;
+const PRESET_MAX = 4000;
 const MAX_FILE_BYTES = 300 * 1024;
 const MAX_CLIENT_TEXT = 300 * 1024;
 const MAX_IMAGE_B64 = 11 * 1024 * 1024;
@@ -111,70 +115,16 @@ function isSafeUrl(u) {
     return true;
   } catch (e) { return false; }
 }
-function buildProxyAgent() {
-  const srv = process.env.PROXY_SERVER;
-  if (!srv) return null;
-  try {
-    const u = new URL(srv.includes('://') ? srv : 'http://' + srv);
-    const user = process.env.PROXY_USER;
-    const pass = process.env.PROXY_PASS;
-    let auth = '';
-    if (user) auth = encodeURIComponent(user) + (pass ? ':' + encodeURIComponent(pass) : '') + '@';
-    const isSocks = /^socks/i.test(u.protocol);
-    const host = u.hostname;
-    const port = u.port || (isSocks ? '1080' : '8000');
-    const proto = isSocks ? (u.protocol.replace(':', '')) : 'http';
-    const proxyUrl = `${proto}://${auth}${host}:${port}`;
-    return { proxy: proxyUrl };
-  } catch (e) { return null; }
-}
-async function fetchText(url, ms, withProxy) {
+async function fetchText(url, ms) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), ms || 12000);
-  const opts = {
-    signal: ac.signal,
-    headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8' }
-  };
-  if (withProxy) {
-    const p = buildProxyAgent();
-    if (p) opts.dispatcher = undefined; // Node fetch не умеет proxy напрямую
-    if (p) {
-      opts.headers['X-Proxy-Hint'] = 'active';
-      // используем прямой прокси через http_proxy только если доступен global-agent; иначе fallback на fetch без прокси
-    }
-  }
   try {
-    const r = await fetch(url, opts);
+    const r = await fetch(url, {
+      signal: ac.signal,
+      headers: { 'User-Agent': UA, 'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8', 'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8' }
+    });
     const txt = await r.text();
     return { ok: r.ok, status: r.status, txt };
-  } catch (e) {
-    return { ok: false, status: 0, txt: String(e.message || e) };
-  } finally {
-    clearTimeout(t);
-  }
-}
-async function fetchViaProxy(url, ms) {
-  const p = buildProxyAgent();
-  if (!p) return { ok: false, status: 0, txt: 'no proxy' };
-  const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), ms || 15000);
-  try {
-    const { HttpProxyAgent } = await import('http-proxy-agent').catch(() => ({ HttpProxyAgent: null }));
-    const { HttpsProxyAgent } = await import('https-proxy-agent').catch(() => ({ HttpsProxyAgent: null }));
-    const agent = /^https:/.test(url) ? (HttpsProxyAgent ? new HttpsProxyAgent(p.proxy) : null) : (HttpProxyAgent ? new HttpProxyAgent(p.proxy) : null);
-    if (!agent) return { ok: false, status: 0, txt: 'no proxy agent lib' };
-    const mod = url.startsWith('https') ? await import('node:https') : await import('node:http');
-    const txt = await new Promise((resolve, reject) => {
-      const req = mod.request(url, { agent, headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, method: 'GET' }, (res) => {
-        let data = '';
-        res.on('data', (c) => data += c);
-        res.on('end', () => resolve(data));
-      });
-      req.on('error', reject);
-      req.setTimeout(ms || 15000, () => { req.destroy(new Error('timeout')); });
-      req.end();
-    });
-    return { ok: true, status: 200, txt };
   } catch (e) {
     return { ok: false, status: 0, txt: String(e.message || e) };
   } finally {
@@ -201,6 +151,39 @@ async function fetchPage(u) {
   if (!text) return null;
   return { url: u, title: stripTags(title), desc: stripTags(desc), text };
 }
+function proxyUrlFromEnv() {
+  const srv = process.env.PROXY_SERVER;
+  if (!srv) return null;
+  const user = process.env.PROXY_USER;
+  const pass = process.env.PROXY_PASS;
+  const auth = user ? encodeURIComponent(user) + (pass ? ':' + encodeURIComponent(pass) : '') + '@' : '';
+  return 'http://' + auth + srv;
+}
+async function fetchViaProxy(url, ms) {
+  const p = proxyUrlFromEnv();
+  if (!p) return { ok: false, status: 0, txt: 'no proxy in env' };
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), ms || 15000);
+  try {
+    const { HttpsProxyAgent } = await import('https-proxy-agent');
+    const agent = new HttpsProxyAgent(p);
+    const txt = await new Promise((resolve, reject) => {
+      const mod = url.startsWith('https') ? await import('node:https') : await import('node:http');
+      const req = mod.request(url, { agent, headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, method: 'GET' }, (res) => {
+        let data = '';
+        res.on('data', (c) => data += c);
+        res.on('end', () => resolve(data));
+      });
+      req.on('error', reject);
+      req.end();
+    });
+    return { ok: true, status: 200, txt };
+  } catch (e) {
+    return { ok: false, status: 0, txt: String(e.message || e) };
+  } finally {
+    clearTimeout(t);
+  }
+}
 async function bingViaProxy(q) {
   const url = 'https://www.bing.com/search?q=' + encodeURIComponent(q) + '&setlang=en&mkt=en-US&cc=US&count=10';
   const r = await fetchViaProxy(url, 15000);
@@ -213,11 +196,11 @@ async function bingViaProxy(q) {
     const block = m[0];
     const a = /<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block);
     if (!a) continue;
-    const url2 = cleanUrl(a[1]);
-    if (seen.has(url2)) continue;
-    seen.add(url2);
+    const u2 = cleanUrl(a[1]);
+    if (seen.has(u2)) continue;
+    seen.add(u2);
     const p = /<p[^>]*>([\s\S]*?)<\/p>/.exec(block);
-    out.push({ title: stripTags(a[2]), url: url2, snippet: p ? stripTags(p[1]) : '' });
+    out.push({ title: stripTags(a[2]), url: u2, snippet: p ? stripTags(p[1]) : '' });
   }
   return out;
 }
@@ -254,6 +237,52 @@ async function webSearch(rawQ) {
   if (res.length) return { engine: 'duckduckgo-ia', results: res };
   return { engine: null, results: [] };
 }
+async function callModel(model, messages) {
+  const r = await fetch(COMET_BASE + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}`, 'Accept': 'text/event-stream' },
+    body: JSON.stringify({ model, messages, stream: true, max_tokens: MAX_TOKENS })
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    return { ok: false, status: r.status, detail: t.slice(0, 500) };
+  }
+  const raw = await r.text();
+  if (raw.includes('data:')) {
+    let content = '';
+    let finish = null;
+    let usage = null;
+    for (const line of raw.split(/\r?\n/)) {
+      const s = line.trim();
+      if (!s.startsWith('data:')) continue;
+      const payload = s.slice(5).trim();
+      if (payload === '[DONE]') break;
+      try {
+        const j = JSON.parse(payload);
+        const ch = j.choices && j.choices[0];
+        if (ch) {
+          const d = ch.delta && ch.delta.content;
+          if (typeof d === 'string') content += d;
+          if (ch.finish_reason) finish = ch.finish_reason;
+        }
+        if (j.usage) usage = j.usage;
+      } catch (e) { /* keepalive или мусор — пропускаем */ }
+    }
+    return { ok: true, content, finish, usage };
+  }
+  try {
+    const j = JSON.parse(raw);
+    const ch = j.choices && j.choices[0];
+    return {
+      ok: true,
+      content: (ch && ch.message && ch.message.content) || '',
+      finish: (ch && ch.finish_reason) || null,
+      usage: j.usage || null
+    };
+  } catch (e) {
+    return { ok: false, status: 502, detail: raw.slice(0, 500) };
+  }
+}
 
 export default async function handler(req, res) {
   if (!authorized(req)) { res.status(401).json({ error: 'нет входа' }); return; }
@@ -272,7 +301,10 @@ export default async function handler(req, res) {
   const messages = sanitizeMessages(body.messages);
   if (!messages.length || !body.model) { res.status(400).json({ error: 'нет сообщения или модели' }); return; }
 
-  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код, файлы или содержимое страниц — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их.'];
+  const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код, файлы или содержимое страниц — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их. Если просят переделать или починить файл — возвращай ВЕСЬ файл целиком одним блоком кода, готовым к замене, а не куски и не пояснения.'];
+  if (typeof body.preset === 'string' && body.preset.trim()) {
+    system.push('Пресет-инструкция этого диалога, следуй ей на протяжении всего диалога:\n' + body.preset.trim().slice(0, PRESET_MAX));
+  }
   let sources = [];
   let engine = null;
   let searchEmpty = false;
@@ -328,48 +360,15 @@ export default async function handler(req, res) {
   }
 
   const full = [{ role: 'system', content: system.join('\n\n') }, ...messages];
-  try {
-    const r = await fetch(COMET_BASE + '/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}` },
-      body: JSON.stringify({ model: body.model, messages: full, stream: true, max_tokens: 16000 })
+  const m = await callModel(body.model, full);
+  if (!m.ok) { res.status(502).json({ error: 'model ' + m.status, detail: m.detail }); return; }
+  const reply = (m.content || '').trim();
+  if (!reply) {
+    res.status(502).json({
+      error: 'модель вернула пустой ответ (оплаченная пустота)',
+      detail: 'finish_reason=' + (m.finish || 'null') + '; usage=' + JSON.stringify(m.usage || {})
     });
-    if (!r.ok) { const txt = await r.text(); res.status(502).json({ error: 'model ' + r.status, detail: txt.slice(0, 500) }); return; }
-    let reply = '';
-    let usage = null;
-    const ct = r.headers.get('content-type') || '';
-    if (ct.indexOf('text/event-stream') !== -1 && r.body) {
-      const reader = r.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buf += dec.decode(chunk.value, { stream: true });
-        let idx;
-        while ((idx = buf.indexOf('\n')) !== -1) {
-          const line = buf.slice(0, idx).trim();
-          buf = buf.slice(idx + 1);
-          if (line.indexOf('data:') !== 0) continue;
-          const payload = line.slice(5).trim();
-          if (payload === '[DONE]') continue;
-          try {
-            const j = JSON.parse(payload);
-            const d = j.choices && j.choices[0] && j.choices[0].delta;
-            if (d && typeof d.content === 'string') reply += d.content;
-            if (j.usage) usage = j.usage;
-          } catch (e) {}
-        }
-      }
-    } else {
-      const txt = await r.text();
-      const j = JSON.parse(txt);
-      reply = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-      usage = j.usage || null;
-    }
-    if (!reply) { res.status(502).json({ error: 'провайдер вернул пустой ответ', detail: 'model=' + body.model + ', content-type=' + ct, usage: usage }); return; }
-    res.json({ reply, usage, sources, engine, searchEmpty });
-  } catch (e) {
-    res.status(502).json({ error: String(e.message || e) });
+    return;
   }
+  res.json({ reply: m.content, usage: m.usage || null, sources, engine, searchEmpty });
 }
