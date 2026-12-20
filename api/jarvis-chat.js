@@ -241,7 +241,7 @@ async function callModel(model, messages) {
   const r = await fetch(COMET_BASE + '/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}`, 'Accept': 'text/event-stream' },
-    body: JSON.stringify({ model, messages, stream: true, max_tokens: MAX_TOKENS, thinking: { type: "disabled" } })
+    body: JSON.stringify({ model, messages, stream: true, max_tokens: MAX_TOKENS })
   });
   if (!r.ok) {
     const t = await r.text();
@@ -259,6 +259,7 @@ async function callModel(model, messages) {
       if (payload === '[DONE]') break;
       try {
         const j = JSON.parse(payload);
+        if (j.error) return { ok: false, status: 502, detail: JSON.stringify(j.error).slice(0, 500) };
         const ch = j.choices && j.choices[0];
         if (ch) {
           const d = ch.delta && ch.delta.content;
@@ -272,6 +273,7 @@ async function callModel(model, messages) {
   }
   try {
     const j = JSON.parse(raw);
+    if (j.error) return { ok: false, status: 502, detail: JSON.stringify(j.error).slice(0, 500) };
     const ch = j.choices && j.choices[0];
     return {
       ok: true,
