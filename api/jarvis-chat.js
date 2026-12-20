@@ -167,7 +167,7 @@ async function fetchViaProxy(url, ms) {
   try {
     const { HttpsProxyAgent } = await import('https-proxy-agent');
     const agent = new HttpsProxyAgent(p);
-    const txt = await new Promise((resolve, reject) => {
+    const txt = await new Promise(async (resolve, reject) => {
       const mod = url.startsWith('https') ? await import('node:https') : await import('node:http');
       const req = mod.request(url, { agent, headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, method: 'GET' }, (res) => {
         let data = '';
