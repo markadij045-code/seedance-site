@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.normalize(path.join(__dirname, '..'));
 
 const COMET_BASE = (process.env.COMET_BASE || 'https://api.cometapi.com/v1').replace(/\/+$/, '');
-const MAX_TOKENS = 32000;
+const MAX_TOKENS = 64000;
 const PRESET_MAX = 4000;
 const MAX_FILE_BYTES = 300 * 1024;
 const MAX_CLIENT_TEXT = 300 * 1024;
@@ -241,7 +241,7 @@ async function callModel(model, messages) {
   const r = await fetch(COMET_BASE + '/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COMETAPI_KEY || ''}`, 'Accept': 'text/event-stream' },
-    body: JSON.stringify({ model, messages, stream: true, max_tokens: MAX_TOKENS })
+    body: JSON.stringify({ model, messages, stream: true, max_tokens: MAX_TOKENS, thinking: { type: "disabled" } })
   });
   if (!r.ok) {
     const t = await r.text();
