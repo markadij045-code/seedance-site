@@ -1,4 +1,4 @@
-ъimport { getBalance } from '../lib/ledger.js';
+import { getBalance } from '../lib/ledger.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
