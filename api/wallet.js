@@ -22,9 +22,30 @@ export const PACKS = [
 export function liveNow() { return process.env.PAYMENTS_LIVE === 'true'; }
 export function payAllowed() { return liveNow() || tb.isTest(); }
 
-export async function startTopup(email, packId) {
-  const pack = PACKS.filter(function (p) { return p.id === Number(packId); })[0];
-  if (!pack) throw new Error('Неизвестный набор мышек');
+export const OWN_MIN = 100;
+export const OWN_MAX = 100000;
+
+function badAmount(msg) {
+  const e = new Error(msg);
+  e.code = 'BAD_AMOUNT';
+  return e;
+}
+
+export async function startTopup(email, packId, ownAmount) {
+  let pack;
+  const hasOwn = ownAmount !== undefined && ownAmount !== null && ownAmount !== '';
+  if (hasOwn) {
+    if (typeof ownAmount === 'string' && !/^\d+$/.test(ownAmount.trim())) throw badAmount('Своя сумма — целое число от ' + OWN_MIN + ' до ' + OWN_MAX + ' ₽');
+    const n = Number(ownAmount);
+    if (!Number.isFinite(n) || Math.floor(n) !== n || n < OWN_MIN || n > OWN_MAX) {
+      throw badAmount('Своя сумма — целое число от ' + OWN_MIN + ' до ' + OWN_MAX + ' ₽');
+    }
+    // Своя сумма = мышки 1:1, без подарка; подарки только у пакетов.
+    pack = { id: 'own', mice: n, rub: n, gift: 0, note: '' };
+  } else {
+    pack = PACKS.filter(function (p) { return p.id === Number(packId); })[0];
+    if (!pack) throw badAmount('Неизвестный набор мышек');
+  }
   const orderId = 'tp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
   const desc = 'Услуги генерации контента: баланс ' + (pack.mice + pack.gift) + ' мышек — Ёшкин кот';
   const init = await tb.init({
@@ -111,12 +132,15 @@ export default async function handler(req, res) {
   if (b.action === 'topup') {
     if (!payAllowed()) return res.status(503).json({ error: 'Приём платежей ещё не включён. Деньги не спишутся.', paymentsLive: false });
     if (b.accept !== true || b.pd !== true) return res.status(403).json({ error: 'Перед оплатой отметь обе галочки: оферта с правилами платежей и согласие на обработку данных', needAccept: true });
-    if (!u.consentAt) { u.consentAt = Date.now(); write('users.json', U); }
+    // Согласие фиксируется при каждом пополнении (решение владельца 22.12).
+    u.consentAt = Date.now();
+    write('users.json', U);
     if (!tb.configured()) return res.status(500).json({ error: 'Терминал Т-Банка не настроен на сервере' });
     try {
-      const out = await startTopup(me.email, b.pack);
+      const out = await startTopup(me.email, b.pack, b.amount);
       return res.json(out);
     } catch (e) {
+      if (e && e.code === 'BAD_AMOUNT') return res.status(400).json({ error: e.message || 'Неверная сумма' });
       return res.status(502).json({ error: 'Банк не создал платёж: ' + (e.message || e) });
     }
   }
