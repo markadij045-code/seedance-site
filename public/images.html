@@ -522,8 +522,8 @@ function measureRatio(url){
     im.src=url;
   });
 }
-function showToast(msg){
-  toastEl.innerHTML=msg+' · <a href="/help.html">поддержка</a>';
+function showToast(msg,link){
+  toastEl.innerHTML=msg+' · '+(link||'<a href="/help.html">поддержка</a>');
   toastEl.style.display='block';
   setTimeout(function(){ toastEl.style.display='none'; },9000);
 }
@@ -1188,10 +1188,10 @@ function showApprove(p){
   document.getElementById('approveCard').classList.add('open');
 }
 function hideApprove(){ document.getElementById('approveCard').classList.remove('open'); }
-document.getElementById('apOk').addEventListener('click',function(){ hideApprove(); doPay(pendingPrompt); });
+document.getElementById('apOk').addEventListener('click',function(){ hideApprove(); doGenerate(pendingPrompt); });
 document.getElementById('apAlways').addEventListener('click',function(){
   alwaysApprove=true; try{ localStorage.setItem('yk_always_approve','1'); }catch(e){}
-  hideApprove(); doPay(pendingPrompt);
+  hideApprove(); doGenerate(pendingPrompt);
 });
 document.getElementById('apNo').addEventListener('click',function(){ hideApprove(); pendingPrompt=null; sendBtn.disabled=false; });
 
@@ -1205,28 +1205,20 @@ function sendClick(){
   if(!requireAuth()) return;
   var p=promptText();
   if(!p){ alert(editId?'Опиши, что изменить в картинке':'Опиши картинку словами'); return; }
-  var pend=pendingGet();
-  if(pend&&pend.paymentId&&!paymentUsed){ startGeneration(pend.paymentId); return; }
-  if(alwaysApprove&&consentOk()){ doPay(p); return; }
+  if(alwaysApprove&&consentOk()){ doGenerate(p); return; }
   showApprove(p);
 }
-function doPay(p){
+function doGenerate(p){
   if(!p) return;
   if(!consentOk()){ sendBtn.disabled=false; return; }
   sendBtn.disabled=true;
-  fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'text2image',model:modelKey,count:count,aspect:aspect,accept:true,pd:true})})
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      if(data.error) throw new Error(data.error);
-      pendingSet({paymentId:data.paymentId,orderId:data.orderId,mode:editId?'edit':'new',refId:editId||srcId||null,prompt:p,model:modelKey,count:count,aspect:aspect,resolution:resolution,thinking:thinking,textMode:textMode});
-      saveDraft();
-      window.location.href=data.confirmationUrl;
-    })
-    .catch(function(e){ sendBtn.disabled=false; showToast(e.message); });
+  pendingSet({mode:editId?'edit':'new',refId:editId||srcId||null,prompt:p,model:modelKey,count:count,aspect:aspect,resolution:resolution,thinking:thinking,textMode:textMode,requestId:'img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
+  saveDraft();
+  startGeneration();
 }
 sendBtn.addEventListener('click',sendClick);
 
-function startGeneration(pid){
+function startGeneration(){
   var pend=pendingGet();
   if(!pend){ sendBtn.disabled=false; return; }
   paymentUsed=true;
@@ -1242,22 +1234,28 @@ function startGeneration(pid){
   var el=tapeGrid.querySelector('[data-id="'+genId+'"]');
   if(el) el.scrollIntoView({block:'center'});
   var payload={
-    service:'text2image',paymentId:pid,
+    service:'text2image', token:token, requestId:pend.requestId||('img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),
     prompt:buildPrompt(pend.prompt),
     model:pend.model,count:pend.count,aspect:pend.aspect,
     resolution:pend.resolution||resolution,thinking:pend.thinking||thinking
   };
+  var headers={'Content-Type':'application/json'};
+  if(token) headers.Authorization='Bearer '+token;
   var refPromise=refUrl?(refUrl.indexOf('/api/')===0?fetchAsDataUrl(refUrl):Promise.resolve(refUrl)):Promise.resolve(null);
   refPromise.then(function(refB64){
     setProg(genId,25);
     if(refB64) payload.refImage=refB64;
     setProg(genId,40);
-    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    return fetch('/api/generate',{method:'POST',headers:headers,body:JSON.stringify(payload)});
   })
     .then(function(r){ return r.json(); })
     .then(function(d){
       setProg(genId,70);
-      if(d.error) throw new Error(d.error);
+      if(d.error){
+        var err=new Error(d.error);
+        err.needTopup=!!d.needTopup; err.needLogin=!!d.needLogin;
+        throw err;
+      }
       var urls=[];
       if(d.image) urls=[d.image]; else if(d.images) urls=d.images;
       if(!urls.length) throw new Error('Модель не вернула картинки');
@@ -1283,29 +1281,12 @@ function startGeneration(pid){
       var gt=find(genId);
       if(gt){ tape.splice(tape.indexOf(gt),1); saveTape(); renderTape(); }
       delete genProg[genId];
-      paymentUsed=false; sendBtn.disabled=false;
-      showToast(e.message);
+      pendingClear(); paymentUsed=false; sendBtn.disabled=false;
+      if(e&&e.needTopup) showToast(escAttr(e.message), '<a href="/topup.html">Пополнить баланс</a>');
+      else if(e&&e.needLogin) showToast(escAttr(e.message), '<a href="/account.html?return='+encodeURIComponent('/images.html')+'">Войти в кабинет</a>');
+      else showToast(e.message);
     });
 }
-
-(function initPaymentReturn(){
-  var q=new URLSearchParams(window.location.search);
-  if(q.get('payfail')==='1'){ pendingClear(); showToast('Оплата не завершена, черновик сохранён.'); return; }
-  var order=q.get('order');
-  var pid=q.get('paymentId')||order;
-  if(!pid) return;
-  activePaymentId=pid;
-  var pend=pendingGet();
-  var match=pend&&(pend.paymentId===pid||pend.paymentId===order||pend.orderId===order||pend.orderId===pid);
-  if(!match){ pendingClear(); return; }
-  fetch('/api/check-payment?paymentId='+encodeURIComponent(pid)+(order?'&order='+encodeURIComponent(order):''))
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      if(data.paid){ startGeneration(pid); }
-      else{ pendingClear(); showToast('Оплата не завершена, черновик сохранён.'); }
-    })
-    .catch(function(){ pendingClear(); showToast('Не удалось проверить оплату'); });
-})();
 
 /* --- горячие клавиши --- */
 document.addEventListener('keydown',function(e){
