@@ -1,57 +1,70 @@
-import { readLedger, writeLedger, getBalance, estimateCost } from '../lib/ledger.js';
-import { refundFull } from '../lib/refund.js';
-import * as tb from "../lib/tbank.js";
+import crypto from 'node:crypto';
+import { getBalance, estimateCost } from '../lib/ledger.js';
 import { videoPrice, legacyVideoPrice, imagePrice, normImageCount } from '../lib/pricing.js';
+import { spendMice, refundMice, attachSpendTask, findSpendByRequest } from '../lib/mice.js';
 
-function findRecInLedger(led, id) {
-  if (!id || !led || !led.payments) return null;
-  if (led.payments[id]) return led.payments[id];
-  const keys = Object.keys(led.payments);
-  for (const k of keys) {
-    const r = led.payments[k];
-    if (r && (String(r.paymentId) === String(id) || String(r.orderId) === String(id))) return r;
-  }
-  return null;
+function tokenOf(req, body) {
+  const h = req.headers.authorization || '';
+  if (h.startsWith('Bearer ')) return h.slice(7);
+  return typeof body.token === 'string' ? body.token : '';
+}
+function sessionHash(tok) {
+  return crypto.createHash('sha256').update(String(tok)).digest('hex').slice(0, 32);
 }
 
-async function verifyBankPayment(paymentId, minRub) {
-  try {
-    const led = await readLedger();
-    const rec = findRecInLedger(led, paymentId);
-    if (rec && rec.kind === 'topup') return { ok: false, error: "Этот платёж пополнил кошелёк — им нельзя оплатить генерацию" };
-    if (rec && rec.usedAt) return { ok: false, error: "Этот платёж уже использован для другой генерации" };
-    if (rec && rec.paid) {
-      const amt = rec.amountRub || 0;
-      if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
-      return { ok: true, amount: amt, rec: rec };
+// Защита от двойного списания при повторном запросе с тем же requestId в этом процессе.
+const inflight = new Map();
+
+// Сбой после списания мышек: возврат ровно один раз на запрос (refundMice сам идемпотентен).
+function failAfterSpend(res, spendId, isAdmin) {
+  let refunded = false;
+  return async function fail(status, msg) {
+    if (!isAdmin && spendId && !refunded) {
+      refunded = true;
+      try {
+        const r = await refundMice(spendId, msg);
+        if (r && r.ok && !r.already) msg += ' Мышки возвращены на баланс.';
+        else if (r && r.ok && r.already) msg += ' Мышки уже возвращены ранее.';
+        else msg += ' Мышки не удалось вернуть автоматически — напиши в поддержку, вернём вручную.';
+      } catch (e) {
+        msg += ' Мышки не удалось вернуть автоматически — напиши в поддержку, вернём вручную.';
+      }
     }
-    if (/^(dev|syn)/i.test(String(paymentId)) && tb.isTest()) return { ok: true, amount: minRub || 0, rec: rec };
-    const bankId = rec && rec.paymentId ? String(rec.paymentId) : paymentId;
-    const st = await tb.getState(bankId);
-    const ok = st.Success === true && (st.Status === "CONFIRMED" || st.Status === "AUTHORIZED");
-    if (!ok) return { ok: false };
-    const amt = Number(st.Amount || 0) / 100;
-    if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
-    return { ok: true, amount: amt, rec: rec };
-  } catch (e) { return { ok: false, error: "Не удалось проверить платёж" }; }
+    return res.status(status).json({ error: msg });
+  };
 }
 
-
-// Сбой после оплаты: автоматически возвращаем деньги на карту (оферта, раздел 7).
-async function failPaid(res, status, msg, paymentId, isAdmin) {
-  if (!isAdmin && paymentId) {
-    let realId = paymentId;
-    try {
-      const led = await readLedger();
-      const rec = findRecInLedger(led, paymentId);
-      if (rec && rec.paymentId) realId = String(rec.paymentId);
-    } catch (e) {}
-    const r = await refundFull(realId, msg);
-    if (r && r.ok) msg += ' Оплата возвращена автоматически на карту.';
-    else if (r && r.error === 'возврат уже выполнен') msg += ' Оплата уже возвращена ранее.';
-    else msg += ' Оплата сохранена: напиши в поддержку, вернём вручную.';
+// Повторный запрос с тем же requestId: отдаём кэш taskId из записи списания
+// или просим подождать, чтобы не списать мышки второй раз.
+async function checkRepeat(res, tok, requestId) {
+  if (!requestId) return { key: null };
+  const prev = await findSpendByRequest(tok, requestId);
+  if (prev && !prev.refunded) {
+    if (prev.taskId) {
+      res.json({ taskId: prev.taskId, provider: prev.provider || 'cometapi', upscale: !!prev.upscale, cached: true });
+      return { done: true };
+    }
+    res.status(409).json({ error: 'Этот запрос уже выполняется или выполнен — не отправляй его повторно' });
+    return { done: true };
   }
-  return res.status(status).json({ error: msg });
+  const key = sessionHash(tok).slice(0, 16) + ':' + requestId;
+  if (inflight.has(key)) {
+    res.status(409).json({ error: 'Генерация уже запущена — дождись ответа' });
+    return { done: true };
+  }
+  inflight.set(key, Date.now());
+  return { key: key };
+}
+
+function spendError(res, sp) {
+  const status = sp.needLogin ? 401 : (sp.needTopup ? 402 : 400);
+  return res.status(status).json({
+    error: sp.error,
+    needLogin: !!sp.needLogin,
+    needTopup: !!sp.needTopup,
+    balance: sp.balance,
+    need: sp.need
+  });
 }
 
 // === МАППИНГ ВИДЕО-МОДЕЛЕЙ ===
@@ -107,6 +120,8 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
   const isAdmin = !!process.env.ADMIN_SECRET && body.adminPassword === process.env.ADMIN_SECRET;
+  const tok = tokenOf(req, body);
+  const requestId = (typeof body.requestId === 'string' && body.requestId.trim()) ? body.requestId.trim().slice(0, 80) : '';
 
   let service = body.service || 'text2video';
   if (service === 'text30') service = 'text2video';
@@ -120,8 +135,9 @@ export default async function handler(req, res) {
 
     const modelKey = body.model || 'nano-banana-2';
     const aspect = IMAGE_ASPECTS[body.aspect] || '1:1';
+    if (!GEMINI_IMAGE_MODELS[modelKey]) return res.status(400).json({ error: 'Неизвестная модель картинки' });
     const imgPr = imagePrice(modelKey, normImageCount(body.count));
-    if (!imgPr || !GEMINI_IMAGE_MODELS[modelKey]) return res.status(400).json({ error: 'Неизвестная модель картинки' });
+    if (!imgPr) return res.status(400).json({ error: 'Неизвестная модель картинки' });
     const count = imgPr.count;
     const expectedPrice = imgPr.amount;
 
@@ -130,6 +146,7 @@ export default async function handler(req, res) {
       let b64 = body.refImage, mime = 'image/jpeg';
       if (b64.startsWith('data:')) {
         const comma = b64.indexOf(',');
+        if (comma === -1) return res.status(400).json({ error: 'Не удалось прочитать картинку' });
         const header = b64.slice(0, comma);
         b64 = b64.slice(comma + 1);
         if (header.indexOf('image/png') !== -1) mime = 'image/png';
@@ -141,67 +158,82 @@ export default async function handler(req, res) {
       ref = { mime, buffer: buf };
     }
 
-    // Оплата проверяется после валидации запроса, чтобы 400 не сжигал оплату.
-    const paymentId = body.paymentId;
-    if (!isAdmin) {
-      if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
-      const vp = await verifyBankPayment(paymentId, expectedPrice);
-      if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
-      const led = await readLedger();
-      const rec = findRecInLedger(led, paymentId);
-      if (rec && !rec.usedAt) { rec.usedAt = Date.now(); await writeLedger(led); }
+    // Материалы (референсы, маска, конфиг) собираем ДО списания мышек.
+    const XMODE={create:'',edit:'Измени приложенное изображение по описанию, остальное сохрани без изменений. ',style:'Первое изображение — источник стиля, второе — содержание. Перенеси стиль первого на второе, сохранив композицию второго. ',inpaint:'Приложены фото и маска: белое на маске = область правки, чёрное — не трогать. Измени только белую область по описанию. ',outpaint:'Расширь сцену за пределы исходного кадра: серые поля дорисуй естественно в том же стиле и освещении, исходную часть не меняй. ',upscale:'Повтори это изображение в максимальном качестве и детализации, композицию не меняй. ',nobg:'Удали фон: оставь только главный объект на чисто белом фоне, без теней и артефактов. '};
+    const xMode = XMODE[body.mode] !== undefined ? body.mode : 'create';
+    const xRefs = [];
+    if (Array.isArray(body.refs)) {
+      for (const xr of body.refs.slice(0, 5)) {
+        try { const rr = await resolveMedia(xr, 'image'); if (rr) xRefs.push(rr); } catch (e) {}
+      }
     }
+    let xMask = null;
+    if (body.mask) {
+      try { xMask = await resolveMedia(body.mask, 'image'); } catch (e) {}
+    }
+    const IMG_CFG = { aspectRatio: aspect };
+    if (['nano-banana-2', 'nano-banana-2.1', 'nano-banana-3'].indexOf(modelKey) !== -1 && ['1K', '2K', '4K'].indexOf(body.resolution) !== -1) IMG_CFG.imageSize = body.resolution;
+    const baseParts = [{ text: prompt }];
+    if (ref) baseParts.push({ inlineData: { mimeType: ref.mime, data: ref.buffer.toString('base64') } });
+    xRefs.forEach(function (rr) { baseParts.push({ inlineData: { mimeType: rr.mime, data: rr.buffer.toString('base64') } }); });
+    if (xMask && xMode === 'inpaint') baseParts.push({ inlineData: { mimeType: xMask.mime, data: xMask.buffer.toString('base64') } });
+    if (baseParts[0] && baseParts[0].text) baseParts[0].text = (XMODE[xMode] || '') + baseParts[0].text;
 
+    // Ресурсы проверяем до списания, чтобы не гонять возврат.
     const bal = await getBalance();
     if (bal !== null && bal < 0.06 * count) {
-      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
+      return res.status(503).json({ error: 'Сервис временно недоступен: недостаточно ресурсов генерации' });
     }
 
-    try {
-      if (GEMINI_IMAGE_MODELS[modelKey]) {
-        const modelId = GEMINI_IMAGE_MODELS[modelKey];
-        const XMODE={create:'',edit:'Измени приложенное изображение по описанию, остальное сохрани без изменений. ',style:'Первое изображение — источник стиля, второе — содержание. Перенеси стиль первого на второе, сохранив композицию второго. ',inpaint:'Приложены фото и маска: белое на маске = область правки, чёрное = не трогать. Измени только белую область по описанию. ',outpaint:'Расширь сцену за пределы исходного кадра: серые поля дорисуй естественно в том же стиле и освещении, исходную часть не меняй. ',upscale:'Повтори это изображение в максимальном качестве и детализации, композицию не меняй. ',nobg:'Удали фон: оставь только главный объект на чисто белом фоне, без теней и артефактов. '};
-        const xMode = XMODE[body.mode]!==undefined ? body.mode : 'create';
-        const xRefs=[]; if(Array.isArray(body.refs)){ for(const xr of body.refs.slice(0,5)){ try{ const rr=await resolveMedia(xr,'image'); if(rr) xRefs.push(rr); }catch(e){} } }
-        let xMask=null; if(body.mask){ try{ xMask=await resolveMedia(body.mask,'image'); }catch(e){} }
-        const IMG_CFG={aspectRatio:aspect}; if(['nano-banana-2','nano-banana-2.1','nano-banana-3'].indexOf(modelKey)!==-1 && ['1K','2K','4K'].indexOf(body.resolution)!==-1) IMG_CFG.imageSize=body.resolution;
-        const baseParts = [{ text: prompt }];
-        if (ref) baseParts.push({ inlineData: { mimeType: ref.mime, data: ref.buffer.toString('base64') } });
-        xRefs.forEach(function(rr){ baseParts.push({ inlineData: { mimeType: rr.mime, data: rr.buffer.toString('base64') } }); });
-        if(xMask && xMode==='inpaint') baseParts.push({ inlineData: { mimeType: xMask.mime, data: xMask.buffer.toString('base64') } });
-        if(baseParts[0] && baseParts[0].text) baseParts[0].text = (XMODE[xMode]||'') + baseParts[0].text;
-
-        const runOne = async () => {
-          const r = await fetch('https://api.cometapi.com/v1beta/models/' + modelId + ':generateContent', {
-            method: 'POST',
-            headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: baseParts }],
-              generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: IMG_CFG }
-            })
-          });
-          const data = await r.json();
-          if (!r.ok) throw new Error((data && data.error && data.error.message) || 'модель отказала');
-          const op = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-          let fi = null;
-          if (op) {
-            for (let i = op.length - 1; i >= 0; i--) {
-              if (op[i].thought) continue;
-              if (op[i].inlineData && op[i].inlineData.data) { fi = op[i].inlineData; break; }
-            }
-          }
-          if (!fi) throw new Error('модель не вернула картинку, попробуй другой промпт');
-          return { data: fi.data, mime: fi.mimeType || 'image/png' };
-        };
-
-        const results = await Promise.all(Array.from({ length: count }, runOne));
-        if (count === 1) return res.json({ image: results[0].data, mime: results[0].mime, model: modelKey });
-        return res.json({ images: results.map(x => x.data), mime: results[0].mime, model: modelKey });
+    let spendId = null;
+    let inflightKey = null;
+    if (!isAdmin) {
+      const rep = await checkRepeat(res, tok, requestId);
+      if (rep.done) return;
+      inflightKey = rep.key;
+      const sp = await spendMice(tok, expectedPrice, 'картинка: ' + modelKey + ' ×' + count, {
+        sessionId: sessionHash(tok), requestId: requestId, service: 'text2image'
+      });
+      if (!sp.ok) {
+        if (inflightKey) inflight.delete(inflightKey);
+        return spendError(res, sp);
       }
+      spendId = sp.spendId;
+    }
 
-      return failPaid(res, 400, 'Неизвестная модель картинки', paymentId, isAdmin);
+    const fail = failAfterSpend(res, spendId, isAdmin);
+    try {
+      const modelId = GEMINI_IMAGE_MODELS[modelKey];
+      const runOne = async () => {
+        const r = await fetch('https://api.cometapi.com/v1beta/models/' + modelId + ':generateContent', {
+          method: 'POST',
+          headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: baseParts }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: IMG_CFG }
+          })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error((data && data.error && data.error.message) || 'модель отказала');
+        const op = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+        let fi = null;
+        if (op) {
+          for (let i = op.length - 1; i >= 0; i--) {
+            if (op[i].thought) continue;
+            if (op[i].inlineData && op[i].inlineData.data) { fi = op[i].inlineData; break; }
+          }
+        }
+        if (!fi) throw new Error('модель не вернула картинку, попробуй другой промпт');
+        return { data: fi.data, mime: fi.mimeType || 'image/png' };
+      };
+
+      const results = await Promise.all(Array.from({ length: count }, runOne));
+      if (count === 1) return res.json({ image: results[0].data, mime: results[0].mime, model: modelKey });
+      return res.json({ images: results.map(x => x.data), mime: results[0].mime, model: modelKey });
     } catch (e) {
-      return failPaid(res, 502, 'Не удалось связаться с моделью: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
+      return fail(502, 'Не удалось связаться с моделью: ' + (e && e.message ? e.message : 'ошибка'));
+    } finally {
+      if (inflightKey) inflight.delete(inflightKey);
     }
   }
 
@@ -257,7 +289,7 @@ export default async function handler(req, res) {
   const size = (SIZE_BY_QUALITY[quality] && SIZE_BY_QUALITY[quality][aspect]) || SIZE_BY_QUALITY[quality]['16:9'];
   const model = process.env.SEEDANCE_MODEL || 'seedance-2-5';
 
-  // Валидация запроса — ДО проверки оплаты, чтобы 400 не сжигал платёж.
+  // Валидация запроса и материалов — ДО списания мышек.
   if (service === 'text2video' && !prompt) {
     return res.status(400).json({ error: 'Нужен промпт' });
   }
@@ -303,41 +335,33 @@ export default async function handler(req, res) {
     if (refAud.error) return res.status(400).json({ error: 'Звук-референс: ' + refAud.error });
   }
 
-  let paidAmount = null;
-  const paymentId = body.paymentId;
-
-  const ledger = await readLedger();
-  if (!ledger.payments) ledger.payments = {};
-  const rec = paymentId ? findRecInLedger(ledger, paymentId) : null;
-
-  if (!isAdmin && paymentId) {
-    const TASK_SERVICES = { text2video: true, animate: true };
-    if (TASK_SERVICES[service] && rec && rec.taskId) {
-      return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
-    }
-    if ((service === 'toon' || service === 'cartoon') && rec && (rec.toonCalls || 0) >= 3) {
-      return res.status(403).json({ error: 'Лимит попыток создания арта для этой оплаты исчерпан — напиши в поддержку, поможем' });
-    }
-  }
-
+  // Ресурсы проверяем ДО списания мышек.
   if (!isAdmin) {
-    if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
-    const vp = await verifyBankPayment(paymentId, expectedPrice);
-    if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
-    paidAmount = vp.amount;
-    if (service === 'text2video' && rec && !rec.usedAt) {
-      rec.usedAt = Date.now();
-      await writeLedger(ledger);
-    }
-  }
-
-  if (!isAdmin && paymentId) {
     const est = estimateCost(service, seconds, quality);
     const bal = await getBalance();
     if (bal !== null && bal < est * 1.15) {
-      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
+      return res.status(503).json({ error: 'Сервис временно недоступен: недостаточно ресурсов генерации' });
     }
   }
+
+  let spendId = null;
+  let inflightKey = null;
+  if (!isAdmin) {
+    const rep = await checkRepeat(res, tok, requestId);
+    if (rep.done) return;
+    inflightKey = rep.key;
+    const reason = 'видео: ' + service + ', ' + selectedModel.name + ', ' + seconds + ' с, ' + quality;
+    const sp = await spendMice(tok, expectedPrice, reason, {
+      sessionId: sessionHash(tok), requestId: requestId, service: service
+    });
+    if (!sp.ok) {
+      if (inflightKey) inflight.delete(inflightKey);
+      return spendError(res, sp);
+    }
+    spendId = sp.spendId;
+  }
+
+  const fail = failAfterSpend(res, spendId, isAdmin);
 
   async function enhancePromptText(text, nImages, hasVideo, hasAudio) {
     const hasCyrillic = /[а-яА-ЯёЁ]/.test(text);
@@ -408,13 +432,6 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
 
   try {
     if (service === 'toon' || service === 'cartoon') {
-      if (!isAdmin && paymentId) {
-        const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
-        r2.toonCalls = (r2.toonCalls || 0) + 1;
-        r2.service = service;
-        if (paidAmount !== null) r2.amount = paidAmount;
-        await writeLedger(ledger);
-      }
       const userScene = String(body.prompt || '').trim();
       const stylePrompt = 'Transform this photo into a 3D animated movie character in Pixar style. Keep the person recognizable but clearly cartoonish. Bright friendly colors, clean simple background.' + (userScene ? ' Scene and action: ' + userScene : '');
       const geminiAspect = (['1:1', '16:9', '9:16', '4:3', '3:4', '21:9'].indexOf(aspect) !== -1) ? aspect : '1:1';
@@ -427,7 +444,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
         })
       });
       const data = await r.json();
-      if (!r.ok) return failPaid(res, 502, 'Не удалось создать арт, попробуйте ещё раз', paymentId, isAdmin);
+      if (!r.ok) return fail(502, 'Не удалось создать арт, попробуйте ещё раз');
       const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
       let finalImage = null;
       if (parts) {
@@ -436,7 +453,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
           if (parts[i].inlineData && parts[i].inlineData.data) { finalImage = parts[i].inlineData; break; }
         }
       }
-      if (!finalImage) return failPaid(res, 502, 'Не удалось создать арт, попробуйте ещё раз', paymentId, isAdmin);
+      if (!finalImage) return fail(502, 'Не удалось создать арт, попробуйте ещё раз');
       return res.json({ image: finalImage.data, mime: finalImage.mimeType || 'image/png' });
     }
 
@@ -444,7 +461,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
     // inputs — только непустые массивы (доки: min 1); operation reference — только когда референсы есть.
     if (selectedModel.provider === 'ranvik' && (service === 'text2video' || service === 'animate')) {
       const rk = process.env.RANVIK_KEY;
-      if (!rk) return failPaid(res, 500, 'Не настроен ключ RANVIK_KEY для HappyWan', paymentId, isAdmin);
+      if (!rk) return fail(500, 'Не настроен ключ RANVIK_KEY для HappyWan');
       const ts = Date.now();
       const pair = (RANVIK_SIZE_BY_QUALITY[quality] && RANVIK_SIZE_BY_QUALITY[quality][aspect]) || RANVIK_SIZE_BY_QUALITY[quality]['16:9'];
       const wh = pair.split('x');
@@ -457,7 +474,7 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
         if (refVid) refVideos.push(await shelfPut(refVid.buffer, refVid.mime, 'hw-vid-' + ts + '.mp4'));
         if (refAud) refAudios.push(await shelfPut(refAud.buffer, refAud.mime, 'hw-aud-' + ts + '.mp3'));
       } catch (e) {
-        return failPaid(res, 502, 'Не удалось подготовить референсы: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
+        return fail(502, 'Не удалось подготовить референсы: ' + (e && e.message ? e.message : 'ошибка'));
       }
       const enhanced = await enhancePromptText(prompt || 'The scene comes alive: natural smooth motion, gentle camera movement', imagesIn.length, !!refVid, !!refAud);
       const inputs = {};
@@ -489,21 +506,14 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       const rd = await rr.json().catch(function () { return null; });
       if (!rr.ok || !rd || !rd.id) {
         const em = (rd && rd.error && (rd.error.message || rd.error)) || ('HTTP ' + rr.status);
-        return failPaid(res, 502, 'HappyWan не создал видео: ' + em, paymentId, isAdmin);
+        return fail(502, 'HappyWan не создал видео: ' + em);
       }
-      if (!isAdmin && paymentId) {
-        const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
-        r2.taskId = String(rd.id);
-        r2.service = service;
-        r2.provider = 'ranvik';
-        r2.seconds = seconds;
-        r2.quality = quality;
-        r2.model = modelKey;
-        r2.enhancePrompt = enhancePrompt;
-        if (paidAmount !== null) r2.amount = paidAmount;
-        r2.upscale = false;
-        r2.createdAt = Date.now();
-        await writeLedger(ledger);
+      if (spendId) {
+        const att = await attachSpendTask(spendId, String(rd.id), {
+          sessionId: sessionHash(tok), provider: 'ranvik', service: service,
+          seconds: seconds, quality: quality, model: modelKey, upscale: false, requestId: requestId
+        });
+        if (!att || !att.ok) return fail(500, 'Не удалось сохранить задачу — попробуйте ещё раз');
       }
       return res.json({ taskId: String(rd.id), provider: 'ranvik', upscale: false });
     }
@@ -540,28 +550,23 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       body: form
     });
     const data = await r.json();
-    if (!r.ok) return failPaid(res, 502, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
+    if (!r.ok) return fail(502, 'Не удалось создать видео, попробуйте ещё раз');
     const taskId = data.id || data.task_id;
-    if (!taskId) return failPaid(res, 502, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
+    if (!taskId) return fail(502, 'Не удалось создать видео, попробуйте ещё раз');
 
-    if (!isAdmin && paymentId) {
-      const r2 = ledger.payments[paymentId] || (ledger.payments[paymentId] = {});
-      r2.taskId = taskId;
-      r2.service = service;
-      r2.seconds = seconds;
-      r2.quality = quality;
-      r2.model = modelKey;
-      r2.enhancePrompt = enhancePrompt;
-      r2.provider = 'cometapi';
-      if (paidAmount !== null) r2.amount = paidAmount;
-      r2.upscale = quality === '1080p';
-      r2.createdAt = Date.now();
-      await writeLedger(ledger);
+    if (spendId) {
+      const att = await attachSpendTask(spendId, taskId, {
+        sessionId: sessionHash(tok), provider: 'cometapi', service: service,
+        seconds: seconds, quality: quality, model: modelKey, upscale: quality === '1080p', requestId: requestId
+      });
+      if (!att || !att.ok) return fail(500, 'Не удалось сохранить задачу — попробуйте ещё раз');
     }
 
     return res.json({ taskId: taskId, provider: 'cometapi', upscale: quality === '1080p' });
   } catch (e) {
-    return failPaid(res, 500, 'Не удалось создать видео, попробуйте ещё раз', paymentId, isAdmin);
+    return fail(500, 'Не удалось создать видео, попробуйте ещё раз');
+  } finally {
+    if (inflightKey) inflight.delete(inflightKey);
   }
 }
 
