@@ -232,7 +232,8 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--lime);outlin
         <button class="pchip mode" id="pcModel" type="button">🤖 Claude Sonnet 5.5 ⌄</button>
         <button class="pchip" id="pcNew" type="button">🧹 Новый</button>
         <div class="barRight">
-          <div class="priceBox" title="Цена включится в день запуска"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
+          <span id="balVal" title="Баланс мышек" style="font:500 .76rem 'Inter';color:var(--muted);white-space:nowrap">🐭 —</span>
+          <div class="priceBox" title="Цена ответа в мышках"><span class="coin"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></span><span id="priceVal">6</span></div>
           <button class="sendbtn" id="sendBtn" type="button" title="Отправить">↑</button>
         </div>
       </div>
@@ -493,6 +494,7 @@ function send(){
   saveDialogs();renderList();renderThread();pushTyping();saveDraft();
   var reqBody={model:curModel,messages:apiMessages(d)};
   if(adminPw())reqBody.adminPassword=adminPw();
+  if(token)reqBody.token=token;
   fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reqBody)})
     .then(function(r){return r.json();})
     .then(function(res){
@@ -507,7 +509,7 @@ function send(){
       popTyping();
       showToast('Модель не ответила: '+e.message);
     })
-    .then(function(){busy=false;sendBtn.disabled=false;});
+    .then(function(){busy=false;sendBtn.disabled=false;loadBal();});
 }
 
 $('dlgSearch').addEventListener('input',function(){tapeQuery=this.value.trim().toLowerCase();renderList();});
@@ -516,6 +518,19 @@ $('dlgFilter').querySelectorAll('[data-f]').forEach(function(b){
 });
 
 function syncUserMenu(){$('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';$('rmOut').style.display=token?'flex':'none';}
+function loadBal(){
+  if(!token)return;
+  fetch('/api/wallet',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'balance',token:token})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(typeof d.mice==='number'){
+        $('balVal').textContent='🐭 '+d.mice;
+        var sb=document.querySelector('.shop-bal');
+        if(sb)sb.innerHTML='В кошельке: <b>'+d.mice+' 🐭</b>';
+      }
+    }).catch(function(){});
+}
+loadBal();
 $('rbUser').onclick=function(){$('rmenu').classList.toggle('open');syncUserMenu();};
 $('rmenu').querySelectorAll('button').forEach(function(b){
   b.onclick=function(){

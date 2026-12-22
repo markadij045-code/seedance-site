@@ -44,6 +44,11 @@ label.chk a{color:var(--cyan)}
 .bal b{color:var(--lime);font-family:'Space Grotesk'}
 .bal a{color:var(--cyan)}
 .hint{color:var(--mut);font-size:.74rem;margin-top:10px}
+.own{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.own label{display:block;color:var(--steel);font-size:.82rem;margin-bottom:6px}
+.own input{width:100%;border:1px solid var(--line);background:var(--surf2);color:var(--paper);border-radius:12px;padding:11px 12px;font:600 .95rem 'Inter',sans-serif;outline:none}
+.own input:focus{border-color:var(--lime)}
+.own .hint{margin-top:6px}
 </style>
 </head>
 <body>
@@ -61,10 +66,15 @@ label.chk a{color:var(--cyan)}
   <div class="card">
     <div class="bal" id="bal">Баланс: …</div>
     <div class="packs" id="packs" style="margin-top:12px"></div>
+    <div class="own">
+      <label for="ownAmount">Своя сумма, ₽</label>
+      <input id="ownAmount" type="number" min="100" max="100000" step="1" inputmode="numeric" placeholder="от 100 до 100 000"/>
+      <div class="hint">Целое число от 100 до 100 000 ₽. Своя сумма меняется на мышки 1:1, без подарка — подарки только у пакетов.</div>
+    </div>
   </div>
   <div class="card">
-    <label class="chk"><input type="checkbox" id="cAccept"/><span>Принимаю <a href="/legal.html" target="_blank">оферту и правила платежей</a>: неиспользованные мышки возвращаются по заявлению за вычетом расходов, исчерпанный объём — нет.</span></label>
-    <label class="chk"><input type="checkbox" id="cPd"/><span>Даю <a href="/privacy.html" target="_blank">согласие на обработку персональных данных</a>.</span></label>
+    <label class="chk"><input type="checkbox" id="cAccept" autocomplete="off"/><span>Принимаю <a href="/legal.html" target="_blank">оферту и правила платежей</a>: неиспользованные мышки возвращаются по заявлению за вычетом расходов, исчерпанный объём — нет.</span></label>
+    <label class="chk"><input type="checkbox" id="cPd" autocomplete="off"/><span>Даю <a href="/privacy.html" target="_blank">согласие на обработку персональных данных</a>.</span></label>
     <button class="pay" id="bPay" disabled>Перейти к оплате на форме банка</button>
     <div class="hint">Чек придёт на почту аккаунта: услуги генерации контента, УСН «доходы», без НДС. Возврат при сбое генерации — автоматически на ту же карту.</div>
   </div>
@@ -89,14 +99,24 @@ var packs=[],sel=null,live=false,test=false,needLogin=false;
 var preselect=+(new URLSearchParams(location.search).get('pack')||0)||null;
 function msg(t,cls){var m=$('msg');m.className='msg '+cls;m.textContent=t;}
 function authHeaders(){var h={'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;return h;}
-function refreshBtn(){$('bPay').disabled=!(sel&&$('cAccept').checked&&$('cPd').checked);}
+function ownValid(){
+  var v=String($('ownAmount').value||'').trim();
+  if(!/^\d+$/.test(v))return false;
+  var n=+v;
+  return n>=100&&n<=100000;
+}
+function refreshBtn(){$('bPay').disabled=!((sel||ownValid())&&$('cAccept').checked&&$('cPd').checked);}
 $('cAccept').onchange=refreshBtn;$('cPd').onchange=refreshBtn;
+$('ownAmount').oninput=function(){ if(String($('ownAmount').value||'').trim()){ sel=null; markPacks(); } refreshBtn(); };
+function markPacks(){
+  $('packs').querySelectorAll('[data-p]').forEach(function(b){ b.classList.toggle('on',sel===+b.getAttribute('data-p')); });
+}
 function renderPacks(){
-  if(preselect&&packs.some(function(p){return p.id===preselect;}))sel=preselect;
+  if(!sel&&preselect&&!String($('ownAmount').value||'').trim()&&packs.some(function(p){return p.id===preselect;}))sel=preselect;
   $('packs').innerHTML=packs.map(function(p){
     return '<button class="pack'+(sel===p.id?' on':'')+'" data-p="'+p.id+'"><b>'+p.rub+' ₽</b><span>'+p.mice+' 🐭'+(p.gift?' <span class="gift">+'+p.gift+' в подарок</span>':'')+'</span><span>'+p.note+'</span></button>';
   }).join('');
-  $('packs').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){sel=+b.getAttribute('data-p');renderPacks();refreshBtn();};});
+  $('packs').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){sel=+b.getAttribute('data-p');$('ownAmount').value='';renderPacks();refreshBtn();};});
 }
 function loadBalance(){
   token=findToken()||token;
@@ -118,10 +138,15 @@ function loadBalance(){
 window.addEventListener('focus',function(){loadBalance();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)loadBalance();});
 $('bPay').onclick=function(){
-  if(!sel){msg('Выбери набор мышек','err');return;}
-  if(!token||needLogin){window.location.href='/account.html?return='+encodeURIComponent('/topup.html?pack='+sel);return;}
+  var own=String($('ownAmount').value||'').trim();
+  var useOwn=!sel;
+  if(!sel&&!ownValid()){msg('Укажи свою сумму: целое число от 100 до 100 000 ₽, или выбери пакет','err');return;}
+  if(!$('cAccept').checked||!$('cPd').checked){msg('Отметь обе галочки: оферта и согласие на обработку данных','err');return;}
+  if(!token||needLogin){window.location.href='/account.html?return='+encodeURIComponent('/topup.html'+(sel?'?pack='+sel:''));return;}
   $('bPay').disabled=true;msg('Создаём платёж в банке…','wait');
-  fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify({action:'topup',pack:sel,accept:true,pd:true,token:token})})
+  var payload={action:'topup',accept:true,pd:true,token:token};
+  if(useOwn)payload.amount=+own; else payload.pack=sel;
+  fetch('/api/wallet',{method:'POST',headers:authHeaders(),body:JSON.stringify(payload)})
     .then(function(r){return r.json();})
     .then(function(d){
       if(d.error){msg(d.error,'err');$('bPay').disabled=false;return;}
@@ -151,6 +176,8 @@ $('bPay').onclick=function(){
   },2000);
 })();
 loadBalance();
+// Галочки согласий требуются при каждом пополнении — сбрасываем их при возврате на страницу.
+window.addEventListener('pageshow',function(){$('cAccept').checked=false;$('cPd').checked=false;refreshBtn();});
 </script>
 </body>
 </html>

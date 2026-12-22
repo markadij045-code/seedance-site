@@ -1,5 +1,4 @@
-import { readLedger } from '../lib/ledger.js';
-import { refundFull } from '../lib/refund.js';
+import { refundMiceByTask } from '../lib/mice.js';
 
 export default async function handler(req, res) {
   const key = process.env.COMETAPI_KEY;
@@ -13,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Если задача провалилась у провайдера — возвращаем оплату по оферте.
+    // Если задача провалилась у провайдера — возвращаем мышки владельцу задачи (идемпотентно).
     let failed = false;
     try {
       const sr = await fetch('https://api.cometapi.com/v1/videos/' + taskId, {
@@ -29,24 +28,12 @@ export default async function handler(req, res) {
     }
 
     if (failed) {
-      let paymentId = null;
-      try {
-        const ledger = await readLedger();
-        const ps = (ledger && ledger.payments) || {};
-        for (const pid in ps) {
-          if (ps[pid] && ps[pid].taskId === taskId) { paymentId = pid; break; }
-        }
-      } catch (e) {
-      }
-      if (paymentId) {
-        const r = await refundFull(paymentId, 'Генерация видео не завершилась: возврат по оферте');
-        return res.status(502).json({
-          error: r && r.ok
-            ? 'Генерация не удалась. Оплата возвращена автоматически на карту.'
-            : 'Генерация не удалась. Оплата сохранена — напиши в поддержку, вернём вручную.'
-        });
-      }
-      return res.status(502).json({ error: 'Генерация не удалась. Напиши в поддержку.' });
+      const r = await refundMiceByTask(taskId, 'Генерация видео не завершилась: возврат мышек');
+      return res.status(502).json({
+        error: r && r.ok
+          ? (r.already ? 'Генерация не удалась. Мышки уже возвращены ранее.' : 'Генерация не удалась. Мышки возвращены на баланс.')
+          : 'Генерация не удалась. Напиши в поддержку.'
+      });
     }
 
     const r = await fetch('https://api.cometapi.com/v1/videos/' + taskId + '/content', {

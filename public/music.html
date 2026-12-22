@@ -158,7 +158,7 @@ audio{width:100%;margin:6px 0 2px;height:38px;color-scheme:dark}
     <label class="mu-toggle"><input type="checkbox" id="muInst"> Только музыка, без голоса</label>
   </div>
   <div class="mu-foot">
-    <span class="mu-price">30🐭 · за генерацию, в ней два трека</span>
+    <span class="mu-price">30🐭 · за генерацию, в ней два трека <span id="muBal" style="color:var(--muted);font-weight:400">· в кошельке: — 🐭</span></span>
     <button class="mu-go" id="muGo">Создать песню</button>
   </div>
   <div class="mu-note">Оплата в тестовом режиме не берётся. Готовые треки сохраняются в наше хранилище на 30 дней и играют даже после того, как ссылка провайдера умрёт.</div>
@@ -261,6 +261,7 @@ document.getElementById('muDur').oninput=function(){document.getElementById('muD
 document.getElementById('muSearch').oninput=function(){query=this.value.trim().toLowerCase();render()};
 document.getElementById('muGo').onclick=function(){
   var body={mode:mode,instrumental:document.getElementById('muInst').checked,style:document.getElementById('muStyle').value.trim()};
+  if(token)body.token=token;
   if(mode==='simple'){
     body.prompt=document.getElementById('muPrompt').value.trim();
     if(!body.prompt){toast('Напиши пару слов о будущей песне');return}
@@ -273,7 +274,7 @@ document.getElementById('muGo').onclick=function(){
   fetch('/api/music',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(function(r){return r.json()})
     .then(function(j){
-      btn.disabled=false;btn.textContent='Создать песню';
+      btn.disabled=false;btn.textContent='Создать песню';loadBal();
       if(j.error){toast(j.error);return}
       if(j.tracks&&j.tracks.length){
         var src0=mode==='simple'?body.prompt:(body.lyrics||body.style);
@@ -287,9 +288,17 @@ document.getElementById('muGo').onclick=function(){
       tape.unshift(it);muSave();render();startPoll(it);
       toast('Задача принята! Песня готовится минуту-две, карточка уже в стене.');
     })
-    .catch(function(e){btn.disabled=false;btn.textContent='Создать песню';toast('Не ушло: '+e.message)});
+    .catch(function(e){btn.disabled=false;btn.textContent='Создать песню';loadBal();toast('Не ушло: '+e.message)});
 };
 var token='';try{token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||'';}catch(e){}
+function loadBal(){
+  if(!token)return;
+  fetch('/api/wallet',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'balance',token:token})})
+    .then(function(r){return r.json()})
+    .then(function(d){if(typeof d.mice==='number'){var el=document.getElementById('muBal');if(el)el.textContent='· в кошельке: '+d.mice+' 🐭';}})
+    .catch(function(){});
+}
+loadBal();
 function syncUserMenu(){document.getElementById('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';document.getElementById('rmOut').style.display=token?'flex':'none';}
 document.getElementById('rbUser').onclick=function(){document.getElementById('rmenu').classList.toggle('open');syncUserMenu();};
 document.getElementById('rbToken').onclick=function(){toast('Лавка Кота Палыча откроется в день запуска 🐭');};

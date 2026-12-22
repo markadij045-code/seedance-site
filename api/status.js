@@ -1,3 +1,5 @@
+import { refundMiceByTask } from '../lib/mice.js';
+
 export default async function handler(req, res) {
   const taskId = req.query.taskId;
   if (!taskId) {
@@ -24,6 +26,7 @@ export default async function handler(req, res) {
         return res.json({ status: 'succeeded', videoUrl: url });
       }
       if (st === 'failed' || st === 'error' || st === 'canceled') {
+        await refundMiceByTask(taskId, 'Генерация видео не завершилась: возврат мышек');
         return res.json({ status: 'failed', error: (d.error && (d.error.message || d.error)) || 'генерация не удалась' });
       }
       return res.json({ status: 'processing' });
@@ -60,6 +63,7 @@ export default async function handler(req, res) {
     }
 
     if (st === 'failed' || st === 'error') {
+      await refundMiceByTask(taskId, 'Генерация видео не завершилась: возврат мышек');
       return res.json({ status: 'failed', error: data.error || data.last_error || 'генерация не удалась' });
     }
 
