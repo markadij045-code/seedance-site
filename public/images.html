@@ -357,10 +357,6 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
     <button type="button" id="apAlways">Всегда одобрять</button>
     <button type="button" id="apNo">Отклонить</button>
   </div>
-  <div id="imgConsent" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#8b937c">
-    <label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="accOffer"> <span>Принимаю <a href="/legal.html#offer" target="_blank" style="color:#A3E635">оферту</a> и правила платежей</span></label>
-    <label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="accPd"> <span>Даю согласие на <a href="/legal.html#policy" target="_blank" style="color:#A3E635">обработку персональных данных</a></span></label>
-  </div>
 </div>
 
 <div class="composer" id="composer">
@@ -1195,22 +1191,15 @@ document.getElementById('apAlways').addEventListener('click',function(){
 });
 document.getElementById('apNo').addEventListener('click',function(){ hideApprove(); pendingPrompt=null; sendBtn.disabled=false; });
 
-function consentOk(){
-  var a=document.getElementById('accOffer'), p=document.getElementById('accPd');
-  if(a&&a.checked&&p&&p.checked) return true;
-  showToast('Отметь обе галочки: оферта и согласие на обработку данных');
-  return false;
-}
 function sendClick(){
   if(!requireAuth()) return;
   var p=promptText();
   if(!p){ alert(editId?'Опиши, что изменить в картинке':'Опиши картинку словами'); return; }
-  if(alwaysApprove&&consentOk()){ doGenerate(p); return; }
+  if(alwaysApprove){ doGenerate(p); return; }
   showApprove(p);
 }
 function doGenerate(p){
   if(!p) return;
-  if(!consentOk()){ sendBtn.disabled=false; return; }
   sendBtn.disabled=true;
   pendingSet({mode:editId?'edit':'new',refId:editId||srcId||null,prompt:p,model:modelKey,count:count,aspect:aspect,resolution:resolution,thinking:thinking,textMode:textMode,requestId:'img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
   saveDraft();

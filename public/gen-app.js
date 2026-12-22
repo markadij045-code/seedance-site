@@ -33,12 +33,6 @@ var promptBox=document.getElementById('promptBox'), pop=document.getElementById(
 var refPrev=document.getElementById('refPrev'), refRow=document.getElementById('refRow');
 sendBtn.insertAdjacentHTML('beforeend','<span style="display:none">Оплатить</span>');
 var token=''; try{ token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||''; }catch(e){}
-var consentBox=document.createElement('div');
-consentBox.id='genConsent';
-consentBox.style.cssText='margin:8px 0 0;display:flex;flex-direction:column;gap:4px;font:400 .74rem Inter,sans-serif;color:#9ca3af';
-consentBox.innerHTML='<label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="accOffer"> <span>Принимаю <a href="/legal.html#offer" target="_blank" style="color:#A3E635">оферту</a> и правила платежей</span></label>'
- +'<label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="accPd"> <span>Даю согласие на <a href="/legal.html#policy" target="_blank" style="color:#A3E635">обработку персональных данных</a></span></label>';
-if(studio&&studio.parentNode) studio.parentNode.insertBefore(consentBox, studio.nextSibling);
 var popKind=null;
 var savedRange=null;
 
@@ -715,11 +709,6 @@ function payClick(){
   if(!requireAuth()) return;
   if(stage==='gen'||stage==='done') return;
   if(!promptText()){ alert('Опиши сцену словами в поле выше'); return; }
-  var accO=document.getElementById('accOffer'), accP=document.getElementById('accPd');
-  if(!(accO&&accO.checked)||!(accP&&accP.checked)){
-    setStatus('Отметь обе галочки: оферта и согласие на обработку данных');
-    return;
-  }
   sendBtn.disabled=true;
   setStatus('Создаём…');
   saveDraft();
