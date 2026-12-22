@@ -26,7 +26,7 @@ var quality='480p';
 var seconds=5;
 var refs=[];
 var refVideo=null, refAudio=null;
-var restoring=false, stage='setup', paidSeen=false, activePaymentId=null;
+var restoring=false, stage='setup', activeRequestId=null;
 var sendBtn=document.getElementById('sendBtn'), statusEl=document.getElementById('status');
 var rz=(window.RZ)?RZ.mount('rzZone',{aspect:orientation,doneTitle:'Твоё видео готово',workTitle:'Съёмка идёт... обычно 1–5 минут'}):null;
 var promptBox=document.getElementById('promptBox'), pop=document.getElementById('popMenu'), studio=document.getElementById('stage');
@@ -71,6 +71,8 @@ function doUndo(){ var e=undoStack.pop(); if(!e) return; redoStack.push(snap());
 function doRedo(){ var e=redoStack.pop(); if(!e) return; undoStack.push(snap()); restoreSnap(e); }
 
 function setStatus(t){ statusEl.textContent=t; }
+function setStatusHTML(h){ statusEl.innerHTML=h; }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function model(){ return MODELS[modelKey]||MODELS['seedance-2.5']; }
 function modelKeys(){ return Object.keys(MODELS).sort(function(a,b){ return MODELS[a].name.localeCompare(MODELS[b].name); }); }
 function qualities(){ return model().qualities; }
@@ -124,7 +126,8 @@ function updateChips(){
 }
 function updateSend(){
   if(stage==='done'){ sendBtn.disabled=true; sendBtn.title='Готово'; }
-  else{ sendBtn.disabled=false; sendBtn.title=(paidSeen?'Запустить генерацию за ':'Создать за ')+price()+' 🐭'; sendBtn.setAttribute('aria-label',sendBtn.title); }
+  else if(stage==='gen'){ sendBtn.disabled=true; sendBtn.title='Генерация…'; }
+  else{ sendBtn.disabled=false; sendBtn.title='Создать за '+price()+' 🐭'; sendBtn.setAttribute('aria-label',sendBtn.title); }
 }
 function updateSteps(){
   /* шаги 1-2-3 убраны со страницы: функция оставлена пустой, чтобы старые вызовы не сыпались */
@@ -637,27 +640,48 @@ window.addEventListener('beforeunload',saveDraft);
   if(st&&STYLES[st]){ styleKey=st; saveDraft(); }
 })();
 
-function callGenerate(pid){
+function callGenerate(requestId){
+  if(!requestId){ requestId='gen-'+Date.now()+'-'+Math.random().toString(36).slice(2,8); }
+  activeRequestId=requestId;
   stage='gen';
   updateSteps(); updateSend();
   tape.unshift({id:tapeUid(),status:'gen',url:'',aspect:orientation,prompt:promptText().slice(0,60),name:promptText().slice(0,40)||'видео',date:new Date().toLocaleDateString('ru-RU'),ts:Date.now()});
   tapeSave(); renderTape();
   if(rz) RZ.work(rz,{aspect:orientation});
   setStatus('');
-  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    service:'text2video', paymentId:pid, prompt:promptText(),
+  var headers={'Content-Type':'application/json'};
+  if(token) headers.Authorization='Bearer '+token;
+  fetch('/api/generate',{method:'POST',headers:headers,body:JSON.stringify({
+    service:'text2video', token:token, requestId:requestId, prompt:promptText(),
     model:modelKey, style:styleKey, enhancePrompt:enhance,
     seconds:seconds, quality:quality, aspect:orientation,
     refs:refs, video:refVideo?refVideo.url:null, audio:refAudio?refAudio.url:null
   })})
     .then(function(r){ return r.json(); })
     .then(function(d){
-      if(d.error){ throw new Error(d.error); }
+      if(d.error){
+        if(d.needTopup){
+          dropGenTile();
+          stage='setup'; updateSteps(); updateSend();
+          setStatusHTML(escHtml(d.error)+' · <a href="/topup.html">Пополнить баланс</a>');
+          return;
+        }
+        if(d.needLogin){
+          dropGenTile();
+          stage='setup'; updateSteps(); updateSend();
+          setStatusHTML(escHtml(d.error)+' · <a href="/account.html?return='+encodeURIComponent('/gen.html')+'">Войти в кабинет</a>');
+          return;
+        }
+        throw new Error(d.error);
+      }
       var prov=d.provider||'cometapi';
-      try{ localStorage.setItem('seedgen_gen_task_'+pid,JSON.stringify({taskId:d.taskId,provider:prov})); }catch(e){}
       poll(d.taskId,prov);
     })
     .catch(function(e){ if(rz) RZ.error(rz,e.message); setStatus(''); stage='setup'; updateSteps(); updateSend(); });
+}
+function dropGenTile(){
+  for(var i=0;i<tape.length;i++){ if(tape[i].status==='gen'){ tape.splice(i,1); break; } }
+  tapeSave(); renderTape();
 }
 function poll(taskId,provider){
   var timer=setInterval(function(){
@@ -689,7 +713,7 @@ function poll(taskId,provider){
 
 function payClick(){
   if(!requireAuth()) return;
-  if(paidSeen&&activePaymentId&&promptText()&&stage!=='gen'&&stage!=='done'){ callGenerate(activePaymentId); return; }
+  if(stage==='gen'||stage==='done') return;
   if(!promptText()){ alert('Опиши сцену словами в поле выше'); return; }
   var accO=document.getElementById('accOffer'), accP=document.getElementById('accPd');
   if(!(accO&&accO.checked)||!(accP&&accP.checked)){
@@ -697,61 +721,11 @@ function payClick(){
     return;
   }
   sendBtn.disabled=true;
-  setStatus('Создаём платёж...');
+  setStatus('Создаём…');
   saveDraft();
-  fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    service:'text2video', prompt:promptText(),
-    model:modelKey, enhancePrompt:enhance,
-    seconds:seconds, quality:quality, accept:true, pd:true
-  })})
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      if(data.error){ throw new Error(data.error); }
-      activePaymentId=data.paymentId;
-      saveDraft();
-      window.location.href=data.confirmationUrl;
-    })
-    .catch(function(e){ setStatus('Ошибка: '+e.message); sendBtn.disabled=false; });
+  callGenerate(null);
 }
 sendBtn.addEventListener('click',payClick);
-
-(function(){
-  var q=new URLSearchParams(window.location.search);
-  if(q.get('payfail')==='1'){ setStatus('Оплата не завершена, черновик сохранён.'); saveDraft(); return; }
-  var order=q.get('order');
-  var pid=q.get('paymentId')||order;
-  if(!pid) return;
-  activePaymentId=pid; paidSeen=true;
-  var savedRaw=localStorage.getItem('seedgen_gen_task_'+pid);
-  if(savedRaw){
-    try{
-      var saved=JSON.parse(savedRaw);
-      stage='gen'; updateSteps(); updateSend(); if(rz) RZ.work(rz,{aspect:orientation});
-      poll(saved.taskId,saved.provider||'cometapi');
-      return;
-    }catch(e){
-      // старый формат — пробуем как строку
-      stage='gen'; updateSteps(); updateSend(); if(rz) RZ.work(rz,{aspect:orientation});
-      poll(savedRaw,'cometapi');
-      return;
-    }
-  }
-  setStatus('Проверяем оплату...');
-  fetch('/api/check-payment?paymentId='+encodeURIComponent(pid)+(order?'&order='+encodeURIComponent(order):''))
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-      if(data.paid){
-        saveDraft();
-        if(promptText()){ setStatus('Оплата прошла! Запускаем генерацию...'); callGenerate(pid); }
-        else{ setStatus('Оплата прошла! ✅ Опиши сцену и нажми ↑ ещё раз.'); updateSteps(); updateSend(); }
-      }else{
-        paidSeen=false; activePaymentId=null;
-        setStatus('Оплата не завершена, черновик сохранён.');
-        updateSteps(); updateSend();
-      }
-    })
-    .catch(function(e){ paidSeen=false; setStatus('Ошибка: '+e.message); updateSteps(); updateSend(); });
-})();
 
 function syncUserMenu(){
   document.getElementById('rmAcc').textContent=token?'Мой кабинет':'Войти в кабинет';
