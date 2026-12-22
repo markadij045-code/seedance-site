@@ -1,26 +1,38 @@
 import { readLedger, writeLedger, getBalance, estimateCost } from '../lib/ledger.js';
 import { refundFull } from '../lib/refund.js';
 import * as tb from "../lib/tbank.js";
+import { videoPrice, legacyVideoPrice, imagePrice, normImageCount } from '../lib/pricing.js';
+
+function findRecInLedger(led, id) {
+  if (!id || !led || !led.payments) return null;
+  if (led.payments[id]) return led.payments[id];
+  const keys = Object.keys(led.payments);
+  for (const k of keys) {
+    const r = led.payments[k];
+    if (r && (String(r.paymentId) === String(id) || String(r.orderId) === String(id))) return r;
+  }
+  return null;
+}
+
 async function verifyBankPayment(paymentId, minRub) {
   try {
     const led = await readLedger();
-    let rec = (led.payments || {})[paymentId] || null;
-    if (!rec) {
-      const keys = Object.keys(led.payments || {});
-      for (const k of keys) { const r = led.payments[k]; if (r && String(r.paymentId) === String(paymentId)) { rec = r; break; } }
-    }
+    const rec = findRecInLedger(led, paymentId);
+    if (rec && rec.kind === 'topup') return { ok: false, error: "Этот платёж пополнил кошелёк — им нельзя оплатить генерацию" };
+    if (rec && rec.usedAt) return { ok: false, error: "Этот платёж уже использован для другой генерации" };
     if (rec && rec.paid) {
       const amt = rec.amountRub || 0;
       if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
-      return { ok: true, amount: amt };
+      return { ok: true, amount: amt, rec: rec };
     }
-    if (/^(dev|syn)/i.test(String(paymentId)) && tb.isTest()) return { ok: true, amount: minRub || 0 };
-    const st = await tb.getState(paymentId);
+    if (/^(dev|syn)/i.test(String(paymentId)) && tb.isTest()) return { ok: true, amount: minRub || 0, rec: rec };
+    const bankId = rec && rec.paymentId ? String(rec.paymentId) : paymentId;
+    const st = await tb.getState(bankId);
     const ok = st.Success === true && (st.Status === "CONFIRMED" || st.Status === "AUTHORIZED");
     if (!ok) return { ok: false };
     const amt = Number(st.Amount || 0) / 100;
     if (minRub && amt + 0.001 < minRub) return { ok: false, error: "Сумма оплаты не соответствует выбранной услуге", amount: amt };
-    return { ok: true, amount: amt };
+    return { ok: true, amount: amt, rec: rec };
   } catch (e) { return { ok: false, error: "Не удалось проверить платёж" }; }
 }
 
@@ -28,7 +40,13 @@ async function verifyBankPayment(paymentId, minRub) {
 // Сбой после оплаты: автоматически возвращаем деньги на карту (оферта, раздел 7).
 async function failPaid(res, status, msg, paymentId, isAdmin) {
   if (!isAdmin && paymentId) {
-    const r = await refundFull(paymentId, msg);
+    let realId = paymentId;
+    try {
+      const led = await readLedger();
+      const rec = findRecInLedger(led, paymentId);
+      if (rec && rec.paymentId) realId = String(rec.paymentId);
+    } catch (e) {}
+    const r = await refundFull(realId, msg);
     if (r && r.ok) msg += ' Оплата возвращена автоматически на карту.';
     else if (r && r.error === 'возврат уже выполнен') msg += ' Оплата уже возвращена ранее.';
     else msg += ' Оплата сохранена: напиши в поддержку, вернём вручную.';
@@ -37,15 +55,18 @@ async function failPaid(res, status, msg, paymentId, isAdmin) {
 }
 
 // === МАППИНГ ВИДЕО-МОДЕЛЕЙ ===
+// Тарифы — в lib/pricing.js; здесь только провайдер, id модели и потолок длительности.
 // HappyWan (Alibaba Wan) живёт на Ranvik: принимает всю лестницу размеров включая 480p и до 45 сек.
 // Seedance остаётся на CometAPI.
 const MODELS = {
-  'wan-3.0': { name: 'HappyWan', basePrice: 99, perSecond: 10, maxDuration: 45, apiModel: 'happywan', provider: 'ranvik' },
-  'seedance-2.0': { name: 'Seedance 2.0', basePrice: 129, perSecond: 15, maxDuration: 15, apiModel: 'doubao-seedance-2-0', provider: 'cometapi' },
-  'seedance-2.5': { name: 'Seedance 2.5', basePrice: 199, perSecond: 30, maxDuration: 30, apiModel: 'seedance-2-5', provider: 'cometapi' }
+  'wan-3.0': { name: 'HappyWan', maxDuration: 45, apiModel: 'happywan', provider: 'ranvik' },
+  'seedance-2.0': { name: 'Seedance 2.0', maxDuration: 15, apiModel: 'doubao-seedance-2-0', provider: 'cometapi' },
+  'seedance-2.5': { name: 'Seedance 2.5', maxDuration: 30, apiModel: 'seedance-2-5', provider: 'cometapi' }
 };
 
 // === МОДЕЛИ КАРТИНОК ===
+// Реально работают только модели Gemini-ветки; остальные пять (gen4-image, gpt-image-1.5,
+// grok-image, kling-image, qwen-image) убраны из витрины images.html до появления реальных id.
 const GEMINI_IMAGE_MODELS = {
   'nano-banana': 'gemini-3.1-flash-image-preview',
   'nano-banana-2': 'gemini-3.1-flash-image-preview',
@@ -53,7 +74,6 @@ const GEMINI_IMAGE_MODELS = {
   'nano-banana-3': 'gemini-nano-banana-3'
 };
 const IMAGE_ASPECTS = { '1:1': '1:1', '16:9': '16:9', '9:16': '9:16', '4:3': '4:3', '3:4': '3:4' };
-const SIZE_BY_ASPECT = { '1:1': '1024x1024', '16:9': '1024x576', '9:16': '576x1024', '4:3': '1024x768', '3:4': '768x1024' };
 
 const ORIGIN = 'https://www.yoshkin-kot.online';
 const RANVIK_BASE = 'https://api.ranvik.ru';
@@ -98,22 +118,12 @@ export default async function handler(req, res) {
     const prompt = String(body.prompt || '').trim();
     if (!prompt) return res.status(400).json({ error: 'Нужен промпт' });
 
-    const modelKey = body.model || 'gpt-image-1.5';
+    const modelKey = body.model || 'nano-banana-2';
     const aspect = IMAGE_ASPECTS[body.aspect] || '1:1';
-    let count = parseInt(body.count, 10);
-    if (!(count >= 1) || count > 4) count = 1;
-
-    const paymentId = body.paymentId;
-    if (!isAdmin) {
-      if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
-      const vp = await verifyBankPayment(paymentId);
-      if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
-    }
-
-    const bal = await getBalance();
-    if (bal !== null && bal < 0.06 * count) {
-      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
-    }
+    const imgPr = imagePrice(modelKey, normImageCount(body.count));
+    if (!imgPr || !GEMINI_IMAGE_MODELS[modelKey]) return res.status(400).json({ error: 'Неизвестная модель картинки' });
+    const count = imgPr.count;
+    const expectedPrice = imgPr.amount;
 
     let ref = null;
     if (typeof body.refImage === 'string' && body.refImage.length > 100) {
@@ -129,6 +139,22 @@ export default async function handler(req, res) {
       if (buf.length < 100) return res.status(400).json({ error: 'Не удалось прочитать картинку' });
       if (buf.length > 20 * 1024 * 1024) return res.status(400).json({ error: 'Файл слишком большой (максимум 20 МБ)' });
       ref = { mime, buffer: buf };
+    }
+
+    // Оплата проверяется после валидации запроса, чтобы 400 не сжигал оплату.
+    const paymentId = body.paymentId;
+    if (!isAdmin) {
+      if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
+      const vp = await verifyBankPayment(paymentId, expectedPrice);
+      if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
+      const led = await readLedger();
+      const rec = findRecInLedger(led, paymentId);
+      if (rec && !rec.usedAt) { rec.usedAt = Date.now(); await writeLedger(led); }
+    }
+
+    const bal = await getBalance();
+    if (bal !== null && bal < 0.06 * count) {
+      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
     }
 
     try {
@@ -173,41 +199,7 @@ export default async function handler(req, res) {
         return res.json({ images: results.map(x => x.data), mime: results[0].mime, model: modelKey });
       }
 
-      if (!OPENAI_IMAGE_MODELS[modelKey]) return res.status(400).json({ error: 'Неизвестная модель картинки' });
-      const apiModel = OPENAI_IMAGE_MODELS[modelKey];
-      const sizeStr = SIZE_BY_ASPECT[aspect] || '1024x1024';
-
-      if (ref) {
-        const fd = new FormData();
-        fd.append('model', apiModel);
-        fd.append('image', new Blob([ref.buffer], { type: ref.mime }), 'image.' + (ref.mime.indexOf('png') !== -1 ? 'png' : (ref.mime.indexOf('webp') !== -1 ? 'webp' : 'jpg')));
-        fd.append('prompt', prompt);
-        fd.append('n', String(count));
-        fd.append('size', sizeStr);
-        const r = await fetch('https://api.cometapi.com/v1/images/edits', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + key },
-          body: fd
-        });
-        const data = await r.json();
-        if (!r.ok) return failPaid(res, 502, 'Модель отказала править картинку: ' + ((data && data.error && data.error.message) || 'попробуй другой промпт или другую модель'), paymentId, isAdmin);
-        const imgs = (data && data.data) || [];
-        if (!imgs.length) return failPaid(res, 502, 'Модель не вернула результат правки', paymentId, isAdmin);
-        if (count === 1) return res.json({ image: imgs[0].b64_json, mime: 'image/png', model: modelKey });
-        return res.json({ images: imgs.map(x => x.b64_json), mime: 'image/png', model: modelKey });
-      }
-
-      const r = await fetch('https://api.cometapi.com/v1/images/generations', {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: apiModel, prompt: prompt, n: count, size: sizeStr })
-      });
-      const data = await r.json();
-      if (!r.ok) return failPaid(res, 502, 'Модель отказала: ' + ((data && data.error && data.error.message) || 'попробуй ещё раз'), paymentId, isAdmin);
-      const imgs = (data && data.data) || [];
-      if (!imgs.length) return failPaid(res, 502, 'Модель не вернула картинки', paymentId, isAdmin);
-      if (count === 1) return res.json({ image: imgs[0].b64_json, mime: 'image/png', model: modelKey });
-      return res.json({ images: imgs.map(x => x.b64_json), mime: 'image/png', model: modelKey });
+      return failPaid(res, 400, 'Неизвестная модель картинки', paymentId, isAdmin);
     } catch (e) {
       return failPaid(res, 502, 'Не удалось связаться с моделью: ' + (e && e.message ? e.message : 'ошибка'), paymentId, isAdmin);
     }
@@ -224,9 +216,6 @@ export default async function handler(req, res) {
   const voiceText = typeof body.text === 'string' ? body.text.trim() : '';
   const voicePick = typeof body.voice === 'string' ? body.voice : 'nova';
 
-  const BASE = { cartoon: 299, animate: 299 };
-  const PER_SEC = 30;
-  const QUALITY_SURCHARGE = { '480p': 0, '720p': 200, '1080p': 300 };
   const SEEDANCE_SERVICES = { text2video: true, animate: true, cartoon: true };
 
   const SIZE_BY_QUALITY = {
@@ -247,52 +236,20 @@ export default async function handler(req, res) {
 
   let quality = (body.quality === '720p' || body.quality === '1080p') ? body.quality : '480p';
   if (!SEEDANCE_SERVICES[service]) quality = '480p';
-  const surcharge = SEEDANCE_SERVICES[service] ? QUALITY_SURCHARGE[quality] : 0;
 
   let seconds = parseInt(body.seconds, 10);
   let expectedPrice;
 
   if (service === 'text2video') {
-    if (!seconds || seconds < 5) seconds = 5;
-    if (seconds > selectedModel.maxDuration) seconds = selectedModel.maxDuration;
-    expectedPrice = selectedModel.basePrice + (seconds - 5) * selectedModel.perSecond + surcharge;
-  } else if (BASE[service]) {
-    if (!seconds || seconds < 5) seconds = 5;
-    if (seconds > 30) seconds = 30;
-    expectedPrice = BASE[service] + (seconds - 5) * PER_SEC + surcharge;
+    const pr = videoPrice(modelKey, body.seconds, quality);
+    seconds = pr.seconds;
+    quality = pr.quality;
+    expectedPrice = pr.amount;
   } else {
-    seconds = 5;
-    expectedPrice = 199;
-  }
-
-  let paidAmount = null;
-  const paymentId = body.paymentId;
-
-  if (!isAdmin) {
-    if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
-
-    const vp = await verifyBankPayment(paymentId, expectedPrice);
-    if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
-    paidAmount = vp.amount;
-  }
-
-  const ledger = await readLedger();
-  if (!ledger.payments) ledger.payments = {};
-  const rec = paymentId ? (ledger.payments[paymentId] || null) : null;
-
-  if (!isAdmin && paymentId) {
-    const TASK_SERVICES = { text2video: true, animate: true };
-    if (TASK_SERVICES[service] && rec && rec.taskId) {
-      return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
-    }
-    if ((service === 'toon' || service === 'cartoon') && rec && (rec.toonCalls || 0) >= 3) {
-      return res.status(403).json({ error: 'Лимит попыток создания арта для этой оплаты исчерпан — напиши в поддержку, поможем' });
-    }
-    const est = estimateCost(service, seconds, quality);
-    const bal = await getBalance();
-    if (bal !== null && bal < est * 1.15) {
-      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
-    }
+    const pr = legacyVideoPrice(service, body.seconds, quality) || legacyVideoPrice('cartoon', 5, '480p');
+    seconds = pr.seconds;
+    quality = pr.quality;
+    expectedPrice = pr.amount;
   }
 
   const prompt = String(body.prompt || '').trim();
@@ -300,6 +257,7 @@ export default async function handler(req, res) {
   const size = (SIZE_BY_QUALITY[quality] && SIZE_BY_QUALITY[quality][aspect]) || SIZE_BY_QUALITY[quality]['16:9'];
   const model = process.env.SEEDANCE_MODEL || 'seedance-2-5';
 
+  // Валидация запроса — ДО проверки оплаты, чтобы 400 не сжигал платёж.
   if (service === 'text2video' && !prompt) {
     return res.status(400).json({ error: 'Нужен промпт' });
   }
@@ -343,6 +301,42 @@ export default async function handler(req, res) {
     }
     refAud = await resolveMedia(body.refAudio, 'audio');
     if (refAud.error) return res.status(400).json({ error: 'Звук-референс: ' + refAud.error });
+  }
+
+  let paidAmount = null;
+  const paymentId = body.paymentId;
+
+  const ledger = await readLedger();
+  if (!ledger.payments) ledger.payments = {};
+  const rec = paymentId ? findRecInLedger(ledger, paymentId) : null;
+
+  if (!isAdmin && paymentId) {
+    const TASK_SERVICES = { text2video: true, animate: true };
+    if (TASK_SERVICES[service] && rec && rec.taskId) {
+      return res.json({ taskId: rec.taskId, upscale: !!rec.upscale, cached: true, provider: rec.provider || 'cometapi' });
+    }
+    if ((service === 'toon' || service === 'cartoon') && rec && (rec.toonCalls || 0) >= 3) {
+      return res.status(403).json({ error: 'Лимит попыток создания арта для этой оплаты исчерпан — напиши в поддержку, поможем' });
+    }
+  }
+
+  if (!isAdmin) {
+    if (!paymentId) return res.status(403).json({ error: 'Генерация доступна только после оплаты' });
+    const vp = await verifyBankPayment(paymentId, expectedPrice);
+    if (!vp.ok) return res.status(403).json({ error: vp.error || 'Оплата не найдена или не завершена' });
+    paidAmount = vp.amount;
+    if (service === 'text2video' && rec && !rec.usedAt) {
+      rec.usedAt = Date.now();
+      await writeLedger(ledger);
+    }
+  }
+
+  if (!isAdmin && paymentId) {
+    const est = estimateCost(service, seconds, quality);
+    const bal = await getBalance();
+    if (bal !== null && bal < est * 1.15) {
+      return failPaid(res, 503, 'Сервис временно недоступен: недостаточно ресурсов генерации', paymentId, isAdmin);
+    }
   }
 
   async function enhancePromptText(text, nImages, hasVideo, hasAudio) {
