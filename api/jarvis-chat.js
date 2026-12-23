@@ -10,6 +10,19 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.normalize(path.join(__dirname, '..'));
 
+async function readJournalSnippet() {
+  try {
+    const jp = path.join(ROOT, "JOURNAL.md");
+    const st = fs.statSync(jp);
+    if (st.isFile() === false) return null;
+    const txt = fs.readFileSync(jp, "utf8");
+    return txt.split("\n").slice(0, 60).join("\n");
+  } catch (e) {
+    return null;
+  }
+}
+
+
 const COMET_BASE = (process.env.COMET_BASE || 'https://api.cometapi.com/v1').replace(/\/+$/, '');
 const MAX_TOKENS = 64000;
 const PRESET_MAX = 4000;
@@ -303,6 +316,9 @@ export default async function handler(req, res) {
   const messages = sanitizeMessages(body.messages);
   if (!messages.length || !body.model) { res.status(400).json({ error: 'нет сообщения или модели' }); return; }
 
+  const journalSnippet = await readJournalSnippet();
+
+
   const system = ['Ты — Джарвис, технический напарник владельца сайта студии «Ёшкин кот». Отвечай по-русски, плотно, по делу. Если приложен код, файлы или содержимое страниц — опирайся на них, а не на догадки. Если приложены изображения — внимательно рассмотри их. Если просят переделать или починить файл — возвращай ВЕСЬ файл целиком одним блоком кода, готовым к замене, а не куски и не пояснения.'];
   if (typeof body.preset === 'string' && body.preset.trim()) {
     system.push('Пресет-инструкция этого диалога, следуй ей на протяжении всего диалога:\n' + body.preset.trim().slice(0, PRESET_MAX));
@@ -360,6 +376,8 @@ export default async function handler(req, res) {
     const text = typeof last.content === 'string' ? last.content : '';
     last.content = [{ type: 'text', text: text || 'Посмотри на приложенные изображения и ответь на вопрос.' }, ...parts];
   }
+
+  if (journalSnippet) system.unshift("--- КОНТЕКСТ ПРОЕКТА (JOURNAL.md первые 60 строк) ---\n" + journalSnippet);
 
   const full = [{ role: 'system', content: system.join('\n\n') }, ...messages];
   const m = await callModel(body.model, full);
