@@ -215,18 +215,18 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
 <body data-ws="1">
 
 <nav class="rail">
-  <a href="/gen.html" title="Создать видео">🎬</a>
-  <a href="/images.html" class="on" title="Картинки и правка">🖼</a>
-  <a href="/chat.html" title="Чат с моделями">💬</a>
-  <a href="/music.html" title="Студия музыки">🎵</a>
+  <a href="/gen.html" title="Создать видео"><span class="ri">🎬</span><span class="rl">Видео</span></a>
+  <a href="/images.html" class="on" title="Картинки и правка"><span class="ri">🖼</span><span class="rl">Картинки</span></a>
+  <a href="/chat.html" title="Чат с моделями"><span class="ri">💬</span><span class="rl">Чат</span></a>
+  <a href="/music.html" title="Студия музыки"><span class="ri">🎵</span><span class="rl">Музыка</span></a>
   <span class="rspacer"></span>
-  <button class="rbtn" id="rbToken" type="button" title="Мышки — кошелек и лавка"><svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></button>
-  <button class="rbtn user" id="rbUser" type="button" title="Аккаунт"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"/></svg></button>
+  <button class="rbtn" \1<span class="rl">Мышки</span></button>
+  <button class="rbtn user" \1<span class="rl">Кабинет</span></button>
 </nav>
 <div class="rmenu" id="rmenu">
   <button type="button" data-act="account">👤 <span id="rmAcc">Войти в кабинет</span></button>
   <button type="button" data-act="help">❓ Помощь</button>
-  <button type="button" data-act="settings" class="dis">⚙️ Настройки · скоро</button>
+  <button type="button" data-act="settings" class="dis" style="display:none">⚙️ Настройки</button>
   <button type="button" data-act="logout" id="rmOut" style="display:none">🚪 Выйти</button>
 </div>
 
@@ -266,29 +266,26 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
   <div class="pagehead">
     <h1>Создать или изменить картинку?</h1>
   </div>
+  <div id="wsNotice"></div>
 
   <section id="tapeSec">
     <div class="wallbar">
-      <input id="wallSearch" type="text" placeholder="поиск по промпту…">
+      <input id="wallSearch" type="text" placeholder="Поиск по моим работам">
       <button type="button" id="wallFilter" title="Фильтр ленты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
       <div class="fmenu" id="fMenu">
-        <button type="button" data-f="all" class="on">все работы</button>
-        <button type="button" data-f="src">исходники</button>
-        <button type="button" data-f="edit">правки</button>
-        <button type="button" data-f="fav">избранное</button>
+        <button type="button" data-f="all" class="on">Все работы</button>
+        <button type="button" data-f="src">Мои загрузки</button>
+        <button type="button" data-f="edit">Изменённые</button>
+        <button type="button" data-f="fav">Избранное</button>
       </div>
     </div>
     <div class="tape-empty" id="tapeEmpty" style="display:none">
       <span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="2.2"/><circle cx="8.6" cy="10.4" r="2.2"/><circle cx="15.4" cy="10.4" r="2.2"/><circle cx="10" cy="14" r="2.2"/><circle cx="14" cy="14" r="2.2"/><path d="M12 16v5M12 21c-1.6 0-2.6-1-2.6-2.4M12 21c1.6 0 2.6-1 2.6-2.4"/></svg></span>
-      Начните создавать или перетащите медиафайлы
+      Опишите картинку внизу или перетащите сюда своё фото — его можно будет поправить
       <div class="exrow" id="exRow"></div>
     </div>
     <div class="tapegrid" id="tapeGrid"></div>
-    <div class="footnote">
-      <div id="wsNotice"></div>
-      <div class="trust">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a></div>
-    </div>
-  </section>
+    </section>
 
   <section id="editView">
     <div class="stagebar">
@@ -333,7 +330,7 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
         </div>
       </div>
       <aside class="histcol" id="histCol"></aside>
-      <div class="chainwarn" id="chainWarn">цепочка длинная: лицо может уплыть <button type="button" id="newBranch">новая ветка от этой версии</button></div>
+      <div class="chainwarn" id="chainWarn">Правок уже много, лицо может измениться. <button type="button" id="newBranch">Новая версия от этой картинки</button></div>
       <div class="stagefoot">
         <button type="button" id="fbLike" title="Нравится"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.6 1.2 2.2 2.8L12.6 10H19c1.2 0 2 1 1.8 2.2l-1.2 6c-.2 1-1 1.8-2 1.8H7"/></svg></button>
         <button type="button" id="fbDis" title="Не нравится"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M17 13V4h3v9zM17 13l-4 7c-1.6 0-2.6-1.2-2.2-2.8L.6-3.2H5c-1.2 0-2-1-1.8-2.2l1.2-6c.2-1 1-1.8 2-1.8H17"/></svg></button>
@@ -341,10 +338,10 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
         <button type="button" id="fbSpark" title="Добавить качества в промпт"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg></button>
       </div>
       <div class="infopop" id="infoPop">
-        <h4>Как править как во Flow</h4>
-        <p>Опиши изменение словами в композере снизу — модель перерисует кадр. Инструмент «кадр» слева обрезает или расширяет рамку с живыми ручками и пресетами пропорций.</p>
-        <p>Разрешение — кнопка 1K/2K/4K сверху; 4K откроется вместе с оплатой. Перед тратой мышек студия спросит одобрение; «всегда одобрять» запоминается.</p>
-        <p>Одна правка за шаг. При длинной цепочке начни новую ветку от удачной версии, чтобы лицо не уплыло.</p>
+        <h4>Как править картинку</h4>
+        <p>Опиши словами, что изменить, в строке запроса внизу — нейросеть перерисует картинку. Кнопка «кадр» слева обрезает картинку или дорисовывает края.</p>
+        <p>Чёткость (1K, 2K, 4K) выбирается сверху. Перед тратой мышек студия покажет сумму и спросит согласие. Серая кнопка значит, что выбранная модель так не умеет: нажми на неё, мы подскажем, какая умеет.</p>
+        <p>Меняй одну вещь за раз. Если правок уже много и лицо изменилось, начни новую версию от удачной картинки.</p>
       </div>
     </div>
   </section>
@@ -374,13 +371,20 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
   </div>
   <div class="crow3" id="crow3">
   <span id="modeSeg" style="display:flex;gap:6px;flex-wrap:wrap"></span>
-  <button class="mb" id="bEnh" type="button" title="Улучшить промпт текстовой моделью">✨</button>
-  <button class="mb" id="bMask" type="button" title="Кисть маски: белое — где править">🖌 Маска</button>
-  <button class="mb" id="bChars" type="button" title="Персонажи и объекты">★ Персонажи</button>
-  <button class="mb" id="bAddRef" type="button" title="Ещё один референс">＋ Фото</button>
+  <button class="mb" id="bEnh" type="button" title="Улучшить описание: нейросеть дополнит и уточнит запрос">✨ Улучшить запрос</button>
+  <button class="mb" id="bMask" type="button" title="Кисть: закрась место, которое нужно изменить" style="display:none">🖌 Кисть</button>
+  <button class="mb" id="bChars" type="button" title="Мои герои и предметы: лицо и вещь останутся теми же">★ Персонажи</button>
+  <button class="mb" id="bAddRef" type="button" title="Добавить ещё одно фото как образец">＋ Ещё фото</button>
   <span class="xchips" id="xChips"></span>
   <span id="capRow" style="display:flex;gap:5px;flex-wrap:wrap"></span>
   <input type="file" id="xFile" accept="image/*" multiple hidden>
+</div>
+<div id="capOffer" class="capoffer"></div>
+<div class="cfoot">
+  <div class="cf-line">📷 Загружай своё фото или фото человека, давшего согласие.</div>
+  <div class="cf-line">Автоодобрение трат: <b id="aaState">выключено</b> <button type="button" id="aaOff" style="display:none">выключить</button> · Сегодня потрачено: <b class="spentVal">0</b> 🐭</div>
+  <details class="whatif"><summary>Что будет, если не понравится?</summary><div>Если генерация не получилась по нашей вине, мышки возвращаются на баланс сразу. Если отменить до старта, мышки не спишутся. Если картинка получилась, но не понравилась, мышки не возвращаются, зато её можно поправить правкой или сделать новую версию.</div></details>
+  <div class="cf-line cf-links">🔒 <a href="/legal.html">Оферта и реквизиты</a> · <a href="/legal.html#policy">Конфиденциальность</a> · <a href="/refunds.html">Возвраты</a></div>
 </div>
 <div class="popup" id="popMenu"></div>
 </div>
@@ -390,8 +394,8 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
     <button type="button" class="pick-x" id="pickX">✕</button>
     <div class="pick-l" id="pickTypes">
       <button type="button" data-pt="all" class="on">Все</button>
-      <button type="button" data-pt="src">Исходники</button>
-      <button type="button" data-pt="img">Правки</button>
+      <button type="button" data-pt="src">Мои загрузки</button>
+      <button type="button" data-pt="img">Изменённые</button>
       <button type="button" data-pt="fav">Избранное</button>
       <button type="button" class="up" id="pickUp">⬆ Загрузить</button>
     </div>
@@ -445,7 +449,7 @@ body.editing .composer{position:fixed;left:50%;transform:translateX(-50%);bottom
       <div class="shop-rate">1 🐭 = 1 ₽ · честный курс поставщика</div>
       <div class="shop-bal">В кошельке: <b>— 🐭</b><span class="soonbadge">баланс появится после запуска</span></div>
       <div class="packs">
-        <div class="pack"><div class="pn">100 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 100 ₽</div><div class="gift">хватит на 20 картинок</div></div>
+        <div class="pack"><div class="pn">100 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 100 ₽</div><div class="gift">от 4 до 20 картинок (зависит от модели)</div></div>
         <div class="pack"><div class="pn">500 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 500 ₽</div><div class="gift">+25 🐭 в подарок</div></div>
         <div class="pack"><div class="pn">1000 <svg viewBox="0 0 24 24" class="msv"><ellipse cx="11" cy="15" rx="7" ry="5.5" fill="currentColor"/><circle cx="7" cy="10" r="3" fill="currentColor"/><circle cx="8.6" cy="14.4" r=".9" fill="#0b0e09"/><path d="M18 15c2.5 0 4-1.6 3.4-3.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div><div class="pp">= 1000 ₽</div><div class="gift">+100 🐭 в подарок</div></div>
       </div>
@@ -465,11 +469,16 @@ function toggleSidebar(){
 }
 
 var IMG_MODELS={
- 'nano-banana-2':{name:'Nano Banana 2',price:19,desc:'премиум Google: до 4K, вау-детализация'},
- 'nano-banana-2.1':{name:'Nano Banana 2.1',price:19,desc:'панорамы до 8:1, текст и инфографика, правки промптом'},
- 'nano-banana-3':{name:'Nano Banana 3',price:25,desc:'флагман Google декабря: панорамы, текст и правки точнее и быстрее, чем 2.1'}
+ 'gen4-image':{name:'Gen4-image',price:7,desc:'кинематографичные кадры: свет, фактура, настроение'},
+ 'gpt-image-1.5':{name:'GPT Image 1.5',price:15,desc:'лучше всего с надписями и точной композицией'},
+ 'grok-image':{name:'Grok-Imagine-Image-2.0',price:9,desc:'яркий и сочный, хорош для мемов'},
+ 'kling-image':{name:'Kling Image',price:5,desc:'самая дешёвая: быстро и просто'},
+ 'nano-banana-2':{name:'Nano Banana 2',price:19,desc:'много деталей, качество до 4K'},
+ 'nano-banana-2.1':{name:'Nano Banana 2.1',price:19,desc:'умеет все инструменты правки, текст и панорамы'},
+ 'nano-banana-3':{name:'Nano Banana 3',price:25,desc:'самая новая и точная, все инструменты'},
+ 'qwen-image':{name:'Qwen Image',price:6,desc:'недорогой и надёжный на каждый день'}
 };
-var COUNTS={1:{label:'x1',mult:1},2:{label:'x2',mult:2},4:{label:'x4 · пак',mult:3}};
+var COUNTS={1:{label:'x1',mult:1},2:{label:'x2',mult:2},4:{label:'x4',mult:3}};
 var ASPECTS=['1:1','16:9','9:16','4:3','3:4','4:1','8:1','1:4','1:8'];
 var RESOLUTIONS=['1K','2K','4K'];
 var THINKING=['minimal','medium','high'];
@@ -484,7 +493,7 @@ function ratioFromAspect(a){ return ASPECT_RATIO[a]||1; }
 function rowHeight(){ return window.innerWidth<=900?160:180; }
 function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
-var modelKey='nano-banana-2', count=1, aspect='1:1', resolution='1K', thinking='medium', textMode=false;
+var modelKey='nano-banana-2.1', count=1, aspect='1:1', resolution='1K', thinking='medium', textMode=false;
 var tape=[], editId=null, refData=null, srcId=null;
 var undoStack=[], redoStack=[];
 var draftTimer=null, resizeTimer=null, paymentUsed=false, activePaymentId=null;
@@ -500,7 +509,7 @@ var refChip=document.getElementById('refChip'), refInput=document.getElementById
 var toastEl=document.getElementById('toast');
 var token=''; try{ token=localStorage.getItem('seedgen_token')||localStorage.getItem('yk_token')||''; }catch(e){}
 
-function model(){ return IMG_MODELS[modelKey]||IMG_MODELS['nano-banana-2']; }
+function model(){ return IMG_MODELS[modelKey]||IMG_MODELS['kling-image']; }
 function modelKeys(){ return Object.keys(IMG_MODELS).sort(function(a,b){ return IMG_MODELS[a].name.localeCompare(IMG_MODELS[b].name); }); }
 function price(){ return model().price*COUNTS[count].mult; }
 function promptText(){ return (promptBox.textContent||'').replace(/\s+/g,' ').trim(); }
@@ -518,8 +527,8 @@ function measureRatio(url){
     im.src=url;
   });
 }
-function showToast(msg,link){
-  toastEl.innerHTML=msg+' · '+(link||'<a href="/help.html">поддержка</a>');
+function showToast(msg){
+  toastEl.innerHTML=msg+' · <a href="/help.html">поддержка</a>';
   toastEl.style.display='block';
   setTimeout(function(){ toastEl.style.display='none'; },9000);
 }
@@ -969,24 +978,34 @@ function updateChips(){
   document.querySelectorAll('#resPop [data-r]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-r')===resolution); });
 }
 function closePop(){ pop.classList.remove('open'); }
+var REC='nano-banana-2.1', ASP_MAIN=['1:1','16:9','9:16','4:3','3:4'], ASP_MORE=['4:1','8:1','1:4','1:8'];
+var THLAB={minimal:'быстро',medium:'обычно',high:'тщательно'}, aspMore=false;
+function aspBox(a){ var p=a.split(':'),w=+p[0],h=+p[1],S=16,bw,bh; if(w>=h){bw=S;bh=Math.max(3,Math.round(S*h/w));}else{bh=S;bw=Math.max(3,Math.round(S*w/h));} return '<i class="ar" style="width:'+bw+'px;height:'+bh+'px"></i>'; }
+function aspBtn(a){ return '<button type="button" data-asp="'+a+'" class="'+(a===aspect?'on':'')+'">'+aspBox(a)+a+'</button>'; }
 function openPop(){
-  var h='<div class="pu-head">Модель рисования</div><div class="pu-grid">';
+  if(ASP_MORE.indexOf(aspect)>=0) aspMore=true;
+  var h='<div class="pu-head">Выбери модель</div><div class="pu-grid">';
   h+=modelKeys().map(function(k){
     var m=IMG_MODELS[k];
-    return '<div class="pu-cell'+(modelKey===k?' on':'')+'" data-model="'+k+'" title="'+escAttr(m.desc)+'">'
-      +'<span class="nm">'+m.name+'</span><span class="pp">'+m.price+' 🐭 · пак '+(m.price*3)+' 🐭</span></div>';
+    return '<div class="pu-cell'+(modelKey===k?' on':'')+'" data-model="'+k+'">'
+      +'<span class="nm">'+m.name+(k===REC?' <span class="rec">Рекомендуем</span>':'')+'</span>'
+      +'<span class="pp">'+m.price+' 🐭 за картинку</span><span class="ds">'+m.desc+'</span>'
+      +'<span class="pk">4 картинки со скидкой: '+(m.price*3)+' вместо '+(m.price*4)+'</span></div>';
   }).join('');
   h+='</div>';
-  h+='<div class="pu-lbl">Пропорции кадра (до 8:1 и 1:8)</div><div class="pu-row">'+ASPECTS.map(function(a){ return '<button type="button" data-asp="'+a+'" class="'+(a===aspect?'on':'')+'">'+a+'</button>'; }).join('')+'</div>';
-  h+='<div class="pu-lbl">Размышления модели</div><div class="pu-row">'+THINKING.map(function(t){ return '<button type="button" data-th="'+t+'" class="'+(t===thinking?'on':'')+'">'+t+'</button>'; }).join('')+'</div>';
-  h+='<div class="pu-lbl">Сколько картинок</div><div class="pu-row">'+Object.keys(COUNTS).map(function(c){ return '<button type="button" data-count="'+c+'" class="'+(String(count)===c?'on':'')+'">'+COUNTS[c].label+'</button>'; }).join('')+'</div>';
-  h+='<div class="pu-row"><button type="button" data-txt="1" class="'+(textMode?'on':'')+'">🅣 текст на картинке: кавычки и плашки</button></div>';
-  h+='<div class="pu-cost">Стоимость генерации: '+price()+' 🐭</div>';
-  if(thinking==='high') h+='<div class="pu-note">high думает дольше и тарифицируется как текстовый вывод: дороже и возможны таймауты</div>';
-  if(textMode&&resolution==='1K') h+='<div class="pu-note">для читаемого текста выбери 2K сверху</div>';
+  h+='<div class="pu-lbl">Пропорции кадра</div><div class="pu-row">'+ASP_MAIN.map(aspBtn).join('')+'<button type="button" data-more="1" class="'+(aspMore?'on':'')+'">ещё…</button></div>';
+  if(aspMore) h+='<div class="pu-row">'+ASP_MORE.map(aspBtn).join('')+'</div>';
+  h+='<div class="pu-lbl">Насколько тщательно</div><div class="pu-row">'+THINKING.map(function(t){ return '<button type="button" data-th="'+t+'" class="'+(t===thinking?'on':'')+'">'+THLAB[t]+'</button>'; }).join('')+'</div>';
+  h+='<div class="pu-note">На цену в мышках не влияет. «Тщательно» работает дольше и иногда не успевает; если так, выбери «обычно».</div>';
+  h+='<div class="pu-lbl">Сколько картинок</div><div class="pu-row">'+Object.keys(COUNTS).map(function(c){ return '<button type="button" data-count="'+c+'" class="'+(String(count)===c?'on':'')+'">'+(c==='1'?'1 картинка':c==='2'?'2 картинки':'4 картинки со скидкой')+'</button>'; }).join('')+'</div>';
+  h+='<div class="pu-row"><button type="button" data-txt="1" class="'+(textMode?'on':'')+'">🅣 Текст на картинке</button></div>';
+  h+='<div class="pu-note">Чтобы текст попал на картинку, напишите его в кавычках.</div>';
+  h+='<div class="pu-cost">Создать за '+price()+' 🐭</div>';
+  if(textMode&&resolution==='1K') h+='<div class="pu-note">Для читаемого текста выбери 2K сверху.</div>';
   var ar=ratioFromAspect(aspect);
-  if(ar>=3||ar<=1/3) h+='<div class="pu-note">панорама: заранее оставь пустое место под текст и меньше элементов, чтобы не было повторов</div>';
+  if(ar>=3||ar<=1/3) h+='<div class="pu-note">Панорама: оставь пустое место под текст и меньше элементов, чтобы не было повторов.</div>';
   pop.innerHTML=h; pop.classList.add('open');
+  pop.querySelectorAll('[data-more]').forEach(function(el){ el.addEventListener('click',function(){ aspMore=!aspMore; openPop(); }); });
   pop.querySelectorAll('[data-model]').forEach(function(el){
     el.addEventListener('click',function(){ changeSetting('m',el.getAttribute('data-model')); openPop(); });
   });
@@ -1180,14 +1199,14 @@ function buildPrompt(base){
 }
 function showApprove(p){
   pendingPrompt=p;
-  document.getElementById('approveText').innerHTML='Сгенерировать '+COUNTS[count].label.replace('x','')+' карт. на '+model().name+' за <b>'+price()+' 🐭</b>?';
+  document.getElementById('approveText').innerHTML='Сгенерировать '+COUNTS[count].label.replace('x','')+(count===1?' картинку на ':' картинки на ')+model().name+' за <b>'+price()+' 🐭</b>?';
   document.getElementById('approveCard').classList.add('open');
 }
 function hideApprove(){ document.getElementById('approveCard').classList.remove('open'); }
-document.getElementById('apOk').addEventListener('click',function(){ hideApprove(); doGenerate(pendingPrompt); });
+document.getElementById('apOk').addEventListener('click',function(){ hideApprove(); doPay(pendingPrompt); });
 document.getElementById('apAlways').addEventListener('click',function(){
   alwaysApprove=true; try{ localStorage.setItem('yk_always_approve','1'); }catch(e){}
-  hideApprove(); doGenerate(pendingPrompt);
+  hideApprove(); doPay(pendingPrompt);
 });
 document.getElementById('apNo').addEventListener('click',function(){ hideApprove(); pendingPrompt=null; sendBtn.disabled=false; });
 
@@ -1195,19 +1214,27 @@ function sendClick(){
   if(!requireAuth()) return;
   var p=promptText();
   if(!p){ alert(editId?'Опиши, что изменить в картинке':'Опиши картинку словами'); return; }
-  if(alwaysApprove){ doGenerate(p); return; }
+  var pend=pendingGet();
+  if(pend&&pend.paymentId&&!paymentUsed){ startGeneration(pend.paymentId); return; }
+  if(alwaysApprove){ doPay(p); return; }
   showApprove(p);
 }
-function doGenerate(p){
+function doPay(p){
   if(!p) return;
   sendBtn.disabled=true;
-  pendingSet({mode:editId?'edit':'new',refId:editId||srcId||null,prompt:p,model:modelKey,count:count,aspect:aspect,resolution:resolution,thinking:thinking,textMode:textMode,requestId:'img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)});
-  saveDraft();
-  startGeneration();
+  fetch('/api/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service:'text2image',model:modelKey,count:count,aspect:aspect})})
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(data.error) throw new Error(data.error);
+      pendingSet({paymentId:data.paymentId,mode:editId?'edit':'new',refId:editId||srcId||null,prompt:p,model:modelKey,count:count,aspect:aspect,resolution:resolution,thinking:thinking,textMode:textMode});
+      saveDraft();
+      window.location.href=data.confirmationUrl;
+    })
+    .catch(function(e){ sendBtn.disabled=false; showToast(e.message); });
 }
 sendBtn.addEventListener('click',sendClick);
 
-function startGeneration(){
+function startGeneration(pid){
   var pend=pendingGet();
   if(!pend){ sendBtn.disabled=false; return; }
   paymentUsed=true;
@@ -1223,28 +1250,22 @@ function startGeneration(){
   var el=tapeGrid.querySelector('[data-id="'+genId+'"]');
   if(el) el.scrollIntoView({block:'center'});
   var payload={
-    service:'text2image', token:token, requestId:pend.requestId||('img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),
+    service:'text2image',paymentId:pid,
     prompt:buildPrompt(pend.prompt),
     model:pend.model,count:pend.count,aspect:pend.aspect,
     resolution:pend.resolution||resolution,thinking:pend.thinking||thinking
   };
-  var headers={'Content-Type':'application/json'};
-  if(token) headers.Authorization='Bearer '+token;
   var refPromise=refUrl?(refUrl.indexOf('/api/')===0?fetchAsDataUrl(refUrl):Promise.resolve(refUrl)):Promise.resolve(null);
   refPromise.then(function(refB64){
     setProg(genId,25);
     if(refB64) payload.refImage=refB64;
     setProg(genId,40);
-    return fetch('/api/generate',{method:'POST',headers:headers,body:JSON.stringify(payload)});
+    return fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   })
     .then(function(r){ return r.json(); })
     .then(function(d){
       setProg(genId,70);
-      if(d.error){
-        var err=new Error(d.error);
-        err.needTopup=!!d.needTopup; err.needLogin=!!d.needLogin;
-        throw err;
-      }
+      if(d.error) throw new Error(d.error);
       var urls=[];
       if(d.image) urls=[d.image]; else if(d.images) urls=d.images;
       if(!urls.length) throw new Error('Модель не вернула картинки');
@@ -1270,12 +1291,25 @@ function startGeneration(){
       var gt=find(genId);
       if(gt){ tape.splice(tape.indexOf(gt),1); saveTape(); renderTape(); }
       delete genProg[genId];
-      pendingClear(); paymentUsed=false; sendBtn.disabled=false;
-      if(e&&e.needTopup) showToast(escAttr(e.message), '<a href="/topup.html">Пополнить баланс</a>');
-      else if(e&&e.needLogin) showToast(escAttr(e.message), '<a href="/account.html?return='+encodeURIComponent('/images.html')+'">Войти в кабинет</a>');
-      else showToast(e.message);
+      paymentUsed=false; sendBtn.disabled=false;
+      showToast(e.message);
     });
 }
+
+(function initPaymentReturn(){
+  var pid=new URLSearchParams(window.location.search).get('paymentId');
+  if(!pid) return;
+  activePaymentId=pid;
+  var pend=pendingGet();
+  if(!pend||pend.paymentId!==pid){ pendingClear(); return; }
+  fetch('/api/check-payment?paymentId='+encodeURIComponent(pid))
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(data.paid){ startGeneration(pid); }
+      else{ pendingClear(); showToast('Оплата не завершена. Черновик сохранён — можешь оплатить ещё раз.'); }
+    })
+    .catch(function(){ pendingClear(); showToast('Не удалось проверить оплату'); });
+})();
 
 /* --- горячие клавиши --- */
 document.addEventListener('keydown',function(e){
@@ -1351,36 +1385,48 @@ document.getElementById('shopBuy').addEventListener('click',function(){ alert('�
 var CAPS={
  'nano-banana-3':{refs:5,mask:1,outpaint:1,style:1,upscale:1,nobg:1,sizes:['1K','2K','4K']},
  'nano-banana-2.1':{refs:5,mask:1,outpaint:1,style:1,upscale:1,nobg:1,sizes:['1K','2K','4K']},
- 'nano-banana-2':{refs:3,mask:1,outpaint:1,style:1,upscale:1,nobg:1,sizes:['1K','2K','4K']}
+ 'nano-banana-2':{refs:3,mask:1,outpaint:1,style:1,upscale:1,nobg:1,sizes:['1K','2K','4K']},
+ 'gpt-image-1.5':{refs:1,mask:0,outpaint:0,style:0,upscale:0,nobg:0,sizes:['1K']},
+ 'gen4-image':{refs:1,mask:0,outpaint:0,style:0,upscale:0,nobg:0,sizes:['1K']},
+ 'grok-image':{refs:1,mask:0,outpaint:0,style:0,upscale:0,nobg:0,sizes:['1K']},
+ 'kling-image':{refs:1,mask:0,outpaint:0,style:0,upscale:0,nobg:0,sizes:['1K']},
+ 'qwen-image':{refs:1,mask:0,outpaint:0,style:0,upscale:0,nobg:0,sizes:['1K']}
 };
-var MODES=[['create','✦ Создать',0,''],['edit','✎ Изменить',1,''],['style','◐ Стиль',2,'style'],['inpaint','🖌 Маска',1,'mask'],['outpaint','⤢ Расширить',1,'outpaint'],['upscale','⬆ Апскейл',1,'upscale'],['nobg','⌫ Фон',1,'nobg']];
+var MODES=[['create','✦ Создать',0,'','Нарисовать новую картинку по описанию'],['edit','✎ Изменить',1,'','Поправить картинку словами'],['style','◐ Сменить стиль',2,'style','Перерисовать в другом стиле'],['inpaint','🖌 Изменить часть картинки',1,'mask','Закрась кистью место, которое нужно изменить'],['outpaint','⤢ Дорисовать края',1,'outpaint','Расширить кадр: нейросеть дорисует края'],['upscale','⬆ Повысить чёткость',1,'upscale','Сделать картинку чётче'],['nobg','⌫ Убрать фон',1,'nobg','Вырезать предмет и убрать фон']];
 var bMode='create', xRefs=[], bMaskData=null, lastTile=null;
 var chars=[]; try{chars=JSON.parse(localStorage.getItem('yk_banana_chars')||'[]');}catch(e){}
-function caps(){return CAPS[modelKey]||CAPS['nano-banana-2'];}
+function caps(){return CAPS[modelKey]||CAPS['kling-image'];}
 function firstRef(){ return refData || xRefs[0] || null; }
 function allRefs(){ var a=[]; if(refData)a.push(refData); return a.concat(xRefs).slice(0,caps().refs); }
 function renderX(){
   var el=document.getElementById('xChips'); el.innerHTML='';
   xRefs.forEach(function(r,i){ var d=document.createElement('span'); d.className='xc'; d.innerHTML='<img src="'+(r.indexOf('data:')===0?r:'data:image/jpeg;base64,'+r)+'"><button type="button">×</button>'; d.querySelector('button').onclick=function(){xRefs.splice(i,1);renderX();renderModes();}; el.appendChild(d); });
 }
+function offerSwitch(cap,label){
+  var best=null, box=document.getElementById('capOffer');
+  Object.keys(CAPS).forEach(function(k){ if(CAPS[k][cap]&&IMG_MODELS[k]&&(!best||IMG_MODELS[k].price<IMG_MODELS[best].price)) best=k; });
+  if(!best||!box){ showToast('Эта модель так не умеет — выбери другую в настройках'); return; }
+  var m=IMG_MODELS[best], nm=label.replace(/^[^А-Яа-яЁё]+/,'');
+  box.innerHTML='Модель «'+model().name+'» так не умеет: «'+nm+'». Умеет «'+m.name+'» ('+m.price+' 🐭 за картинку). <button type="button" id="capGo">Переключить</button><button type="button" id="capNo">Не надо</button>';
+  box.className='capoffer open';
+  document.getElementById('capGo').onclick=function(){ changeSetting('m',best); box.className='capoffer'; renderModes(); };
+  document.getElementById('capNo').onclick=function(){ box.className='capoffer'; };
+  clearTimeout(offerSwitch.t); offerSwitch.t=setTimeout(function(){ box.className='capoffer'; },10000);
+}
 function renderModes(){
   var seg=document.getElementById('modeSeg'); if(!seg)return; seg.innerHTML='';
   MODES.forEach(function(m){
     var ok=!m[3]||caps()[m[3]];
     var b=document.createElement('button'); b.type='button'; b.className='mb'+(bMode===m[0]?' on':'')+(ok?'':' off');
-    b.textContent=m[1]; b.title=ok?'':'Не работает на этой модели';
-    b.onclick=function(){ if(!ok){showToast('Не работает на этой модели: '+m[1]);return;} bMode=m[0];
+    b.textContent=m[1]; b.title=ok?m[4]:'Эта модель так не умеет: нажми, подскажу, какая умеет'; b.setAttribute('aria-disabled',ok?'false':'true');
+    b.onclick=function(){ if(!ok){offerSwitch(m[3],m[1]);return;} bMode=m[0]; if(m[0]==='inpaint'){document.getElementById('bMask').click();}
       if(m[0]==='upscale')promptBox.textContent='Повтори изображение в максимальном качестве и детализации';
       if(m[0]==='nobg')promptBox.textContent='Удали фон, оставь объект на чисто белом фоне';
-      if(m[0]==='outpaint')showToast('Выбери целевой формат кадра — кадр дорисуется по краям');
+      if(m[0]==='outpaint')showToast('Выбери нужные пропорции кадра в настройках: края дорисуются');
       renderModes(); };
     seg.appendChild(b);
   });
-  var cr=document.getElementById('capRow'); cr.innerHTML='';
-  [['mask','маска'],['outpaint','расширение'],['style','стиль'],['upscale','апскейл'],['nobg','фон']].forEach(function(c){
-    var i=document.createElement('span'); i.className='cap'+(caps()[c[0]]?'':' no'); i.textContent=caps()[c[0]]?c[1]:c[1]+' — не работает на этой модели'; cr.appendChild(i);
-  });
-  var sz=document.createElement('span'); sz.className='cap'+(caps().sizes.length>1?'':' no'); sz.textContent=caps().sizes.length>1?('разрешения '+caps().sizes.join('/')):'2K/4K — не работает на этой модели'; cr.appendChild(sz);
+  var cr=document.getElementById('capRow'); cr.innerHTML=''; cr.style.display='none';
   document.getElementById('bMask').className='mb'+(caps().mask?'':' off');
   document.getElementById('bAddRef').disabled=allRefs().length>=caps().refs;
   renderX();
@@ -1472,9 +1518,31 @@ renderModes();
 <style>#popMenu{display:none;position:fixed;z-index:300;background:rgba(14,18,16,.98);border:1px solid #232b16;border-radius:16px;padding:12px;width:min(560px,94vw);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(12px);scrollbar-width:thin;scrollbar-color:#A3E635 #0e1210}#popMenu.open{display:block}#popMenu::-webkit-scrollbar{width:8px}#popMenu::-webkit-scrollbar-track{background:#0e1210;border-radius:8px}#popMenu::-webkit-scrollbar-thumb{background:#6f9a25;border-radius:8px}#popMenu::-webkit-scrollbar-thumb:hover{background:#A3E635}</style>
 <script>
 /* ykPopBody: панель выбора живёт в body, координаты экрана, якорь к кнопке выбора */
-(function(){var p=document.getElementById(popMenu);var chip=document.getElementById(sumChip);if(!p||!chip)return;document.body.appendChild(p);function place(){var st=getComputedStyle(p);if(st.display===none||!p.offsetHeight)return;var vh=window.innerHeight,vw=window.innerWidth;p.style.maxHeight=(vh-16)+px;p.style.overflowY=auto;var h=p.offsetHeight,w=p.offsetWidth;var cr=chip.getBoundingClientRect();var top=cr.top-h-8;if(top<8)top=cr.bottom+8;if(top+h>vh-8)top=Math.max(8,vh-8-h);var left=Math.max(8,Math.min(cr.left,vw-w-8));p.style.top=top+px;p.style.left=left+px;p.style.bottom=auto;p.style.right=auto;}
-new MutationObserver(place).observe(p,{attributes:true,attributeFilter:[style,class],childList:true,subtree:true});
-setInterval(place,200);window.addEventListener(resize,place);window.addEventListener(scroll,place,true);})();
+(function(){var p=document.getElementById('popMenu');var chip=document.getElementById('sumChip');if(!p||!chip)return;document.body.appendChild(p);function place(){var st=getComputedStyle(p);if(st.display==='none'||!p.offsetHeight)return;var vh=window.innerHeight,vw=window.innerWidth;p.style.maxHeight=(vh-16)+'px';p.style.overflowY='auto';var h=p.offsetHeight,w=p.offsetWidth;var cr=chip.getBoundingClientRect();var top=cr.top-h-8;if(top<8)top=cr.bottom+8;if(top+h>vh-8)top=Math.max(8,vh-8-h);var left=Math.max(8,Math.min(cr.left,vw-w-8));p.style.top=top+'px';p.style.left=left+'px';p.style.bottom='auto';p.style.right='auto';}
+new MutationObserver(place).observe(p,{attributes:true,attributeFilter:['style','class'],childList:true,subtree:true});
+setInterval(place,200);window.addEventListener('resize',place);window.addEventListener('scroll',place,true);})();
+</script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i);}
+  function syncWall(){ var g=$('tapeGrid'),w=document.querySelector('.wallbar'); if(g&&w) w.style.display=g.children.length?'':'none'; }
+  var tg=$('tapeGrid'); if(tg&&window.MutationObserver) new MutationObserver(syncWall).observe(tg,{childList:true});
+  syncWall(); setTimeout(syncWall,600);
+  var K='yk_spent_today';
+  function today(){ return new Date().toISOString().slice(0,10); }
+  function getSpent(){ try{ var o=JSON.parse(localStorage.getItem(K)||'null'); return o&&o.d===today()?o.v:0; }catch(e){ return 0; } }
+  function addSpent(n){ try{ localStorage.setItem(K,JSON.stringify({d:today(),v:getSpent()+n})); }catch(e){} paint(); }
+  function aaOn(){ return (typeof alwaysApprove!=='undefined')&&alwaysApprove; }
+  function paint(){
+    document.querySelectorAll('.spentVal').forEach(function(e){ e.textContent=getSpent(); });
+    var a=$('aaState'); if(a) a.textContent=aaOn()?'включено':'выключено';
+    var o=$('aaOff'); if(o) o.style.display=aaOn()?'':'none';
+  }
+  if(typeof window.doPay==='function'){ var _dp=window.doPay; window.doPay=function(p){ if(p){ try{ addSpent(price()); }catch(e){} } return _dp.apply(this,arguments); }; }
+  var ac=$('approveCard'); if(ac){ var d=document.createElement('div'); d.className='aptoday'; d.innerHTML='Сегодня уже потрачено: <b class="spentVal">0</b> 🐭'; ac.appendChild(d); }
+  var off=$('aaOff'); if(off) off.onclick=function(){ alwaysApprove=false; try{ localStorage.removeItem('yk_always_approve'); }catch(e){} paint(); };
+  paint(); setInterval(paint,1500);
+})();
 </script>
 </body>
 </html>
