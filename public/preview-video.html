@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студия видео — Ёшкин кот</title>
+<meta name="description" content="Опиши сцену словами — нейросеть снимет ролик за пару минут.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#0b0e08; --bg2:#111509; --panel:#141a0d; --line:#243019;
+  --lime:#c6ff3d; --lime-dim:#9dd62e; --text:#eaf1e0; --muted:#9aa98a;
+  --r:16px; --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;font-size:15px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s
+}
+.btn:active{transform:translateY(1px)}
+.btn--lime{background:var(--lime);color:#0e1305}
+.btn--lime:hover{background:#d4ff62}
+.btn--lime[disabled]{background:#2a3320;color:#7f8c70;cursor:not-allowed}
+.btn--ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn--ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn--sm{padding:9px 16px;font-size:14px}
+
+/* ---------- шапка (как на главной) ---------- */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(11,14,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.logo svg{width:26px;height:26px;flex:none}
+.nav{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav__i{position:relative}
+.nav__a,.nav summary{
+  display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;
+  font-size:14.5px;color:var(--muted);cursor:pointer;list-style:none
+}
+.nav summary::-webkit-details-marker{display:none}
+.nav__a:hover,.nav summary:hover{color:var(--lime);background:#161d0e}
+.nav details[open] summary{color:var(--lime)}
+.drop-list{
+  position:absolute;top:calc(100% + 6px);left:0;min-width:180px;margin:0;padding:6px;list-style:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)
+}
+.drop-list a{display:block;padding:9px 12px;border-radius:8px;font-size:14.5px;color:var(--text)}
+.drop-list a:hover{background:#1b2311;color:var(--lime)}
+@media(hover:hover){ .nav__i:hover .drop-list{display:block} }
+@media(hover:none){ .nav__i .drop-list{display:none} .nav details[open] .drop-list{display:block} }
+.hdr__right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.cabinet{position:relative}
+.cabinet.pulse .btn--cab{animation:cabPulse 1.6s ease-in-out infinite}
+@keyframes cabPulse{0%,100%{box-shadow:0 0 0 0 rgba(198,255,61,.45)}50%{box-shadow:0 0 0 8px rgba(198,255,61,0)}}
+
+/* кот-маскот */
+.cat-link{position:relative;display:block;width:48px;height:48px;flex:none;border-radius:12px;cursor:pointer}
+.cat-link svg{width:48px;height:48px;display:block}
+.cat-body{transform-origin:50% 92%;animation:catBreath 3.6s ease-in-out infinite}
+.is-jumping .cat-body{animation:none;transform:translateY(-3px) scale(1.04)}
+.is-static .cat-body{animation:none}
+@keyframes catBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+.cat-fly{position:absolute;right:-6px;top:0;width:16px;height:16px;opacity:0;transition:opacity .15s}
+.cat-fly.show{opacity:1;animation:flyBuzz .5s linear infinite}
+@keyframes flyBuzz{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,-3px)}}
+.cat-tip{
+  position:absolute;right:0;top:52px;white-space:nowrap;font-size:12.5px;font-weight:700;
+  color:#0e1305;background:var(--lime);padding:5px 10px;border-radius:9px;
+  opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none
+}
+.cat-tip.show{opacity:1;transform:translateY(0)}
+
+/* ---------- студия ---------- */
+.studio{padding:30px 0 20px}
+.studio__title{font-size:clamp(24px,3.4vw,34px)}
+.studio__grid{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:22px;align-items:start}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:80px}
+.plabel{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+
+.msel{
+  width:100%;text-align:left;background:#10160b;border:1px solid var(--line);border-radius:12px;
+  padding:11px 38px 11px 13px;cursor:pointer;color:var(--text);position:relative;font:inherit
+}
+.msel:hover{border-color:var(--lime-dim)}
+.msel__name{display:block;font-weight:700;font-size:15px}
+.msel__sub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.msel__chev{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--muted)}
+.mpop{
+  margin-top:8px;background:#0f140a;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden
+}
+.mpop__search{
+  width:100%;background:#0b0e08;border:0;border-bottom:1px solid var(--line);
+  padding:11px 13px;color:var(--text);font:inherit;font-size:14px;outline:none
+}
+.mpop__list{max-height:300px;overflow:auto;padding:6px}
+.mitem{
+  display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;
+  padding:9px 10px;cursor:pointer;color:var(--text);font:inherit
+}
+.mitem:hover{background:#1b2311}
+.mitem.is-on{background:#1b2311;outline:1px solid var(--lime-dim)}
+.mitem__n{display:block;font-weight:700;font-size:14.5px}
+.mitem__s{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.new{
+  font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  background:#f2a54d;color:#1a0f04;padding:2px 7px;border-radius:7px;margin-left:6px;vertical-align:1px
+}
+.mdesc{font-size:13.5px;color:var(--muted);margin-top:9px;line-height:1.45}
+
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{
+  flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer
+}
+.tab:hover{color:var(--lime)}
+.tab.is-on{background:#1b2311;color:var(--lime);border-color:var(--lime-dim)}
+
+.up{
+  display:block;border:1px dashed var(--line);border-radius:12px;padding:13px;cursor:pointer;
+  transition:border-color .15s,background .15s;margin-bottom:10px
+}
+.up:hover{border-color:var(--lime);background:#10160b}
+.up input{display:none}
+.up__t{display:block;font-size:13.5px;font-weight:700}
+.up__s{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.up__f{display:block;font-size:12.5px;color:var(--lime);margin-top:5px;word-break:break-all}
+.up__f:empty{display:none}
+
+.mnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+.mnote--warn{color:#e8c27a}
+
+.refs{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ref{
+  font-size:12px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;
+  color:var(--lime);background:#10160b;cursor:pointer
+}
+.ref:hover{border-color:var(--lime)}
+
+.prompt{position:relative}
+.prompt textarea{
+  width:100%;min-height:132px;resize:vertical;background:#10160b;border:1px solid var(--line);
+  border-radius:12px;padding:12px 13px 40px;color:var(--text);font:inherit;font-size:14.5px;line-height:1.5;outline:none
+}
+.prompt textarea:focus{border-color:var(--lime-dim)}
+.prompt__exp{
+  position:absolute;right:9px;bottom:9px;background:#1b2311;border:1px solid var(--line);border-radius:9px;
+  color:var(--lime);font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;cursor:pointer
+}
+.prompt__exp:hover{border-color:var(--lime)}
+
+.params{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#10160b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--text);font:inherit;cursor:pointer
+}
+.params:hover{border-color:var(--lime-dim)}
+.params span{font-size:13px;color:var(--muted)}
+.params b{font-size:14.5px}
+
+.gen{width:100%;margin-top:10px;padding:14px 18px;font-size:15px}
+.balance{font-size:12.5px;color:var(--muted);text-align:center}
+.balance b{color:var(--lime)}
+
+/* холст */
+.canvas-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.canvas{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  min-height:340px;padding:18px
+}
+.canvas__empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:300px;text-align:center}
+.canvas__empty p{font-size:17px;font-weight:700}
+.canvas__empty .canvas__hint{font-size:13.5px;color:var(--muted);font-weight:400}
+.canvas__empty a{color:var(--lime);font-size:13.5px;text-decoration:underline;text-underline-offset:2px}
+
+.tasks{display:flex;flex-direction:column;gap:14px}
+.task{background:#10160b;border:1px solid var(--line);border-radius:12px;padding:14px}
+.task__top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.task__top b{font-size:14.5px}
+.task__m{font-size:12.5px;color:var(--lime);font-weight:700;white-space:nowrap}
+.task__p{margin-top:7px;font-size:13.5px;color:var(--muted);line-height:1.45;word-break:break-word}
+.bar{margin-top:12px;height:7px;border-radius:99px;background:#1a2311;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.task__st{margin-top:7px;font-size:12px;color:var(--muted)}
+.task__done{
+  margin-top:12px;height:190px;border-radius:12px;border:1px solid var(--line);
+  background:linear-gradient(135deg,#1b2415,#0d110a);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px
+}
+.task__done .play{width:46px;height:46px;border-radius:50%;background:var(--lime);color:#0e1305;
+  display:flex;align-items:center;justify-content:center;font-size:17px;padding-left:3px}
+
+/* блоки о модели */
+.mblock{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.mblock h2{font-size:19px}
+.mblock p{margin-top:10px;font-size:14.5px;color:var(--muted);line-height:1.55}
+.facts{width:100%;border-collapse:collapse;margin-top:14px}
+.facts td{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;vertical-align:top}
+.facts td:first-child{color:var(--muted);width:38%}
+.ex{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.ex button{
+  text-align:left;background:#10160b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--text);font:inherit;font-size:14px;cursor:pointer;line-height:1.45
+}
+.ex button:hover{border-color:var(--lime);color:var(--lime)}
+
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.faq details{background:#10160b;border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--lime);font-size:19px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq__a{padding:0 0 14px;font-size:14px;color:var(--muted);line-height:1.55}
+
+/* модалки */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,6,7,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal[hidden]{display:none}
+.modal__box{
+  width:100%;max-width:480px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  max-height:86vh;display:flex;flex-direction:column;overflow:hidden
+}
+.modal__box--prompt{max-width:760px}
+.modal__head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--line)}
+.modal__head b{font-size:16px}
+.modal__x{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.modal__x:hover{color:var(--lime)}
+.modal__body{padding:16px 18px 18px;overflow:auto}
+
+.fld{margin-bottom:16px}
+.fld:last-child{margin-bottom:0}
+.fld__t{display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--text);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer
+}
+.chip:hover{border-color:var(--lime-dim)}
+.chip.is-on{background:var(--lime);border-color:var(--lime);color:#0e1305}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{
+  width:70px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;
+  color:var(--text);font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:7px
+}
+.tile:hover{border-color:var(--lime-dim)}
+.tile.is-on{border-color:var(--lime);background:#1b2311}
+.tile__r{display:block;width:34px;background:#243019;border-radius:3px}
+.tile.is-on .tile__r{background:var(--lime)}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input[type=range]{flex:1;accent-color:var(--lime)}
+.rng output{font-size:14px;font-weight:700;color:var(--lime);min-width:52px;text-align:right}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.sw input{accent-color:var(--lime);width:18px;height:18px}
+.sw em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:auto}
+
+#bigPrompt{
+  width:100%;min-height:300px;resize:vertical;background:#10160b;border:1px solid var(--line);
+  border-radius:12px;padding:13px;color:var(--text);font:inherit;font-size:15px;line-height:1.55;outline:none
+}
+#bigPrompt:focus{border-color:var(--lime-dim)}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.pfoot span{font-size:12.5px;color:var(--muted)}
+.pfoot div{display:flex;gap:8px}
+
+/* футер (как на главной) */
+.ftr{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 40px;margin-top:40px}
+.ftr__top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px}
+.ftr__links{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--muted)}
+.ftr__links a:hover{color:var(--lime)}
+.ftr__cols{display:flex;flex-wrap:wrap;gap:26px 48px;margin-top:26px;align-items:flex-start}
+.ftr__docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)}
+.ftr__docs a:hover{color:var(--lime)}
+.ftr__side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ftr__max{font-size:13px;color:var(--lime);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.ftr__max:hover{border-color:var(--lime)}
+.ftr__pay{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.ftr__req{margin-top:22px;font-size:12px;color:#7d8a70}
+.ftr__disc{margin-top:10px;font-size:11.5px;color:#6b7860;line-height:1.6;max-width:760px}
+
+@media(max-width:980px){
+  .studio__grid{grid-template-columns:1fr}
+  .panel{position:static}
+}
+@media(max-width:700px){
+  .hdr__in{gap:12px}
+  .logo span{display:none}
+  .nav{margin-left:0}
+  .nav__a,.nav summary{padding:9px 9px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-body,.cat-fly.show,.cabinet.pulse .btn--cab{animation:none !important}
+  .bar i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG-спрайт кота: плоский вектор по референсу, 4 позы -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="cat-sit" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="50" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M33 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M67 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M37 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M63 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="50" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M44 21 l3 7 M50 19 l0 8 M56 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="42" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="58" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="43" cy="37" r="1" fill="#fff"/><circle cx="59" cy="37" r="1" fill="#fff"/>
+    <path d="M48 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M50 48 q-3 4 -6 2 M50 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M36 44 l-10 -2 M36 48 l-10 3 M64 44 l10 -2 M64 48 l10 3" stroke="#2a1a0a" stroke-width=".9" stroke-linecap="round"/>
+    <ellipse cx="42" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="58" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-jump" viewBox="0 0 100 100">
+    <path d="M20 68 q-8 -14 2 -22" fill="none" stroke="#e08e42" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="40" cy="64" rx="24" ry="14" transform="rotate(-18 40 64)" fill="#f2a54d"/>
+    <ellipse cx="44" cy="70" rx="13" ry="8" transform="rotate(-18 44 70)" fill="#fdf1dc"/>
+    <path d="M60 48 l4 -14 l12 8 z" fill="#f2a54d"/>
+    <path d="M78 46 l-1 -14 l-12 8 z" fill="#f2a54d"/>
+    <circle cx="70" cy="54" r="16" fill="#f2a54d"/>
+    <ellipse cx="74" cy="62" rx="8" ry="6" fill="#fdf1dc"/>
+    <circle cx="64" cy="52" r="3" fill="#2a1a0a"/><circle cx="76" cy="50" r="3" fill="#2a1a0a"/>
+    <circle cx="65" cy="51" r=".9" fill="#fff"/><circle cx="77" cy="49" r=".9" fill="#fff"/>
+    <path d="M71 59 h4 l-2 3 z" fill="#e8807c"/>
+    <ellipse cx="88" cy="40" rx="7" ry="6" transform="rotate(-28 88 40)" fill="#fdf1dc"/>
+    <ellipse cx="28" cy="84" rx="6" ry="4.5" transform="rotate(18 28 84)" fill="#fdf1dc"/>
+    <ellipse cx="52" cy="88" rx="6" ry="4.5" transform="rotate(18 52 88)" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-sleep" viewBox="0 0 100 100">
+    <ellipse cx="52" cy="70" rx="30" ry="18" fill="#f2a54d"/>
+    <path d="M80 82 q12 -4 8 -18" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <path d="M22 58 l3 -13 l12 8 z" fill="#f2a54d"/>
+    <path d="M44 56 l-2 -12 l-11 8 z" fill="#f2a54d"/>
+    <circle cx="34" cy="68" r="14" fill="#f2a54d"/>
+    <ellipse cx="30" cy="74" rx="7" ry="5" fill="#fdf1dc"/>
+    <path d="M25 66 q4 3 8 0 M35 66 q4 3 8 0" stroke="#2a1a0a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M27 72 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M40 80 q10 6 22 2" stroke="#d5813a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="cat-invite" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="46" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="46" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M29 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M63 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M33 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M59 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="46" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M40 21 l3 7 M46 19 l0 8 M52 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="46" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="38" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="54" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="39" cy="37" r="1" fill="#fff"/><circle cx="55" cy="37" r="1" fill="#fff"/>
+    <path d="M44 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M46 48 q-3 4 -6 2 M46 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="76" cy="46" rx="6" ry="11" transform="rotate(22 76 46)" fill="#fdf1dc"/>
+    <circle cx="78" cy="44" r="1.6" fill="#e8807c"/>
+    <ellipse cx="38" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="54" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+</svg>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l3 3M20 6l-3 3" stroke="#c6ff3d" stroke-width="1.6" stroke-linecap="round"/><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+      <span>Ёшкин кот</span>
+    </a>
+
+    <nav class="nav" aria-label="Основное меню">
+      <div class="nav__i">
+        <details>
+          <summary>Услуги</summary>
+          <ul class="drop-list">
+            <li><a href="/gen.html">Видео</a></li>
+            <li><a href="/images.html">Картинки</a></li>
+            <li><a href="/music.html">Музыка</a></li>
+            <li><a href="/chat.html">Чат</a></li>
+            <li><a href="/upgrade.html">Улучшить видео</a></li>
+          </ul>
+        </details>
+      </div>
+      <a class="nav__a" href="/prices.html">Цены</a>
+      <a class="nav__a" href="/help.html">Помощь</a>
+      <a class="nav__a" href="/examples.html">Витрина</a>
+    </nav>
+
+    <div class="hdr__right">
+      <div class="cabinet" id="cabinetBox">
+        <a class="cat-link" href="/account.html" id="cat" aria-label="Кабинет">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="cat-body"><use id="catUse" href="#cat-sit"/></g>
+          </svg>
+          <svg class="cat-fly" id="catFly" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="11" r="3" fill="#c6ff3d"/>
+            <ellipse cx="6" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+            <ellipse cx="14" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+          </svg>
+        </a>
+        <span class="cat-tip" id="catTip">Новые мышки!</span>
+      </div>
+      <a class="btn btn--sm btn--ghost btn--cab" id="cabinetBtn" href="/account.html">Кабинет</a>
+    </div>
+  </div>
+</header>
+
+<main class="studio">
+  <div class="wrap">
+    <h1 class="studio__title">Студия видео</h1>
+
+    <div class="studio__grid">
+
+      <!-- ===== ЛЕВАЯ ПАНЕЛЬ ===== -->
+      <aside class="panel">
+
+        <div>
+          <span class="plabel">Модель</span>
+          <button class="msel" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="msel__name" id="modelBtnName">—</span>
+            <span class="msel__sub" id="modelBtnSub"></span>
+            <svg class="msel__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+
+          <div class="mpop" id="modelPop" hidden>
+            <input class="mpop__search" id="modelSearch" type="search" placeholder="Поиск по названию" autocomplete="off">
+            <div class="mpop__list" id="modelList" role="listbox"></div>
+          </div>
+
+          <p class="mdesc" id="modelDesc"></p>
+        </div>
+
+        <div>
+          <div class="tabs" id="modeTabs" hidden>
+            <button class="tab is-on" data-mode="frames" type="button">Кадры</button>
+            <button class="tab" data-mode="refs" type="button">Референсы</button>
+          </div>
+
+          <div id="framesPanel">
+            <label class="up" id="upFirst">
+              <input type="file" accept="image/*" id="firstInput">
+              <span class="up__t">Первый кадр — с чего начнётся видео</span>
+              <span class="up__s">Необязательно</span>
+              <span class="up__f" id="firstThumb"></span>
+            </label>
+            <label class="up" id="upLast">
+              <input type="file" accept="image/*" id="lastInput">
+              <span class="up__t">Последний кадр — чем закончится</span>
+              <span class="up__s">Необязательно</span>
+              <span class="up__f" id="lastThumb"></span>
+            </label>
+            <p class="mnote mnote--warn" id="frameNote" hidden>Эта модель кадры не использует — для неё они не нужны</p>
+          </div>
+
+          <div id="refsPanel" hidden>
+            <label class="up">
+              <input type="file" multiple id="refsInput" accept="image/*,video/*,audio/*">
+              <span class="up__t">Загрузить материалы</span>
+              <span class="up__s">Картинки, видео, аудио — в промпте ссылайся @Image1, @Video1, @Audio1</span>
+            </label>
+            <div class="refs" id="refsList"></div>
+          </div>
+        </div>
+
+        <div>
+          <span class="plabel">Промпт</span>
+          <div class="prompt">
+            <textarea id="prompt" rows="5" placeholder="Опиши сцену: кто в кадре, что делает, какой свет и настроение"></textarea>
+            <button class="prompt__exp" id="promptExpand" type="button">Развернуть</button>
+          </div>
+          <p class="mnote" id="promptHint"></p>
+        </div>
+
+        <div>
+          <button class="params" id="paramsBtn" type="button">
+            <span>Параметры</span><b id="paramsSummary">—</b>
+          </button>
+          <button class="btn btn--lime gen" id="genBtn" type="button">Сгенерировать</button>
+          <p class="mnote" id="genNote"></p>
+          <p class="balance">Демо-баланс: <b id="balance">1000</b> мышек · черновик, сеть и оплата не работают</p>
+        </div>
+
+      </aside>
+
+      <!-- ===== ХОЛСТ И БЛОКИ О МОДЕЛИ ===== -->
+      <div class="canvas-col">
+
+        <div class="canvas" id="canvas">
+          <div class="canvas__empty" id="canvasEmpty">
+            <p>Пока пусто — опиши сцену и нажми «Сгенерировать»</p>
+            <p class="canvas__hint">Здесь появятся твои ролики. Пока их нет.</p>
+            <a href="/account.html">Войти в кабинет</a>
+          </div>
+          <div class="tasks" id="tasks"></div>
+        </div>
+
+        <section class="mblock">
+          <h2>Что это за модель</h2>
+          <p id="aboutText"></p>
+          <table class="facts" id="facts"></table>
+        </section>
+
+        <section class="mblock">
+          <h2>Примеры промптов</h2>
+          <div class="ex" id="examples"></div>
+        </section>
+
+        <!-- Гайды и статьи: место зарезервировано, блок появится с первым гайдом
+        <section class="mblock">
+          <h2>Гайды и статьи</h2>
+        </section>
+        -->
+
+        <section class="mblock">
+          <h2>Частые вопросы</h2>
+          <div class="faq" id="mfaq"></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== МОДАЛКА ПАРАМЕТРОВ ===== -->
+<div class="modal" id="modalParams" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-label="Параметры">
+    <div class="modal__head"><b>Параметры</b><button class="modal__x" id="paramsX" type="button" aria-label="Закрыть">×</button></div>
+    <div class="modal__body" id="pBody"></div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА ПРОМПТА ===== -->
+<div class="modal" id="modalPrompt" hidden>
+  <div class="modal__box modal__box--prompt" role="dialog" aria-modal="true" aria-label="Промпт">
+    <div class="modal__head"><b>Промпт</b><button class="modal__x" id="promptX" type="button" aria-label="Закрыть">×</button></div>
+    <div class="modal__body">
+      <textarea id="bigPrompt" rows="14"></textarea>
+      <div class="pfoot">
+        <span id="pCount">0 символов</span>
+        <div>
+          <button class="btn btn--sm btn--ghost" id="pClear" type="button">Очистить</button>
+          <button class="btn btn--sm btn--lime" id="pDone" type="button">Готово</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+        <span>Ёшкин кот</span>
+      </a>
+      <nav class="ftr__links" aria-label="Футер">
+        <a href="/gen.html">Студии</a>
+        <a href="/prices.html">Цены</a>
+        <a href="/examples.html">Витрина</a>
+        <a href="/help.html">Помощь</a>
+      </nav>
+    </div>
+
+    <div class="ftr__cols">
+      <ul class="ftr__docs">
+        <li><a href="/license.html">Оферта</a></li>
+        <li><a href="/privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="/consent-pd.html">Согласие на обработку и публикацию данных</a></li>
+        <li><a href="/ai-content.html">Политика по ИИ-контенту</a></li>
+        <li><a href="/help.html#payback">Возврат</a></li>
+        <li><a href="/requisites.html">Реквизиты</a></li>
+        <li><a href="/cookies.html">Настройки cookie</a></li>
+      </ul>
+      <div class="ftr__side">
+        <a class="ftr__max" href="https://max.ru/u/f9LHodD0cOLVT33EzdM87gT2rXMhacEuGnyXMDxe_TZkooMD5I4tbbnCAZY" target="_blank" rel="noopener">Написать в MAX</a>
+        <span class="ftr__pay">Принимаем к оплате: МИР и СБП</span>
+      </div>
+    </div>
+
+    <p class="ftr__req">© 2026 Ёшкин кот · ИИ-генерация через сторонних провайдеров · файлы храним 30 дней</p>
+    <p class="ftr__disc">Сервис не является официальным продуктом разработчиков моделей; названия моделей упоминаются для описания совместимости; доступ к моделям — через API; товарные знаки принадлежат их владельцам.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =====================================================================
+     ЦЕНЫ. Черновик: боевые цены позже из админ-панели.
+     HappyWan / Wan 3.0 — 39 + секунды × 12/24/48 по качеству (решение владельца).
+     Seedance — 129/199 + (сек − 5) × 15/30 + надбавка 0/200/300.
+     Остальные — ВРЕМЕННО.
+     ===================================================================== */
+  function perSec(map){
+    return function(q, sec){
+      var k = map[q] != null ? map[q] : map[Object.keys(map)[0]];
+      return k * sec;
+    };
+  }
+  function pWan(q, sec){
+    var k = q === '480p' ? 12 : q === '720p' ? 24 : 48;
+    return 39 + sec * k;
+  }
+  function pSeedance(q, sec){
+    var low = (q === '480p' || q === '720p');
+    var base = low ? 129 : 199;
+    var per  = low ? 15 : 30;
+    var sur  = q === '1080p' ? 200 : q === '4K' ? 300 : 0;
+    return base + Math.max(0, sec - 5) * per + sur;
+  }
+
+  /* =====================================================================
+     КАРТОЧКИ МОДЕЛЕЙ.
+     Пометка ВРЕМЕННО — у моделей без точных лимитов и у временных цен.
+     ===================================================================== */
+  var MODELS = [
+    {
+      id:'kling45', name:'Kling 4.5', badge:true,
+      sub:'Ролики до 45 секунд со звуком, из первого и последнего кадра',
+      desc:'Пишет ролики за один проход, звук (диалоги, музыка, шумы) создаёт вместе с видео.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:45,step:1,def:5},
+      qualities:['480p','1080p'], qdef:'1080p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: perSec({'480p':55,'1080p':75})            /* ВРЕМЕННО */
+    },
+    {
+      id:'kling40', name:'Kling 4.0', badge:false,
+      sub:'Из первого кадра с последним, до 30 секунд',
+      desc:'Классика: собирает ролик из первого и последнего кадра, звук стерео всегда.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p','4K'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: perSec({'480p':50,'720p':65,'1080p':85,'4K':110})   /* ВРЕМЕННО */
+    },
+    {
+      id:'seedance26', name:'Seedance 2.6', badge:true,
+      sub:'Новое поколение: референсы, редактирование, до 4K',
+      desc:'Свежее поколение: референсы, правка и продление, качество до 4K.',
+      type:'Видео по тексту и референсам',
+      dur:{min:4,max:30,step:1,def:5},
+      qualities:['720p','1080p','4K'], qdef:'1080p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:false, last:false, refs:true, edit:true,    /* ВРЕМЕННО: кадры уточнить по каталогу провайдера */
+      sound:'toggle', speed:false,
+      price: pSeedance
+    },
+    {
+      id:'seedance25', name:'Seedance 2.5', badge:false,
+      sub:'Универсальное ИИ-видео по тексту и кадрам',
+      desc:'Универсальная модель: текст, кадры, референсы, правка и продление.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: pSeedance
+    },
+    {
+      id:'happywan', name:'HappyWan', badge:true,
+      sub:'Видео Alibaba со звуком и речью, до 45 секунд',
+      desc:'Видео Alibaba со звуком и речью, звук включён по умолчанию и на цену не влияет.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:2,max:45,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'toggle', speed:false,
+      price: pWan
+    },
+    {
+      id:'pixverse', name:'PixVerse V7', badge:false,
+      sub:'Самый доступный: до 60 секунд, много форматов кадра',
+      desc:'Самый доступный: до 60 секунд, восемь форматов кадра. В промпте можно ставить метки времени.',
+      type:'Видео по тексту, кадру и референсам',
+      dur:{min:3,max:60,step:1,def:5},
+      qualities:['720p','1080p','2K'], qdef:'720p',
+      formats:['21:9','16:9','5:4','4:3','1:1','3:4','4:5','9:16'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,
+      sound:'toggle', speed:false,
+      price: perSec({'720p':8,'1080p':12,'2K':16})      /* ВРЕМЕННО */
+    },
+    {
+      id:'wan30', name:'Wan 3.0', badge:false,
+      sub:'Видео со звуком по тексту и кадрам',
+      desc:'Видео со звуком по тексту и кадрам, уверенная русская речь, шесть форматов кадра.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:2,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['21:9','16:9','4:3','1:1','3:4','9:16'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,
+      sound:'always', speed:false,
+      price: pWan
+    },
+    {
+      id:'hailuo', name:'Hailuo H3', badge:false,
+      sub:'Живая анимация персонажей',
+      desc:'Живая анимация персонажей: мимика и движение получаются естественными.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'1080p',        /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,   /* ВРЕМЕННО */
+      sound:'toggle', speed:true,                      /* ВРЕМЕННО */
+      price: perSec({'720p':30,'1080p':45})            /* ВРЕМЕННО */
+    },
+    {
+      id:'magi2', name:'MAGI-2', badge:false,
+      sub:'Ролики в 1080p со звуком',
+      desc:'Ролики в 1080p со звуком: короткий кадр, аккуратная картинка.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['1080p'], qdef:'1080p',               /* ВРЕМЕННО */
+      formats:['16:9','9:16'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,    /* ВРЕМЕННО */
+      sound:'always', speed:false,
+      price: perSec({'1080p':60})                      /* ВРЕМЕННО */
+    },
+    {
+      id:'grok', name:'Grok Imagine', badge:false,
+      sub:'По тексту или по картинке, со звуком',
+      desc:'По тексту или по картинке, со звуком: быстрый черновой кадр.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:15,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'720p',         /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,   /* ВРЕМЕННО */
+      sound:'toggle', speed:true,                      /* ВРЕМЕННО */
+      price: perSec({'720p':28,'1080p':42})            /* ВРЕМЕННО */
+    },
+    {
+      id:'gemini', name:'Gemini Omni Flash', badge:false,
+      sub:'Быстрые ролики, правки и продление своего видео на 3–10 секунд',
+      desc:'Быстрые короткие ролики. Продление своего видео — отдельный сценарий, здесь снимаем с нуля.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'720p',         /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,    /* ВРЕМЕННО */
+      sound:'toggle', speed:false,
+      price: perSec({'720p':26,'1080p':40})            /* ВРЕМЕННО */
+    }
+  ];
+
+  var EXAMPLES = [
+    'Кот на подоконнике ловит солнечного зайчика',
+    'Котяра в шапке-невидимке крадётся за сосиской',
+    'Капли дождя по окну крупным планом'
+  ];
+
+  /* =====================================================================
+     СОСТОЯНИЕ
+     ===================================================================== */
+  var state = {
+    modelId:'kling45',
+    mode:'frames',
+    prompt:'',
+    quality:'1080p',
+    duration:5,
+    format:'16:9',
+    sound:true,
+    speed:'fast',
+    firstFrame:null,
+    lastFrame:null,
+    refs:[],
+    tasks:[],
+    balance:1000
+  };
+  var taskSeq = 0;
+
+  function cur(){
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === state.modelId) return MODELS[i];
+    return MODELS[0];
+  }
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function $(id){ return document.getElementById(id); }
+
+  /* =====================================================================
+     РЕНДЕР ПАНЕЛИ
+     ===================================================================== */
+  function selectModel(id){
+    var m = null;
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) m = MODELS[i];
+    if (!m) return;
+    state.modelId = id;
+    state.quality = m.qdef;
+    state.duration = m.dur.def;
+    state.format = m.fdef;
+    state.sound = true;
+    state.speed = m.speed ? 'fast' : null;
+    if (!m.refs) state.mode = 'frames';
+    else if (!(m.first || m.last)) state.mode = 'refs';
+    else state.mode = 'frames';
+    renderAll();
+  }
+
+  function summary(){
+    return state.quality + ', ' + state.duration + ' с';
+  }
+
+  function promptHint(m){
+    if (m.id === 'pixverse') return 'Можно расписать по времени: [2.5s] кот прыгает, [4s-6s] приземляется. Метки — с точностью до 0,1 с.';
+    if (m.id === 'gemini') return 'Продление своего видео — отдельный сценарий, здесь снимаем с нуля.';
+    return 'Опиши сцену: кто в кадре, что делает, какой свет и настроение.';
+  }
+
+  function calcPrice(){
+    var m = cur();
+    return Math.max(1, Math.round(m.price(state.quality, state.duration)));
+  }
+  function activeCount(){
+    var n = 0;
+    for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].status === 'run') n++;
+    return n;
+  }
+
+  function renderPanel(){
+    var m = cur();
+
+    $('modelBtnName').textContent = m.name;
+    $('modelBtnSub').textContent = m.sub;
+    $('modelDesc').textContent = m.desc;
+
+    var hasFrames = m.first || m.last;
+    if (!m.refs) state.mode = 'frames';
+    else if (!hasFrames) state.mode = 'refs';
+
+    var tabs = $('modeTabs');
+    tabs.hidden = !(hasFrames && m.refs);
+    var tabEls = tabs.querySelectorAll('.tab');
+    for (var i = 0; i < tabEls.length; i++){
+      tabEls[i].classList.toggle('is-on', tabEls[i].dataset.mode === state.mode);
+    }
+
+    $('framesPanel').hidden = (state.mode !== 'frames') || !hasFrames;
+    $('refsPanel').hidden = (state.mode !== 'refs') || !m.refs;
+    $('upFirst').hidden = !m.first;
+    $('upLast').hidden = !m.last;
+
+    var badFrames = (state.firstFrame && !m.first) || (state.lastFrame && !m.last);
+    $('frameNote').hidden = !badFrames;
+
+    $('firstThumb').textContent = state.firstFrame ? state.firstFrame.name : '';
+    $('lastThumb').textContent = state.lastFrame ? state.lastFrame.name : '';
+
+    $('promptHint').textContent = promptHint(m);
+    $('paramsSummary').textContent = summary();
+
+    var btn = $('genBtn');
+    if (activeCount() >= 2){
+      btn.disabled = true;
+      btn.textContent = 'Обе задачи заняты — подождите';
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Сгенерировать · ' + calcPrice() + ' мышек';
+    }
+    $('genNote').textContent = activeCount() >= 2
+      ? 'Очередь бесплатна и не списывает мышки.'
+      : 'Мышки списываются при запуске задачи.';
+    $('balance').textContent = state.balance;
+  }
+
+  function renderList(filter){
+    var box = $('modelList');
+    box.innerHTML = '';
+    var q = (filter || '').trim().toLowerCase();
+    var sorted = MODELS.slice().sort(function(a, b){
+      return (b.badge ? 1 : 0) - (a.badge ? 1 : 0);
+    });
+    sorted.forEach(function(m){
+      if (q && m.name.toLowerCase().indexOf(q) < 0) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mitem' + (m.id === state.modelId ? ' is-on' : '');
+      b.setAttribute('role', 'option');
+      b.innerHTML = '<span class="mitem__n">' + esc(m.name) + (m.badge ? ' <em class="new">Новое</em>' : '') +
+                    '</span><span class="mitem__s">' + esc(m.sub) + '</span>';
+      b.addEventListener('click', function(){
+        selectModel(m.id);
+        closePop();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderRefs(){
+    var box = $('refsList');
+    box.innerHTML = '';
+    state.refs.forEach(function(r){
+      var el = document.createElement('span');
+      el.className = 'ref';
+      el.textContent = r.label + ' · ' + r.name;
+      el.title = 'Клик — вставить упоминание в промпт';
+      el.addEventListener('click', function(){
+        var ta = $('prompt');
+        var ins = '@' + r.label + ' ';
+        ta.value = (ta.value + (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + ins);
+        state.prompt = ta.value;
+        ta.focus();
+      });
+      box.appendChild(el);
+    });
+  }
+
+  /* =====================================================================
+     МОДАЛКА ПАРАМЕТРОВ
+     ===================================================================== */
+  function renderParams(){
+    var m = cur();
+    var b = $('pBody');
+    var h = '';
+
+    if (m.speed){
+      h += '<div class="fld"><span class="fld__t">Скорость</span><div class="chips">' +
+           '<button type="button" class="chip' + (state.speed === 'slow' ? ' is-on' : '') + '" data-k="speed" data-v="slow">Медленный</button>' +
+           '<button type="button" class="chip' + (state.speed === 'fast' ? ' is-on' : '') + '" data-k="speed" data-v="fast">Быстрый</button>' +
+           '</div></div>';
+    }
+
+    h += '<div class="fld"><span class="fld__t">Формат</span><div class="tiles">';
+    m.formats.forEach(function(f){
+      h += '<button type="button" class="tile' + (state.format === f ? ' is-on' : '') + '" data-k="format" data-v="' + f + '">' +
+           '<i class="tile__r" style="aspect-ratio:' + f.replace(':','/') + '"></i><span>' + f + '</span></button>';
+    });
+    h += '</div></div>';
+
+    h += '<div class="fld"><span class="fld__t">Качество</span><div class="chips">';
+    m.qualities.forEach(function(q){
+      h += '<button type="button" class="chip' + (state.quality === q ? ' is-on' : '') + '" data-k="quality" data-v="' + q + '">' + q + '</button>';
+    });
+    h += '</div></div>';
+
+    h += '<div class="fld"><span class="fld__t">Длина</span><div class="rng">' +
+         '<input type="range" id="pDur" min="' + m.dur.min + '" max="' + m.dur.max + '" step="' + m.dur.step + '" value="' + state.duration + '">' +
+         '<output id="pDurOut">' + state.duration + ' с</output></div></div>';
+
+    if (m.sound === 'toggle'){
+      h += '<div class="fld"><label class="sw"><input type="checkbox" id="pSound"' + (state.sound ? ' checked' : '') + '>' +
+           '<span>Со звуком</span><em>На цену не влияет</em></label></div>';
+    }
+
+    b.innerHTML = h;
+
+    b.onclick = function(e){
+      var el = e.target.closest ? e.target.closest('[data-k]') : null;
+      if (!el) return;
+      var k = el.getAttribute('data-k');
+      var v = el.getAttribute('data-v');
+      if (k === 'format') state.format = v;
+      else if (k === 'quality') state.quality = v;
+      else if (k === 'speed') state.speed = v;
+      renderParams();
+      renderPanel();
+    };
+
+    var rng = $('pDur');
+    if (rng){
+      rng.addEventListener('input', function(){
+        state.duration = +rng.value;
+        $('pDurOut').textContent = rng.value + ' с';
+        renderPanel();
+      });
+    }
+    var snd = $('pSound');
+    if (snd){
+      snd.addEventListener('change', function(){
+        state.sound = snd.checked;
+        renderPanel();
+      });
+    }
+  }
+
+  /* =====================================================================
+     ХОЛСТ И ЗАДАЧИ (локальная имитация, без сети)
+     ===================================================================== */
+  function renderCanvas(){
+    var box = $('tasks');
+    var empty = $('canvasEmpty');
+    box.innerHTML = '';
+    if (!state.tasks.length){
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+
+    state.tasks.forEach(function(t){
+      var el = document.createElement('article');
+      el.className = 'task';
+      var h = '<div class="task__top"><b>' + esc(t.model) + '</b><span class="task__m">' + t.price + ' мышек</span></div>' +
+              '<p class="task__p">' + esc(t.prompt) + '</p>';
+      if (t.status === 'done'){
+        h += '<div class="task__done"><span class="play">▶</span><span>Ролик готов · заглушка черновика</span></div>';
+      } else {
+        h += '<div class="bar"><i style="width:' + Math.min(100, Math.round(t.progress)) + '%"></i></div>' +
+             '<div class="task__st">снимается… ' + Math.round(t.progress) + '%</div>';
+      }
+      el.innerHTML = h;
+      box.appendChild(el);
+    });
+  }
+
+  function generate(){
+    if (activeCount() >= 2) return;
+    if (!state.prompt.trim()){
+      $('genNote').textContent = 'Опиши сцену словами — хотя бы одну фразу.';
+      $('prompt').focus();
+      return;
+    }
+    var m = cur();
+    var price = calcPrice();
+    if (price > state.balance){
+      $('genNote').textContent = 'Не хватает мышек (демо-баланс черновика).';
+      return;
+    }
+
+    var task = {
+      id: ++taskSeq,
+      model: m.name,
+      prompt: state.prompt.trim(),
+      price: price,
+      progress: 0,
+      status: 'run'
+    };
+    state.tasks.unshift(task);
+    state.balance -= price;
+
+    /* ТОЧКА ПОДСТАНОВКИ: здесь будет настоящий вызов бэкенда.
+       В черновике — только локальная имитация прогресса, сеть не трогаем. */
+    task.timer = setInterval(function(){
+      task.progress += 7 + Math.random() * 12;
+      if (task.progress >= 100){
+        task.progress = 100;
+        task.status = 'done';
+        clearInterval(task.timer);
+      }
+      renderCanvas();
+      renderPanel();
+    }, 650);
+
+    renderCanvas();
+    renderPanel();
+  }
+
+  /* =====================================================================
+     БЛОКИ О МОДЕЛИ
+     ===================================================================== */
+  function inputText(m){
+    var parts = ['Текст'];
+    if (m.first) parts.push('первый кадр');
+    if (m.last) parts.push('последний кадр');
+    if (m.refs) parts.push('референсы');
+    return parts.join(', ');
+  }
+
+  function renderBlocks(){
+    var m = cur();
+
+    $('aboutText').textContent = m.desc + ' Длина ' + m.dur.min + '–' + m.dur.max +
+      ' с, качество: ' + m.qualities.join(', ') + '.';
+
+    var rows = [
+      ['Тип', m.type],
+      ['Что на входе', inputText(m)],
+      ['Форматы кадра', m.formats.join(', ')],
+      ['Качество', m.qualities.join(', ')],
+      ['Длительность', m.dur.min + '–' + m.dur.max + ' с']
+    ];
+    var ft = $('facts');
+    ft.innerHTML = '';
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td>';
+      ft.appendChild(tr);
+    });
+
+    var ex = $('examples');
+    ex.innerHTML = '';
+    EXAMPLES.forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = p;
+      b.addEventListener('click', function(){
+        state.prompt = p;
+        $('prompt').value = p;
+        $('prompt').focus();
+      });
+      ex.appendChild(b);
+    });
+
+    var faq = $('mfaq');
+    faq.innerHTML = '';
+
+    var a1 = m.desc + ' Длина ' + m.dur.min + '–' + m.dur.max + ' с, качество: ' + m.qualities.join(', ') + '.';
+    var a2;
+    if (m.id === 'gemini'){
+      a2 = 'Продление своего видео — отдельный сценарий, в студии пока не выведен. Здесь снимаем с нуля.';
+    } else if (m.edit){
+      a2 = 'Модель умеет править и продлевать готовый ролик — это отдельный сценарий, в студии пока не выведен.';
+    } else {
+      a2 = 'Эта модель не умеет продолжать или править готовый ролик. Можно снять заново с другим промптом.';
+    }
+    var a3 = 'Цена видна на кнопке и пересчитывается при смене настроек. Для примера: ' +
+      m.dur.def + ' с в качестве ' + m.qdef + ' — ' + Math.round(m.price(m.qdef, m.dur.def)) +
+      ' мышек. В черновике цены временные.';
+
+    [
+      ['Что умеет эта модель?', a1],
+      ['Как продолжить или поправить своё видео?', a2],
+      ['Сколько мышек стоит?', a3]
+    ].forEach(function(qa){
+      var d = document.createElement('details');
+      d.innerHTML = '<summary>' + esc(qa[0]) + '</summary><div class="faq__a">' + esc(qa[1]) + '</div>';
+      faq.appendChild(d);
+    });
+  }
+
+  function renderAll(){
+    renderPanel();
+    renderRefs();
+    renderBlocks();
+    renderList($('modelSearch') ? $('modelSearch').value : '');
+  }
+
+  /* =====================================================================
+     СОБЫТИЯ ПАНЕЛИ
+     ===================================================================== */
+  function openPop(){ $('modelPop').hidden = false; $('modelBtn').setAttribute('aria-expanded', 'true'); }
+  function closePop(){ $('modelPop').hidden = true; $('modelBtn').setAttribute('aria-expanded', 'false'); }
+
+  $('modelBtn').addEventListener('click', function(){
+    if ($('modelPop').hidden){ renderList(''); openPop(); $('modelSearch').focus(); }
+    else closePop();
+  });
+  $('modelSearch').addEventListener('input', function(){ renderList(this.value); });
+
+  document.addEventListener('click', function(e){
+    if ($('modelPop').hidden) return;
+    var t = e.target;
+    if (t.closest && (t.closest('#modelPop') || t.closest('#modelBtn'))) return;
+    closePop();
+  });
+
+  var tabEls = $('modeTabs').querySelectorAll('.tab');
+  for (var ti = 0; ti < tabEls.length; ti++){
+    tabEls[ti].addEventListener('click', function(){
+      state.mode = this.getAttribute('data-mode');
+      renderPanel();
+    });
+  }
+
+  $('firstInput').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    state.firstFrame = f ? { name: f.name } : null;
+    renderPanel();
+  });
+  $('lastInput').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    state.lastFrame = f ? { name: f.name } : null;
+    renderPanel();
+  });
+
+  $('refsInput').addEventListener('change', function(){
+    var files = this.files || [];
+    var counts = { Image: 0, Video: 0, Audio: 0 };
+    state.refs.forEach(function(r){ counts[r.type] = Math.max(counts[r.type], r.num); });
+    for (var i = 0; i < files.length; i++){
+      var f = files[i];
+      var type = 'Image';
+      if (f.type.indexOf('video') === 0) type = 'Video';
+      else if (f.type.indexOf('audio') === 0) type = 'Audio';
+      counts[type]++;
+      state.refs.push({ type: type, num: counts[type], label: type + counts[type], name: f.name });
+    }
+    this.value = '';
+    renderRefs();
+  });
+
+  $('prompt').addEventListener('input', function(){ state.prompt = this.value; });
+
+  $('promptExpand').addEventListener('click', function(){
+    $('bigPrompt').value = state.prompt;
+    $('pCount').textContent = state.prompt.length + ' символов';
+    $('modalPrompt').hidden = false;
+    $('bigPrompt').focus();
+  });
+  $('bigPrompt').addEventListener('input', function(){
+    state.prompt = this.value;
+    $('prompt').value = this.value;
+    $('pCount').textContent = this.value.length + ' символов';
+  });
+  $('pClear').addEventListener('click', function(){
+    state.prompt = '';
+    $('bigPrompt').value = '';
+    $('prompt').value = '';
+    $('pCount').textContent = '0 символов';
+  });
+  $('pDone').addEventListener('click', function(){ $('modalPrompt').hidden = true; });
+  $('promptX').addEventListener('click', function(){ $('modalPrompt').hidden = true; });
+
+  $('paramsBtn').addEventListener('click', function(){
+    renderParams();
+    $('modalParams').hidden = false;
+  });
+  $('paramsX').addEventListener('click', function(){ $('modalParams').hidden = true; });
+
+  $('modalParams').addEventListener('click', function(e){
+    if (e.target === this) this.hidden = true;
+  });
+  $('modalPrompt').addEventListener('click', function(e){
+    if (e.target === this) this.hidden = true;
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      $('modalParams').hidden = true;
+      $('modalPrompt').hidden = true;
+    }
+  });
+
+  $('genBtn').addEventListener('click', generate);
+
+  /* =====================================================================
+     СТАРТ
+     ===================================================================== */
+  selectModel(state.modelId);
+
+  /* ===== КОТ-МАСКОТ (как на главной) ===== */
+  (function(){
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var catUse = document.getElementById('catUse');
+    var cat = document.getElementById('cat');
+    var fly = document.getElementById('catFly');
+    var cabBtn = document.getElementById('cabinetBtn');
+    var tip = document.getElementById('catTip');
+    if (!catUse || !cat) return;
+
+    /* ТОЧКА ПОДСТАНОВКИ: признак авторизации кладёт кабинет: window.YK_USER = { mice: 120 } */
+    var authorized = !!(window.YK_USER && typeof window.YK_USER.mice === 'number');
+
+    function pose(name){ catUse.setAttribute('href', '#cat-' + name); }
+
+    if (reduced){
+      pose(authorized ? 'sleep' : 'sit');
+      cat.classList.add('is-static');
+      return;
+    }
+
+    var catches = 0, timer = null;
+    pose(authorized ? 'sleep' : 'sit');
+
+    function schedule(){
+      clearTimeout(timer);
+      if (document.hidden) return;
+      timer = setTimeout(catchFly, 8000 + Math.random() * 7000);
+    }
+
+    function catchFly(){
+      if (authorized){ schedule(); return; }
+      pose('jump');
+      cat.classList.add('is-jumping');
+      fly.classList.add('show');
+      setTimeout(function(){
+        fly.classList.remove('show');
+        cat.classList.remove('is-jumping');
+        pose('invite');
+        catches++;
+        setTimeout(function(){
+          pose('sit');
+          if (catches >= 3) cabBtn.classList.add('pulse');
+          schedule();
+        }, 2200);
+      }, 950);
+    }
+
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) clearTimeout(timer); else schedule();
+    });
+
+    schedule();
+
+    window.jarvisCatNewMice = function(){
+      if (reduced) return;
+      pose('invite');
+      tip.classList.add('show');
+      setTimeout(function(){
+        tip.classList.remove('show');
+        pose(authorized ? 'sleep' : 'sit');
+      }, 4000);
+    };
+  })();
+
+})();
+</script>
+</body>
+</html>
