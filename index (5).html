@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ёшкин кот — твоё кино из одной фразы</title>
+<meta name="description" content="Опиши сцену словами — нейросеть снимет ролик за пару минут. Без монтажа и навыков.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#0b0e08; --bg2:#111509; --panel:#141a0d; --line:#243019;
+  --lime:#c6ff3d; --lime-dim:#9dd62e; --text:#eaf1e0; --muted:#9aa98a;
+  --r:16px; --maxw:1180px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;font-size:15px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s
+}
+.btn:active{transform:translateY(1px)}
+.btn--lime{background:var(--lime);color:#0e1305}
+.btn--lime:hover{background:#d4ff62}
+.btn--ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn--ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn--sm{padding:9px 16px;font-size:14px}
+
+/* ---------- шапка ---------- */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(11,14,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.logo svg{width:26px;height:26px;flex:none}
+.nav{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav__i{position:relative}
+.nav__a,.nav summary{
+  display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;
+  font-size:14.5px;color:var(--muted);cursor:pointer;list-style:none
+}
+.nav summary::-webkit-details-marker{display:none}
+.nav__a:hover,.nav summary:hover{color:var(--lime);background:#161d0e}
+.nav details[open] summary{color:var(--lime)}
+.drop-list{
+  position:absolute;top:calc(100% + 6px);left:0;min-width:180px;margin:0;padding:6px;list-style:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)
+}
+.drop-list a{display:block;padding:9px 12px;border-radius:8px;font-size:14.5px;color:var(--text)}
+.drop-list a:hover{background:#1b2311;color:var(--lime)}
+@media(hover:hover){ .nav__i:hover .drop-list{display:block} }
+@media(hover:none){ .nav__i .drop-list{display:none} .nav details[open] .drop-list{display:block} }
+.hdr__right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.cabinet{position:relative}
+.cabinet.pulse .btn--cab{animation:cabPulse 1.6s ease-in-out infinite}
+@keyframes cabPulse{0%,100%{box-shadow:0 0 0 0 rgba(198,255,61,.45)}50%{box-shadow:0 0 0 8px rgba(198,255,61,0)}}
+
+/* кот-маскот */
+.cat-link{position:relative;display:block;width:48px;height:48px;flex:none;border-radius:12px;cursor:pointer}
+.cat-link svg{width:48px;height:48px;display:block}
+.cat-body{transform-origin:50% 92%;animation:catBreath 3.6s ease-in-out infinite}
+.is-jumping .cat-body{animation:none;transform:translateY(-3px) scale(1.04)}
+.is-static .cat-body{animation:none}
+@keyframes catBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+.cat-fly{position:absolute;right:-6px;top:0;width:16px;height:16px;opacity:0;transition:opacity .15s}
+.cat-fly.show{opacity:1;animation:flyBuzz .5s linear infinite}
+@keyframes flyBuzz{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,-3px)}}
+.cat-tip{
+  position:absolute;right:0;top:52px;white-space:nowrap;font-size:12.5px;font-weight:700;
+  color:#0e1305;background:var(--lime);padding:5px 10px;border-radius:9px;
+  opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none
+}
+.cat-tip.show{opacity:1;transform:translateY(0)}
+
+/* ---------- хиро (центрированный, как в базе) ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);text-align:center}
+.hero__media{position:absolute;inset:0}
+.hero__media video{width:100%;height:100%;object-fit:cover;opacity:.34;filter:brightness(.85)}
+.hero__media::after{content:"";position:absolute;inset:0;pointer-events:auto} /* слой против всплывашек Яндекса */
+.hero__veil{position:absolute;inset:0;background:
+  radial-gradient(70% 60% at 50% 30%, rgba(198,255,61,.10), transparent 62%),
+  linear-gradient(180deg, rgba(11,14,8,.52) 0%, rgba(11,14,8,.86) 60%, var(--bg) 100%)}
+.hero__in{position:relative;z-index:2;padding:104px 0 88px;max-width:720px;margin:0 auto}
+.hero h1{font-size:clamp(32px,5.4vw,56px)}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero__sub{margin:16px auto 0;font-size:clamp(15px,1.7vw,18px);color:var(--muted);max-width:520px}
+.hero__btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;justify-content:center}
+.hero__tags{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:26px;font-size:13.5px;color:var(--muted);justify-content:center}
+.hero__tags span{display:flex;align-items:center;gap:7px}
+.hero__tags span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime)}
+
+/* ---------- лента роликов ---------- */
+.ribbon{padding:26px 0 4px}
+.ribbon__row{display:flex;gap:12px;margin-bottom:12px}
+.reel{
+  position:relative;border-radius:14px;overflow:hidden;background:#0f1309;
+  border:1px solid var(--line);cursor:pointer;height:clamp(220px,26vw,340px)
+}
+.reel--h{flex:2.2 1 0}
+.reel--v{flex:1 1 0}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:auto}
+
+/* ---------- секции ---------- */
+.sec{padding:74px 0}
+.sec--alt{background:var(--bg2)}
+.sec__h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:26px}
+.sec h2{font-size:clamp(22px,3vw,32px)}
+.sec__note{font-size:13.5px;color:var(--muted)}
+
+/* студии */
+.studios{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.studio{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s}
+.studio:hover{border-color:var(--lime-dim)}
+.studio__ico{width:30px;height:30px;color:var(--lime)}
+.studio h3{font-size:18px}
+.studio p{font-size:14px;color:var(--muted);flex:1}
+.studio .btn{margin-top:6px;align-self:flex-start}
+
+/* как это работает */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.step svg{width:26px;height:26px;color:var(--lime);margin-bottom:10px}
+.step b{display:block;font-size:15px;margin-bottom:4px}
+.step span{font-size:13.5px;color:var(--muted)}
+
+/* гид задач */
+.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.gcard:hover{border-color:var(--lime-dim)}
+.gcard b{font-size:15.5px}
+.gcard span{font-size:13.5px;color:var(--muted)}
+.gcard a{margin-top:6px;font-size:13.5px;color:var(--lime);font-weight:700}
+
+/* FAQ */
+.faq{display:flex;flex-direction:column;gap:10px;max-width:820px;margin:0 auto}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--lime);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq__a{padding:0 0 16px;font-size:14.5px;color:var(--muted)}
+.faq__a a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
+
+/* финальный призыв */
+.cta{text-align:center;padding:88px 0}
+.cta h2{font-size:clamp(24px,3.6vw,38px)}
+.cta .btn{margin-top:26px}
+
+/* футер */
+.ftr{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 40px}
+.ftr__top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px}
+.ftr__links{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--muted)}
+.ftr__links a:hover{color:var(--lime)}
+.ftr__cols{display:flex;flex-wrap:wrap;gap:26px 48px;margin-top:26px;align-items:flex-start}
+.ftr__docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)}
+.ftr__docs a:hover{color:var(--lime)}
+.ftr__side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ftr__max{font-size:13px;color:var(--lime);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.ftr__max:hover{border-color:var(--lime)}
+.ftr__pay{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.ftr__req{margin-top:22px;font-size:12px;color:#7d8a70}
+.ftr__disc{margin-top:10px;font-size:11.5px;color:#6b7860;line-height:1.6;max-width:760px}
+
+@media(max-width:960px){
+  .studios{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .guide{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .ribbon__row{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .ribbon__row::-webkit-scrollbar{display:none}
+  .reel{flex:0 0 auto;height:200px}
+  .reel--h{width:74vw}
+  .reel--v{width:38vw}
+}
+@media(max-width:700px){
+  .hdr__in{gap:12px}
+  .logo span{display:none}
+  .nav{margin-left:0}
+  .nav__a,.nav summary{padding:9px 9px;font-size:14px}
+  .studios,.steps,.guide{grid-template-columns:1fr}
+  .hero__in{padding:68px 0 58px}
+  .sec{padding:56px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-body,.cat-fly.show,.cabinet.pulse .btn--cab{animation:none !important}
+  *{scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG-спрайт кота: плоский вектор по референсу, 4 позы -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="cat-sit" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="50" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M33 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M67 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M37 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M63 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="50" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M44 21 l3 7 M50 19 l0 8 M56 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="42" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="58" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="43" cy="37" r="1" fill="#fff"/><circle cx="59" cy="37" r="1" fill="#fff"/>
+    <path d="M48 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M50 48 q-3 4 -6 2 M50 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M36 44 l-10 -2 M36 48 l-10 3 M64 44 l10 -2 M64 48 l10 3" stroke="#2a1a0a" stroke-width=".9" stroke-linecap="round"/>
+    <ellipse cx="42" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="58" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-jump" viewBox="0 0 100 100">
+    <path d="M20 68 q-8 -14 2 -22" fill="none" stroke="#e08e42" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="40" cy="64" rx="24" ry="14" transform="rotate(-18 40 64)" fill="#f2a54d"/>
+    <ellipse cx="44" cy="70" rx="13" ry="8" transform="rotate(-18 44 70)" fill="#fdf1dc"/>
+    <path d="M60 48 l4 -14 l12 8 z" fill="#f2a54d"/>
+    <path d="M78 46 l-1 -14 l-12 8 z" fill="#f2a54d"/>
+    <circle cx="70" cy="54" r="16" fill="#f2a54d"/>
+    <ellipse cx="74" cy="62" rx="8" ry="6" fill="#fdf1dc"/>
+    <circle cx="64" cy="52" r="3" fill="#2a1a0a"/><circle cx="76" cy="50" r="3" fill="#2a1a0a"/>
+    <circle cx="65" cy="51" r=".9" fill="#fff"/><circle cx="77" cy="49" r=".9" fill="#fff"/>
+    <path d="M71 59 h4 l-2 3 z" fill="#e8807c"/>
+    <ellipse cx="88" cy="40" rx="7" ry="6" transform="rotate(-28 88 40)" fill="#fdf1dc"/>
+    <ellipse cx="28" cy="84" rx="6" ry="4.5" transform="rotate(18 28 84)" fill="#fdf1dc"/>
+    <ellipse cx="52" cy="88" rx="6" ry="4.5" transform="rotate(18 52 88)" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-sleep" viewBox="0 0 100 100">
+    <ellipse cx="52" cy="70" rx="30" ry="18" fill="#f2a54d"/>
+    <path d="M80 82 q12 -4 8 -18" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <path d="M22 58 l3 -13 l12 8 z" fill="#f2a54d"/>
+    <path d="M44 56 l-2 -12 l-11 8 z" fill="#f2a54d"/>
+    <circle cx="34" cy="68" r="14" fill="#f2a54d"/>
+    <ellipse cx="30" cy="74" rx="7" ry="5" fill="#fdf1dc"/>
+    <path d="M25 66 q4 3 8 0 M35 66 q4 3 8 0" stroke="#2a1a0a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M27 72 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M40 80 q10 6 22 2" stroke="#d5813a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="cat-invite" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="46" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="46" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M29 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M63 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M33 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M59 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="46" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M40 21 l3 7 M46 19 l0 8 M52 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="46" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="38" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="54" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="39" cy="37" r="1" fill="#fff"/><circle cx="55" cy="37" r="1" fill="#fff"/>
+    <path d="M44 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M46 48 q-3 4 -6 2 M46 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="76" cy="46" rx="6" ry="11" transform="rotate(22 76 46)" fill="#fdf1dc"/>
+    <circle cx="78" cy="44" r="1.6" fill="#e8807c"/>
+    <ellipse cx="38" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="54" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+</svg>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l3 3M20 6l-3 3" stroke="#c6ff3d" stroke-width="1.6" stroke-linecap="round"/><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+      <span>Ёшкин кот</span>
+    </a>
+
+    <nav class="nav" aria-label="Основное меню">
+      <div class="nav__i">
+        <details>
+          <summary>Услуги</summary>
+          <ul class="drop-list">
+            <li><a href="/gen.html">Видео</a></li>
+            <li><a href="/images.html">Картинки</a></li>
+            <li><a href="/music.html">Музыка</a></li>
+            <li><a href="/chat.html">Чат</a></li>
+            <li><a href="/upgrade.html">Улучшить видео</a></li>
+          </ul>
+        </details>
+      </div>
+      <a class="nav__a" href="/prices.html">Цены</a>
+      <a class="nav__a" href="/help.html">Помощь</a>
+      <a class="nav__a" href="/examples.html">Витрина</a>
+    </nav>
+
+    <div class="hdr__right">
+      <div class="cabinet" id="cabinetBox">
+        <a class="cat-link" href="/account.html" id="cat" aria-label="Кабинет">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="cat-body"><use id="catUse" href="#cat-sit"/></g>
+          </svg>
+          <svg class="cat-fly" id="catFly" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="11" r="3" fill="#c6ff3d"/>
+            <ellipse cx="6" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+            <ellipse cx="14" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+          </svg>
+        </a>
+        <span class="cat-tip" id="catTip">Новые мышки!</span>
+      </div>
+      <a class="btn btn--sm btn--ghost btn--cab" id="cabinetBtn" href="/account.html">Кабинет</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ХИРО -->
+  <section class="hero">
+    <div class="hero__media">
+      <video id="heroVideo" src="/cat-hero-lite.mp4" poster="/cat-hero.jpg"
+             muted autoplay loop playsinline preload="metadata"
+             pip="false" disablepictureinpicture aria-hidden="true"></video>
+      <div class="hero__veil"></div>
+    </div>
+    <div class="wrap hero__in">
+      <h1>Твоё кино из одной <em>фразы</em></h1>
+      <p class="hero__sub">Опиши сцену словами — нейросеть снимет ролик за пару минут. Без монтажа и навыков.</p>
+      <div class="hero__btns">
+        <a class="btn btn--lime" href="/gen.html">Начать</a>
+      </div>
+      <div class="hero__tags">
+        <span>без монтажа</span>
+        <span>результат за 1–5 минут</span>
+        <span>мышками, без подписок</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЛЕНТА РОЛИКОВ (без заголовка, только видео) -->
+  <section class="ribbon" aria-label="Ролики из студий">
+    <div class="wrap">
+      <div class="ribbon__row" id="reelRow1"></div>
+      <div class="ribbon__row" id="reelRow2"></div>
+    </div>
+  </section>
+
+  <!-- СТУДИИ -->
+  <section class="sec sec--alt" id="studios">
+    <div class="wrap">
+      <div class="sec__h"><h2>Пять студий — одна фраза</h2></div>
+      <div class="studios">
+
+        <article class="studio">
+          <svg class="studio__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+          <h3>Видео</h3>
+          <p>Ролик из фразы: Seedance и HappyWan собирают кадр по описанию.</p>
+          <a class="btn btn--sm btn--lime" href="/gen.html">Открыть студию</a>
+        </article>
+
+        <article class="studio">
+          <svg class="studio__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 3"/></svg>
+          <h3>Картинки</h3>
+          <p>Кадры и открытки: модели nano-banana 2, 2.1 и 3 по фразе или референсу.</p>
+          <a class="btn btn--sm btn--lime" href="/images.html">Открыть студию</a>
+        </article>
+
+        <article class="studio">
+          <svg class="studio__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke-linecap="round"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>
+          <h3>Музыка</h3>
+          <p>Треки с вокалом</p>
+          <a class="btn btn--sm btn--lime" href="/music.html">Открыть студию</a>
+        </article>
+
+        <article class="studio">
+          <svg class="studio__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16v10H9l-5 4z" stroke-linejoin="round"/></svg>
+          <h3>Чат</h3>
+          <p>Диалог с моделями Claude: вопросы по делу, разбор текстов и идей.</p>
+          <a class="btn btn--sm btn--lime" href="/chat.html">Открыть студию</a>
+        </article>
+
+        <article class="studio">
+          <svg class="studio__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="round"/><path d="M9 15l6-6M15 15l-6-6" stroke-linecap="round"/></svg>
+          <h3>Улучшить видео</h3>
+          <p>Ролик есть, а чёткости нет? Дотянем до 1080p</p>
+          <a class="btn btn--sm btn--lime" href="/upgrade.html">Открыть студию</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- КАК ЭТО РАБОТАЕТ -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec__h"><h2>Как это работает</h2></div>
+      <div class="steps">
+        <div class="step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13" stroke-linecap="round"/></svg>
+          <b>Опиши сцену словами</b>
+          <span>Одна фраза вместо сценария.</span>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 12l3 3 5-6" stroke-linecap="round"/></svg>
+          <b>Выбери формат и модель</b>
+          <span>Горизонтально, вертикально или квадрат.</span>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2" stroke-linecap="round"/></svg>
+          <b>Нейросеть снимает 1–5 минут</b>
+          <span>Мышки списываются один раз, за кадр.</span>
+        </div>
+        <div class="step">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M4 20h16" stroke-linecap="round"/></svg>
+          <b>Скачай готовый ролик</b>
+          <span>Работа хранится 30 дней.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ГИД ЗАДАЧ 3×3 -->
+  <section class="sec sec--alt">
+    <div class="wrap">
+      <div class="sec__h"><h2>Гид задач</h2><span class="sec__note">что хочешь сделать → куда идти</span></div>
+      <div class="guide">
+
+        <article class="gcard">
+          <b>Мем</b>
+          <span>Смешной кадр из одной фразы.</span>
+          <a href="/images.html">Студия картинок →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Короткий ролик для соцсетей</b>
+          <span>Вертикальный кадр под Reels и Shorts.</span>
+          <a href="/gen.html">Студия видео →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Клип под трек</b>
+          <span>Видео под настроение музыки.</span>
+          <a href="/gen.html">Студия видео →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Открытка / картинка</b>
+          <span>Кадр в нужном размере и стиле.</span>
+          <a href="/images.html">Студия картинок →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Трек с вокалом</b>
+          <span>Песня по описанию жанра и настроения.</span>
+          <a href="/music.html">Студия музыки →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Сюжет для ролика</b>
+          <span>Чат соберёт сцену по твоей идее.</span>
+          <a href="/chat.html">Студия чата →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Помощь с промптом</b>
+          <span>Чат докрутит формулировку под модель.</span>
+          <a href="/chat.html">Студия чата →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Слова к треку</b>
+          <span>Чат напишет текст песни под трек.</span>
+          <a href="/chat.html">Студия чата →</a>
+        </article>
+
+        <article class="gcard">
+          <b>Кадры для видео</b>
+          <span>Первый и последний кадр сцены, потом оживим в видео.</span>
+          <a href="/images.html">Студия картинок →</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec__h" style="justify-content:center"><h2>Частые вопросы</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Что такое мышки?</summary>
+          <div class="faq__a">Внутренняя валюта студии: 1 мышка = 1 ₽. Пополняются картой или через СБП в кабинете — без подписок и автоплатежей.</div>
+        </details>
+        <details>
+          <summary>Сколько стоит ролик?</summary>
+          <div class="faq__a">От пары десятков мышек за короткий кадр. Точные тарифы по моделям и длительности — <a href="/prices.html">на странице «Цены»</a>.</div>
+        </details>
+        <details>
+          <summary>Что если не сгенерировалось?</summary>
+          <div class="faq__a">Мышки возвращаются на счёт сразу, автоматически. Ничего писать и доказывать не нужно.</div>
+        </details>
+        <details>
+          <summary>Где хранятся мои работы?</summary>
+          <div class="faq__a">30 дней с момента создания — скачай заранее. Подробности — в разделе «Оплата и возврат» <a href="/help.html#payback">на странице «Помощь»</a>.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФИНАЛЬНЫЙ ПРИЗЫВ -->
+  <section class="cta">
+    <div class="wrap">
+      <h2>Твоё первое видео — через 1–5 минут</h2>
+      <a class="btn btn--lime" href="/gen.html">Создать видео</a>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+        <span>Ёшкин кот</span>
+      </a>
+      <nav class="ftr__links" aria-label="Футер">
+        <a href="/gen.html">Студии</a>
+        <a href="/prices.html">Цены</a>
+        <a href="/examples.html">Витрина</a>
+        <a href="/help.html">Помощь</a>
+      </nav>
+    </div>
+
+    <div class="ftr__cols">
+      <ul class="ftr__docs">
+        <li><a href="/license.html">Оферта</a></li>
+        <li><a href="/privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="/consent-pd.html">Согласие на обработку и публикацию данных</a></li>
+        <li><a href="/ai-content.html">Политика по ИИ-контенту</a></li>
+        <li><a href="/help.html#payback">Возврат</a></li>
+        <li><a href="/requisites.html">Реквизиты</a></li>
+        <li><a href="/cookies.html">Настройки cookie</a></li>
+      </ul>
+      <div class="ftr__side">
+        <a class="ftr__max" href="https://max.ru/u/f9LHodD0cOLVT33EzdM87gT2rXMhacEuGnyXMDxe_TZkooMD5I4tbbnCAZY" target="_blank" rel="noopener">Написать в MAX</a>
+        <span class="ftr__pay">Принимаем к оплате: МИР и СБП</span>
+      </div>
+    </div>
+
+    <p class="ftr__req">© 2026 Ёшкин кот · ИП Малков Аркадий Николаевич</p>
+    <p class="ftr__disc">Сервис не является официальным продуктом разработчиков моделей; названия моделей упоминаются для описания совместимости; доступ через API; товарные знаки принадлежат их владельцам.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===== ЛЕНТА РОЛИКОВ =====
+     ТОЧКА ПОДСТАНОВКИ: пути к файлам роликов и постерам-кадрам.
+     format: 'h' — горизонтальный, 'v' — вертикальный. */
+  const REELS = [
+    { row:1, src:'/cat-knight-dance.mp4', poster:'/cat-knight-dance.jpg', format:'h' },
+    { row:1, src:'/cat-city.mp4',         poster:'/cat-city.jpg',         format:'v' },
+    { row:1, src:'/cat-space.mp4',        poster:'/cat-space.jpg',        format:'v' },
+    { row:2, src:'/cat-dance.mp4',        poster:'/cat-dance.jpg',        format:'v' },
+    { row:2, src:'/cat-knight.mp4',       poster:'/cat-knight.jpg',       format:'v' },
+    { row:2, src:'/cat-hero-lite.mp4',    poster:'/cat-hero.jpg',         format:'h' }
+  ];
+
+  const row1 = document.getElementById('reelRow1');
+  const row2 = document.getElementById('reelRow2');
+
+  function makeReel(item){
+    const box = document.createElement('div');
+    box.className = 'reel reel--' + item.format;
+
+    const v = document.createElement('video');
+    v.src = item.src;
+    v.poster = item.poster;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = 'none';                 // ленивая загрузка: грузим при первом наведении/тапе
+    v.setAttribute('pip', 'false');
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    box.appendChild(v);
+
+    // ошибка загрузки — постер остаётся на месте
+    v.addEventListener('error', function(){ v.style.opacity = '0'; });
+
+    box.addEventListener('mouseenter', function(){
+      if (v.preload === 'none') v.preload = 'auto';
+      v.play().catch(function(){});
+    });
+    box.addEventListener('mouseleave', function(){ v.pause(); });
+    box.addEventListener('click', function(){
+      if (v.paused){ if (v.preload === 'none') v.preload = 'auto'; v.play().catch(function(){}); }
+      else { v.pause(); }
+    });
+
+    return box;
+  }
+
+  REELS.forEach(function(item){
+    const target = item.row === 1 ? row1 : row2;
+    if (target) target.appendChild(makeReel(item));
+  });
+
+  /* ===== КОТ-МАСКОТ ===== */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const catUse = document.getElementById('catUse');
+  const cat = document.getElementById('cat');
+  const fly = document.getElementById('catFly');
+  const cabBtn = document.getElementById('cabinetBtn');
+  const tip = document.getElementById('catTip');
+  if (!catUse || !cat) return;
+
+  /* ТОЧКА ПОДСТАНОВКИ: признак авторизации кладёт кабинет: window.YK_USER = { mice: 120 } */
+  const authorized = !!(window.YK_USER && typeof window.YK_USER.mice === 'number');
+
+  function pose(name){ catUse.setAttribute('href', '#cat-' + name); }
+
+  if (reduced){
+    pose(authorized ? 'sleep' : 'sit');
+    cat.classList.add('is-static');
+    return;
+  }
+
+  let catches = 0, timer = null;
+  pose(authorized ? 'sleep' : 'sit');
+
+  function schedule(){
+    clearTimeout(timer);
+    if (document.hidden) return;
+    timer = setTimeout(catchFly, 8000 + Math.random() * 7000);
+  }
+
+  function catchFly(){
+    if (authorized){ schedule(); return; }
+    pose('jump');
+    cat.classList.add('is-jumping');
+    fly.classList.add('show');
+    setTimeout(function(){
+      fly.classList.remove('show');
+      cat.classList.remove('is-jumping');
+      pose('invite');
+      catches++;
+      setTimeout(function(){
+        pose('sit');
+        if (catches >= 3) cabBtn.classList.add('pulse');
+        schedule();
+      }, 2200);
+    }, 950);
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) clearTimeout(timer); else schedule();
+  });
+
+  schedule();
+
+  /* Вызов из кабинета при поступлении мышек: window.jarvisCatNewMice() */
+  window.jarvisCatNewMice = function(){
+    if (reduced) return;
+    pose('invite');
+    tip.classList.add('show');
+    setTimeout(function(){
+      tip.classList.remove('show');
+      pose(authorized ? 'sleep' : 'sit');
+    }, 4000);
+  };
+})();
+</script>
+</body>
+</html>
