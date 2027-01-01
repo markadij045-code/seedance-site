@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощь — Ёшкин кот</title>
+<meta name="description" content="Короткие инструкции по каждой студии и ответы на частые вопросы.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#0b0e08; --bg2:#111509; --panel:#141a0d; --line:#243019;
+  --lime:#c6ff3d; --lime-dim:#9dd62e; --text:#eaf1e0; --muted:#9aa98a;
+  --r:16px; --maxw:900px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+
+.hdr{position:sticky;top:0;z-index:50;background:rgba(11,14,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:22px;height:64px;max-width:1180px;margin:0 auto;padding:0 20px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.logo svg{width:26px;height:26px;flex:none}
+.nav{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav__i{position:relative}
+.nav__a,.nav summary{
+  display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;
+  font-size:14.5px;color:var(--muted);cursor:pointer;list-style:none
+}
+.nav summary::-webkit-details-marker{display:none}
+.nav__a:hover,.nav summary:hover{color:var(--lime);background:#161d0e}
+.nav details[open] summary{color:var(--lime)}
+.drop-list{
+  position:absolute;top:calc(100% + 6px);left:0;min-width:180px;margin:0;padding:6px;list-style:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)
+}
+.drop-list a{display:block;padding:9px 12px;border-radius:8px;font-size:14.5px;color:var(--text)}
+.drop-list a:hover{background:#1b2311;color:var(--lime)}
+@media(hover:hover){ .nav__i:hover .drop-list{display:block} }
+@media(hover:none){ .nav__i .drop-list{display:none} .nav details[open] .drop-list{display:block} }
+.hdr__right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.cab-btn{
+  display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line);font-size:14px;font-weight:700
+}
+.cab-btn:hover{border-color:var(--lime);color:var(--lime)}
+
+.page{padding:52px 0 70px}
+.page h1{font-size:clamp(28px,4.4vw,42px)}
+.lead{margin-top:12px;color:var(--muted);font-size:17px}
+
+.toc{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px}
+.toc b{display:block;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.toc ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:var(--muted)}
+.toc a:hover{color:var(--lime)}
+
+.block{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.block h2{font-size:20px}
+.block h3{font-size:16px;margin-top:20px;color:var(--text)}
+.block h3:first-of-type{margin-top:16px}
+.block p{margin-top:12px;font-size:15px;color:var(--muted)}
+.block ol,.block ul{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;color:var(--muted)}
+.block a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
+.block .note{
+  margin-top:14px;padding:12px 14px;border-left:2px solid var(--lime);background:#10160b;
+  border-radius:0 10px 10px 0;font-size:14px;color:var(--muted)
+}
+
+.small{margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+.small h3{font-size:13px;font-weight:700;color:#7d8a70;letter-spacing:.04em;text-transform:uppercase}
+.small p{margin-top:8px;font-size:12.5px;color:#6b7860;line-height:1.65}
+
+@media(max-width:700px){
+  .logo span{display:none}
+  .nav__a,.nav summary{padding:9px 9px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr__in">
+    <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l3 3M20 6l-3 3" stroke="#c6ff3d" stroke-width="1.6" stroke-linecap="round"/><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+      <span>Ёшкин кот</span>
+    </a>
+    <nav class="nav" aria-label="Основное меню">
+      <div class="nav__i">
+        <details>
+          <summary>Услуги</summary>
+          <ul class="drop-list">
+            <li><a href="/gen.html">Видео</a></li>
+            <li><a href="/images.html">Картинки</a></li>
+            <li><a href="/music.html">Музыка</a></li>
+            <li><a href="/chat.html">Чат</a></li>
+            <li><a href="/preview-upgrade.html">Улучшить видео</a></li>
+          </ul>
+        </details>
+      </div>
+      <a class="nav__a" href="/prices.html">Цены</a>
+      <a class="nav__a" href="/preview-help.html">Помощь</a>
+      <a class="nav__a" href="/examples.html">Витрина</a>
+    </nav>
+    <div class="hdr__right">
+      <a class="cab-btn" href="/account.html">Кабинет</a>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <h1>Помощь</h1>
+    <p class="lead">Короткие инструкции по каждой студии и ответы на частые вопросы. Если чего-то не хватает — напиши в виджет помощи в правом нижнем углу.</p>
+
+    <div class="toc">
+      <b>Содержание</b>
+      <ol>
+        <li><a href="#what-is-mice">Что такое мышки?</a></li>
+        <li><a href="#create-video">Создать видео</a></li>
+        <li><a href="#quality">Качество при создании</a></li>
+        <li><a href="#upgrade">Улучшение готового видео</a></li>
+        <li><a href="#images">Картинка и правка</a></li>
+        <li><a href="#chat">Чат с моделями</a></li>
+        <li><a href="#music">Студия музыки</a></li>
+        <li><a href="#payback">Оплата и возврат</a></li>
+      </ol>
+    </div>
+
+    <!-- 6) сверху добавлен пункт «Что такое мышки?» -->
+    <section class="block" id="what-is-mice">
+      <h2>Что такое мышки?</h2>
+      <p>Мышки 🐭 — внутренняя валюта, 1 🐭 = 1 ₽. Пополняются картой или СБП. Короткие ответы — в <a href="/#faq">FAQ на главной</a>.</p>
+    </section>
+
+    <!-- Создать видео — дословно с боевой -->
+    <section class="block" id="create-video">
+      <h2>Создать видео</h2>
+      <p>Опиши видео словами в поле — это твой промпт для нейросети.</p>
+      <p>Кружком 「+」 загрузи свои материалы: до 10 фото, 1 видео (до 15 сек), 1 звук (до 15 сек).</p>
+      <p>Наведи на миниатюру — увидишь превью. Напечатай @ — всплывёт список загруженного, клик вставит упоминание прямо в текст. Так нейросеть поймёт, кто где в сцене.</p>
+      <p>Через всплывающие чипы выбери формат кадра, качество (480p / 720p / 1080p) и длительность (5–45 сек).</p>
+      <p>Прими оферту (один раз) и оплати мышками — HappyWan или Seedance создаст ролик обычно за 1–5 минут.</p>
+      <div class="note">💡 Свои материалы и упоминания @ — секрет хороших сцен: чем точнее подскажешь, кто в кадре, тем чище результат.</div>
+    </section>
+
+    <!-- 1) добавлен абзац «Качество при создании» -->
+    <section class="block" id="quality">
+      <h2>Качество при создании</h2>
+      <p>Селектор качества 480p / 720p / 1080p стоит сразу при создании — выбираешь до запуска генерации. Рядом с каждым вариантом показана цена в мышках, она и списывается.</p>
+    </section>
+
+    <!-- 2) добавлен абзац «Улучшение готового видео» -->
+    <section class="block" id="upgrade">
+      <h2>Улучшение готового видео</h2>
+      <p>Если ролик уже есть, но вышел мягким — его можно дотянуть в <a href="/preview-upgrade.html">студии «Улучшить видео»</a>.</p>
+      <ul>
+        <li>Принимает ролики до 60 секунд.</li>
+        <li>Цена в мышках указана рядом с каждым вариантом качества, списывается один раз после проверки файла.</li>
+        <li>Обычно улучшение занимает 1–3 минуты.</li>
+        <li>Результат ложится в кабинет рядом с исходником; оба хранятся 30 дней.</li>
+      </ul>
+      <div class="note">Улучшение не создаёт детали заново: из сильно замыленного исходника чуда не будет.</div>
+    </section>
+
+    <!-- Картинка и правка — дословно -->
+    <section class="block" id="images">
+      <h2>Картинка и правка</h2>
+      <p>Открой студию картинок и введи промпт — получи кадр с нуля.</p>
+      <p>Загрузи свою картинку, опиши словом, что поправить — фон, свет, стиль, детали.</p>
+      <p>Выбери модель (восемь на выбор) и соотношение сторон.</p>
+      <p>Оплати мышками — результат готов за 10–40 секунд.</p>
+      <div class="note">💡 Правка словом работает лучше всего с короткими точными формулировками: 「сделай ночной свет」 или 「убери фон」.</div>
+    </section>
+
+    <!-- Чат с моделями — дословно -->
+    <section class="block" id="chat">
+      <h2>Чат с моделями</h2>
+      <p>Открой чат и выбери модель: GPT, Gemini, Claude, Grok, Qwen, DeepSeek.</p>
+      <p>Пиши вопрос — получай ответ. Переключай модель на лету для сравнения.</p>
+      <p>История диалогов сохраняется в кабинете.</p>
+      <p>Оплата — за токены, по факту использования, без подписок.</p>
+    </section>
+
+    <!-- Студия музыки — дословно -->
+    <section class="block" id="music">
+      <h2>Студия музыки</h2>
+      <p>Опиши жанр и настроение строкой: 「бодрый синти-поп о лете」.</p>
+      <p>Добавь пару строк для припева, если нужен вокал.</p>
+      <p>Suno соберёт трек с вокалом и аранжировкой за 1–2 минуты.</p>
+      <p>Скачай в MP3 и используй для мемов, рилс или своих альбомов.</p>
+    </section>
+
+    <!-- Оплата и возврат — дословно, кроме 3) и 4) -->
+    <section class="block" id="payback">
+      <h2>Оплата и возврат</h2>
+
+      <h3>Как оплатить?</h3>
+      <p>Мышки 🐭 — внутренняя валюта, 1 🐭 = 1 ₽. Пополнение через СБП или карту МИР, платёж принимает Т-Банк. Минимальное пополнение — 100 ₽. Одна оплата за один заказ, без подписок и автосписаний. Чек по 54-ФЗ приходит на почту сразу.</p>
+      <!-- 3) добавлена строка -->
+      <p>Можно запускать до двух задач одновременно; мышки списываются при запуске задачи.</p>
+
+      <h3>Когда придёт результат?</h3>
+      <p>Обычно через 1–5 минут после оплаты, прямо на странице студии или в чате. Тариф 1080p готовится на ~1 минуту дольше из-за улучшения чёткости.</p>
+
+      <h3>Сколько хранится результат?</h3>
+      <p>Готовые файлы хранятся 30 дней с момента создания, затем удаляются без восстановления. Скачай результат заранее — плашка в кабинете напомнит. Исходники и черновики в лентах студий живут на твоём устройстве.</p>
+
+      <h3>А если видео не пришло из-за сбоя?</h3>
+      <p>Мышки возвращаются на твой счёт в кабинете сразу и автоматически — ждать не нужно. Если оплата была напрямую рублями с карты, возврат на карту занимает 1–3 рабочих дня. При браке (файл не открывается, повреждён, не соответствует параметрам заказа) — бесплатная перегенерация или возврат мышек на счёт сразу. Обращение только если авто-возврат не сработал: виджет помощи внизу страницы.</p>
+
+      <h3>Можно фото и видео с людьми?</h3>
+      <p>Да, если у тебя есть согласие изображённого — это прописано в оферте. Для биометрических данных (лицо, голос) в чате применяется отдельное согласие. Сервис не используется для дипфейков и обхода проверок личности — см. <a href="/ai-content.html">Политику ИИ-контента</a>.</p>
+    </section>
+
+    <!-- 5) вопрос про www перенесён в самый конец мелким пунктом -->
+    <div class="small">
+      <h3>Для продвинутых</h3>
+      <p><b>Почему сайт иногда просит адрес с www?</b> У некоторых провайдеров фильтр режет 「голый」 адрес yoshkin-kot.online. Адрес www.yoshkin-kot.online работает везде — пользуйся им, если что-то не открывается. Автоматическое перенаправление настроим после запуска.</p>
+    </div>
+
+    <p style="margin-top:26px"><a href="/" style="color:var(--lime);font-size:14px">← На главную</a></p>
+  </div>
+</main>
+</body>
+</html>

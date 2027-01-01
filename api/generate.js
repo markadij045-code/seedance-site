@@ -72,7 +72,7 @@ function spendError(res, sp) {
 // HappyWan (Alibaba Wan) живёт на Ranvik: принимает всю лестницу размеров включая 480p и до 45 сек.
 // Seedance остаётся на CometAPI.
 const MODELS = {
-  'wan-3.0': { name: 'HappyWan', maxDuration: 45, apiModel: 'happywan', provider: 'ranvik' },
+  'wan-3.0': { name: 'HappyWan', maxDuration: 45, apiModel: 'happywan', provider: 'cometapi' },
   'seedance-2.0': { name: 'Seedance 2.0', maxDuration: 15, apiModel: 'doubao-seedance-2-0', provider: 'cometapi' },
   'seedance-2.5': { name: 'Seedance 2.5', maxDuration: 30, apiModel: 'seedance-2-5', provider: 'cometapi' }
 };
@@ -213,7 +213,7 @@ export default async function handler(req, res) {
             generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: IMG_CFG }
           })
         });
-        const data = await r.json();
+        const raw = await r.text(); let data = null; try { data = JSON.parse(raw); } catch (e) {}
         if (!r.ok) throw new Error((data && data.error && data.error.message) || 'модель отказала');
         const op = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
         let fi = null;
@@ -250,7 +250,34 @@ export default async function handler(req, res) {
 
   const SEEDANCE_SERVICES = { text2video: true, animate: true, cartoon: true };
 
-  const SIZE_BY_QUALITY = {
+  const HAPPYWAN_SIZE_FALLBACK = {
+    "480p": {
+      "16:9": ["854x480", "832x480", "480x480"],
+      "9:16": ["480x854", "480x832", "480x480"],
+      "1:1": ["480x480"]
+    },
+    "720p": {
+      "16:9": ["1280x720", "854x480"],
+      "9:16": ["720x1280", "480x854"],
+      "1:1": ["720x720", "480x480"]
+    },
+    "1080p": {
+      "16:9": ["1920x1080", "1280x720"],
+      "9:16": ["1080x1920", "720x1280"],
+      "1:1": ["1080x1080", "720x720"]
+    }
+  };
+
+  
+function getHappyWanSizes(quality, aspect) {
+  const fallback = SIZE_BY_QUALITY[quality];
+  if (!fallback) return ["832x480"];
+  return fallback[aspect] || fallback["16:9"] || "832x480";
+}
+
+const HW_PAIR = { '480p': { land: '832x480', port: '480x832', sq: '640x640' }, '720p': { land: '1280x720', port: '720x1280', sq: '960x960' }, '1080p': { land: '1920x1080', port: '1080x1920', sq: '1440x1440' } };
+function hwCandList(quality, aspect) { const t = HW_PAIR[quality] || HW_PAIR['480p']; if (aspect === '9:16' || aspect === '3:4') return [t.port, t.land]; if (aspect === '1:1') return [t.sq, t.land]; return [t.land, t.port]; }
+const SIZE_BY_QUALITY = {
     '480p': { '21:9': '992x432', '16:9': '854x480', '4:3': '752x560', '1:1': '640x640', '3:4': '560x752', '9:16': '480x854' },
     '720p': { '21:9': '1470x630', '16:9': '1280x720', '4:3': '1112x834', '1:1': '960x960', '3:4': '834x1112', '9:16': '720x1280' },
     '1080p': { '21:9': '1470x630', '16:9': '1280x720', '4:3': '1112x834', '1:1': '960x960', '3:4': '834x1112', '9:16': '720x1280' }
@@ -521,11 +548,14 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
     // === SEEDANCE: CometAPI unified /v1/videos ===
     const form = new FormData();
     form.append('seconds', String(seconds));
-    form.append('size', size);
+    const isHW = selectedModel.apiModel === 'happywan';
+    const hwCands = isHW ? hwCandList(quality, aspect) : [size];
+    form.append('size', hwCands[0]);
+    if (isHW) { form.append('aspect_ratio', aspect); form.append('audio', 'true'); }
 
     if (service === 'animate') {
       var images2 = [img].concat(refs);
-      form.append('model', model);
+      form.append('model', selectedModel.apiModel);
       const enhancedPrompt = await enhancePromptText(prompt || 'The scene comes alive: natural smooth motion, gentle camera movement', images2.length, !!refVid, !!refAud);
       form.append('prompt', enhancedPrompt);
       for (var ai = 0; ai < images2.length; ai++) {
@@ -544,25 +574,32 @@ References available: ${nImages} image(s)${hasVideo ? ', 1 video reference' : ''
       if (refAud) form.append('reference_audios', new Blob([refAud.buffer], { type: refAud.mime }), 'soundref.mp3');
     }
 
-    const r = await fetch('https://api.cometapi.com/v1/videos', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + key },
-      body: form
-    });
-    const data = await r.json();
-    if (!r.ok) return fail(502, 'Не удалось создать видео, попробуйте ещё раз');
+    let r = null, raw = '', data = null;
+    for (let ci = 0; ci < hwCands.length; ci++) {
+      form.set('size', hwCands[ci]);
+      r = await fetch('https://api.cometapi.com/v1/videos', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key },
+        body: form
+      });
+      raw = await r.text(); try { data = JSON.parse(raw); } catch (e) {}
+      if (r.ok) { console.error('[comet-video-ok] size=' + hwCands[ci]); break; }
+      console.error('[comet-video-error] try=' + ci + ' size=' + hwCands[ci], r.status, raw.slice(0,300));
+      if (!(r.status === 400 && raw.indexOf('model_price_error') !== -1)) break;
+    }
+    if (!r.ok) { return fail(502, 'Не удалось создать видео, попробуйте ещё раз'); }
     const taskId = data.id || data.task_id;
     if (!taskId) return fail(502, 'Не удалось создать видео, попробуйте ещё раз');
 
     if (spendId) {
       const att = await attachSpendTask(spendId, taskId, {
         sessionId: sessionHash(tok), provider: 'cometapi', service: service,
-        seconds: seconds, quality: quality, model: modelKey, upscale: quality === '1080p', requestId: requestId
+        seconds: seconds, quality: quality, model: modelKey, upscale: quality === '1080p' && selectedModel.apiModel !== 'happywan', requestId: requestId
       });
       if (!att || !att.ok) return fail(500, 'Не удалось сохранить задачу — попробуйте ещё раз');
     }
 
-    return res.json({ taskId: taskId, provider: 'cometapi', upscale: quality === '1080p' });
+    return res.json({ taskId: taskId, provider: 'cometapi', upscale: quality === '1080p' && selectedModel.apiModel !== 'happywan' });
   } catch (e) {
     return fail(500, 'Не удалось создать видео, попробуйте ещё раз');
   } finally {
