@@ -1,0 +1,2294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Студия видео — Ёшкин кот</title>
+<meta name="description" content="Опиши сцену словами — нейросеть снимет ролик за пару минут.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#0b0e08; --bg2:#111509; --panel:#141a0d; --line:#243019;
+  --lime:#c6ff3d; --lime-dim:#9dd62e; --text:#eaf1e0; --muted:#9aa98a;
+  --r:16px; --maxw:1180px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;font-size:15px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s
+}
+.btn:active{transform:translateY(1px)}
+.btn--lime{background:var(--lime);color:#0e1305}
+.btn--lime:hover{background:#d4ff62}
+.btn--lime[disabled]{background:#2a3320;color:#7f8c70;cursor:not-allowed}
+.btn--ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn--ghost:hover{border-color:var(--lime);color:var(--lime)}
+.btn--sm{padding:9px 16px;font-size:14px}
+
+/* ---------- шапка (как на главной) ---------- */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(11,14,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:17px}
+.logo svg{width:26px;height:26px;flex:none}
+.nav{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav__i{position:relative}
+.nav__a,.nav summary{
+  display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;
+  font-size:14.5px;color:var(--muted);cursor:pointer;list-style:none
+}
+.nav summary::-webkit-details-marker{display:none}
+.nav__a:hover,.nav summary:hover{color:var(--lime);background:#161d0e}
+.nav details[open] summary{color:var(--lime)}
+.drop-list{
+  position:absolute;top:calc(100% + 6px);left:0;min-width:180px;margin:0;padding:6px;list-style:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5)
+}
+.drop-list a{display:block;padding:9px 12px;border-radius:8px;font-size:14.5px;color:var(--text)}
+.drop-list a:hover{background:#1b2311;color:var(--lime)}
+@media(hover:hover){ .nav__i:hover .drop-list{display:block} }
+@media(hover:none){ .nav__i .drop-list{display:none} .nav details[open] .drop-list{display:block} }
+.hdr__right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.cabinet{position:relative}
+.cabinet.pulse .btn--cab{animation:cabPulse 1.6s ease-in-out infinite}
+@keyframes cabPulse{0%,100%{box-shadow:0 0 0 0 rgba(198,255,61,.45)}50%{box-shadow:0 0 0 8px rgba(198,255,61,0)}}
+
+/* кот-маскот */
+.cat-link{position:relative;display:block;width:48px;height:48px;flex:none;border-radius:12px;cursor:pointer}
+.cat-link svg{width:48px;height:48px;display:block}
+.cat-body{transform-origin:50% 92%;animation:catBreath 3.6s ease-in-out infinite}
+.is-jumping .cat-body{animation:none;transform:translateY(-3px) scale(1.04)}
+.is-static .cat-body{animation:none}
+@keyframes catBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+.cat-fly{position:absolute;right:-6px;top:0;width:16px;height:16px;opacity:0;transition:opacity .15s}
+.cat-fly.show{opacity:1;animation:flyBuzz .5s linear infinite}
+@keyframes flyBuzz{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,-3px)}}
+.cat-tip{
+  position:absolute;right:0;top:52px;white-space:nowrap;font-size:12.5px;font-weight:700;
+  color:#0e1305;background:var(--lime);padding:5px 10px;border-radius:9px;
+  opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;pointer-events:none
+}
+.cat-tip.show{opacity:1;transform:translateY(0)}
+
+/* ---------- студия ---------- */
+.studio{padding:30px 0 20px}
+.studio__title{font-size:clamp(24px,3.4vw,34px)}
+.studio__grid{display:grid;grid-template-columns:360px 1fr;gap:18px;margin-top:22px;align-items:start}
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 18px 0;display:flex;flex-direction:column;gap:16px;min-width:0
+}
+.plabel{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+
+.mfield{position:relative}
+.msel{
+  width:100%;text-align:left;background:#10160b;border:1px solid var(--line);border-radius:12px;
+  padding:11px 38px 11px 13px;cursor:pointer;color:var(--text);position:relative;font:inherit;
+  display:flex;gap:9px;align-items:flex-start
+}
+.msel:hover{border-color:var(--lime-dim)}
+.msel__ico{width:22px;height:22px;flex:none;color:var(--lime);margin-top:1px}
+.msel__ico svg{width:22px;height:22px;display:block}
+.msel__txt{display:block;min-width:0}
+.msel__name{display:block;font-weight:700;font-size:15px}
+.msel__sub{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.msel__chev{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--muted)}
+
+/* выпадашка: справа от поля узкой колонкой поверх холста.
+   Координаты на десктопе ставит JS (fixed), на телефоне — обычным потоком вниз. */
+.mpop{
+  position:fixed;left:0;top:0;width:290px;z-index:70;
+  background:#0f140a;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden;
+  display:flex;flex-direction:column;max-height:min(460px,calc(100vh - 110px))
+}
+.mpop__search{
+  width:100%;background:#0b0e08;border:0;border-bottom:1px solid var(--line);
+  padding:11px 13px;color:var(--text);font:inherit;font-size:14px;outline:none;flex:none
+}
+.mpop__list{flex:1 1 auto;overflow:auto;padding:6px}
+.mitem{
+  display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;
+  border-radius:8px;padding:9px 10px;cursor:pointer;color:var(--text);font:inherit
+}
+.mitem:hover{background:#1b2311}
+.mitem.is-on{background:#1b2311;outline:1px solid var(--lime-dim)}
+.mitem__ico{width:20px;height:20px;flex:none;color:var(--lime);margin-top:1px}
+.mitem__ico svg{width:20px;height:20px;display:block}
+.mitem__txt{display:block;min-width:0;flex:1}
+.mitem__n{display:block;font-weight:700;font-size:14.5px}
+.mitem__s{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.new{
+  font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  background:#f2a54d;color:#1a0f04;padding:2px 7px;border-radius:7px;margin-left:6px;vertical-align:1px
+}
+/* метки способностей модели в списке */
+.mchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mchip{
+  font-size:10.5px;line-height:1.3;padding:2px 6px;border:1px solid var(--line);border-radius:6px;
+  color:var(--muted);white-space:nowrap;background:#0b0e08
+}
+.mdesc{font-size:13.5px;color:var(--muted);margin-top:9px;line-height:1.45}
+
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{
+  flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer
+}
+.tab:hover{color:var(--lime)}
+.tab.is-on{background:#1b2311;color:var(--lime);border-color:var(--lime-dim)}
+
+/* кадры: окошки-квадратики */
+.frames{display:flex;flex-wrap:wrap;gap:10px}
+.frame{
+  position:relative;flex:1 1 128px;min-width:118px;max-width:170px;aspect-ratio:1/1;
+  border:1px dashed var(--line);border-radius:12px;background:#10160b;overflow:hidden
+}
+.frame:hover{border-color:var(--lime)}
+.frame.is-filled{border-style:solid;border-color:var(--line)}
+.frame__add{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:8px;text-align:center;background:transparent;border:0;color:var(--text);
+  font:inherit;cursor:pointer
+}
+.frame__plus{
+  width:26px;height:26px;border-radius:50%;border:1px solid var(--lime-dim);color:var(--lime);
+  display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;flex:none
+}
+.frame__t{font-size:12.5px;font-weight:700;line-height:1.25}
+.frame__s{font-size:11px;color:var(--muted);line-height:1.25}
+.frame__n{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-top:2px}
+.frame__filled{position:absolute;inset:0;cursor:pointer}
+.frame__filled img{width:100%;height:100%;object-fit:cover}
+.frame__menu{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:rgba(5,6,7,.74)
+}
+.frame.is-open .frame__menu{display:flex}
+.frame__menu button{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#141a0d;color:var(--text);
+  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-width:96px
+}
+.frame__menu button:hover{border-color:var(--lime);color:var(--lime)}
+
+/* карточка «Выбрать медиа» (механика Иишек, вид наш) */
+.pmedia__btn{
+  width:100%;display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;
+  background:#10160b;border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);font:inherit
+}
+.pmedia__btn:hover{border-color:var(--lime-dim)}
+.pmedia__ico{
+  width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:var(--lime);background:#0b0e08;border:1px solid var(--line)
+}
+.pmedia__ico svg{width:18px;height:18px}
+.pmedia__btn b{display:block;font-size:14px;font-weight:700}
+.pmedia__btn i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+/* плашки референсов: миниатюра + метка + имя + крестик */
+.refs{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.ref{
+  display:flex;align-items:center;gap:9px;padding:6px 8px;border:1px solid var(--line);
+  border-radius:10px;background:#10160b;cursor:pointer
+}
+.ref:hover{border-color:var(--lime-dim)}
+.ref__th{
+  width:38px;height:38px;flex:none;border-radius:8px;overflow:hidden;background:#0b0e08;
+  display:flex;align-items:center;justify-content:center;color:var(--lime)
+}
+.ref__th img{width:100%;height:100%;object-fit:cover}
+.ref__th svg{width:18px;height:18px}
+.ref__tx{min-width:0;flex:1}
+.ref__tx b{display:block;font-size:12.5px;color:var(--lime)}
+.ref__tx i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref__x{
+  border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;
+  padding:2px 5px;border-radius:6px;flex:none
+}
+.ref__x:hover{color:#ff8a6b;background:#1b2311}
+
+.mnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+.mnote--warn{color:#e8c27a}
+
+.prompt{position:relative}
+.prompt textarea{
+  width:100%;min-height:132px;resize:vertical;background:#10160b;border:1px solid var(--line);
+  border-radius:12px;padding:12px 13px 40px;color:var(--text);font:inherit;font-size:14.5px;line-height:1.5;outline:none
+}
+.prompt textarea:focus{border-color:var(--lime-dim)}
+.prompt__exp{
+  position:absolute;right:9px;bottom:9px;background:#1b2311;border:1px solid var(--line);border-radius:9px;
+  color:var(--lime);font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;cursor:pointer
+}
+.prompt__exp:hover{border-color:var(--lime)}
+
+.params{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#10160b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--text);font:inherit;cursor:pointer
+}
+.params:hover{border-color:var(--lime-dim)}
+.params span{font-size:13px;color:var(--muted)}
+.params b{font-size:14.5px}
+
+/* кнопка прилипает к низу панели */
+.genbar{
+  position:sticky;bottom:0;z-index:6;background:var(--panel);
+  padding:12px 0 16px;margin-top:auto;
+  box-shadow:0 -14px 18px -12px rgba(11,14,8,.95)
+}
+.gen{width:100%;padding:14px 18px;font-size:15px;line-height:1.25}
+.balance{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+.balance b{color:var(--lime)}
+
+/* независимый скролл левой панели (только широкий экран) */
+@media(min-width:981px){
+  .panel{
+    position:sticky;top:84px;max-height:calc(100vh - 104px);
+    overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#2b3a20 transparent
+  }
+  .panel::-webkit-scrollbar{width:8px}
+  .panel::-webkit-scrollbar-thumb{background:#2b3a20;border-radius:8px}
+}
+
+/* холст */
+.canvas-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.canvas{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  min-height:340px;padding:18px
+}
+.canvas__empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:300px;text-align:center}
+.canvas__empty p{font-size:17px;font-weight:700}
+.canvas__empty .canvas__hint{font-size:13.5px;color:var(--muted);font-weight:400}
+.canvas__empty a{color:var(--lime);font-size:13.5px;text-decoration:underline;text-underline-offset:2px}
+
+.tasks{display:flex;flex-direction:column;gap:14px}
+.task{background:#10160b;border:1px solid var(--line);border-radius:12px;padding:14px}
+.task__top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.task__top b{font-size:14.5px}
+.task__m{font-size:12.5px;color:var(--lime);font-weight:700;white-space:nowrap}
+.task__p{margin-top:7px;font-size:13.5px;color:var(--muted);line-height:1.45;word-break:break-word}
+.bar{margin-top:12px;height:7px;border-radius:99px;background:#1a2311;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.task__st{margin-top:7px;font-size:12px;color:var(--muted)}
+
+/* заставка ожидания: ролик /cat-set-loop.webm или рисованная заглушка */
+.task__stage,.task__stamp{
+  position:relative;margin-top:12px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#0f140a;aspect-ratio:16/9
+}
+.task__loop,.task__stampv{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s
+}
+.task__stage.is-video .task__loop,.task__stamp.is-video .task__stampv{opacity:1}
+.task__stage.is-video .setloop,.task__stamp.is-video .stampfall{display:none}
+.setloop{position:absolute;inset:0}
+.setloop svg{width:100%;height:100%;display:block}
+.setloop__cap{
+  position:absolute;left:10px;bottom:8px;font-size:11.5px;color:var(--muted);
+  background:rgba(11,14,8,.72);padding:3px 8px;border-radius:7px
+}
+.set-cat--a{animation:setA 1.4s ease-in-out infinite alternate}
+.set-cat--b{animation:setB 1.7s ease-in-out infinite alternate}
+.set-cam{animation:setCam 2.2s ease-in-out infinite alternate}
+.set-reel{animation:setReel 2.4s linear infinite;transform-origin:30px 36px}
+@keyframes setA{from{transform:translate(0,0)}to{transform:translate(18px,-5px)}}
+@keyframes setB{from{transform:translate(0,0)}to{transform:translate(-16px,-4px)}}
+@keyframes setCam{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes setReel{to{transform:rotate(360deg)}}
+
+/* штамп готовности: ролик /cat-set-stamp.webm или рисованный штамп */
+.stampfall{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(60% 60% at 50% 50%,rgba(198,255,61,.14),transparent 72%)
+}
+.stampfall b{
+  display:block;max-width:88%;text-align:center;font-size:clamp(13px,2.4vw,21px);font-weight:800;
+  line-height:1.2;color:var(--lime);border:4px solid var(--lime);border-radius:12px;
+  padding:10px 16px;background:rgba(11,14,8,.8);transform:rotate(-6deg);
+  animation:stampSlam .5s cubic-bezier(.2,1.5,.4,1) both
+}
+@keyframes stampSlam{
+  0%{transform:rotate(-14deg) scale(2.1);opacity:0}
+  55%{opacity:1}
+  100%{transform:rotate(-6deg) scale(1);opacity:1}
+}
+
+/* готовый ролик */
+.task__player{margin-top:12px;display:flex;flex-direction:column;gap:10px;animation:playerIn .55s ease both}
+@keyframes playerIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.player{
+  position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(135deg,#1b2415,#0d110a);aspect-ratio:16/9;cursor:pointer
+}
+.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.player__play{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,6,7,.25);transition:opacity .2s
+}
+.player.is-playing .player__play{opacity:0}
+.player__play i{
+  width:54px;height:54px;border-radius:50%;background:var(--lime);color:#0e1305;
+  display:flex;align-items:center;justify-content:center;font-size:19px;font-style:normal;padding-left:4px
+}
+.player__row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.player__cap{font-size:12.5px;color:var(--muted)}
+.player__note{font-size:12px;color:#e8c27a;line-height:1.4}
+.player__note:empty{display:none}
+
+/* блоки о модели */
+.mblock{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.mblock h2{font-size:19px}
+.mblock p{margin-top:10px;font-size:14.5px;color:var(--muted);line-height:1.55}
+.facts{width:100%;border-collapse:collapse;margin-top:14px}
+.facts td{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;vertical-align:top}
+.facts td:first-child{color:var(--muted);width:38%}
+.ex{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.ex button{
+  text-align:left;background:#10160b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--text);font:inherit;font-size:14px;cursor:pointer;line-height:1.45
+}
+.ex button:hover{border-color:var(--lime);color:var(--lime)}
+
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.faq details{background:#10160b;border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--lime);font-size:19px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq__a{padding:0 0 14px;font-size:14px;color:var(--muted);line-height:1.55}
+
+/* модалки */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,6,7,.7);display:flex;align-items:center;justify-content:center;padding:20px;gap:18px}
+.modal__box{
+  width:100%;max-width:480px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  max-height:86vh;display:flex;flex-direction:column;overflow:hidden
+}
+.modal__box--prompt{max-width:760px}
+.modal--pair .modal__box--prompt{max-width:min(760px,calc(100vw - 400px))}
+.modal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.modal__head b{font-size:16px}
+.modal__x{background:transparent;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+.modal__x:hover{color:var(--lime)}
+.modal__body{padding:16px 18px 18px;overflow:auto}
+.pmedia{margin-bottom:12px}
+
+/* медиатека: панель поверх холста либо рядом с модалкой промпта */
+.mpanel{
+  position:fixed;z-index:86;width:340px;background:#0f140a;border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:0 18px 40px rgba(0,0,0,.5);padding:16px;
+  display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 110px);overflow:auto
+}
+.mpanel--pair{position:static;flex:none;max-height:86vh;box-shadow:none}
+.mpanel__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mpanel__head b{font-size:17px}
+.mpanel__cnt{font-size:12.5px;color:var(--muted);line-height:1.35}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;padding:3px;background:#0b0e08}
+.seg__b{
+  flex:1;padding:8px 6px;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:13px;font-weight:700;border-radius:8px;cursor:pointer
+}
+.seg__b:hover{color:var(--text)}
+.seg__b.is-on{background:#1b2311;color:var(--lime)}
+.seg--sm .seg__b{font-size:12.5px;padding:7px 4px}
+.mpanel__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.mtile{
+  position:relative;aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line);background:#10160b;
+  cursor:pointer;overflow:hidden;padding:0
+}
+.mtile:hover{border-color:var(--lime-dim)}
+.mtile.is-on{border-color:var(--lime)}
+.mtile img,.mtile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mtile__ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mtile__ico svg{width:22px;height:22px}
+.mtile__n{
+  position:absolute;left:0;right:0;bottom:0;font-size:10px;padding:3px 5px;
+  background:rgba(5,6,7,.72);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.mtile__ok{
+  position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;
+  background:var(--lime);color:#0e1305;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center
+}
+.mtile--add{display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:20px;border-style:dashed}
+.mpanel__empty{font-size:13px;color:var(--muted);text-align:center;line-height:1.45;padding:8px 4px}
+
+.fld{margin-bottom:16px}
+.fld:last-child{margin-bottom:0}
+.fld__t{display:block;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--text);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer
+}
+.chip:hover{border-color:var(--lime-dim)}
+.chip.is-on{background:var(--lime);border-color:var(--lime);color:#0e1305}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{
+  width:70px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);background:transparent;
+  color:var(--text);font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:7px
+}
+.tile:hover{border-color:var(--lime-dim)}
+.tile.is-on{border-color:var(--lime);background:#1b2311}
+.tile__r{display:block;width:34px;background:#243019;border-radius:3px}
+.tile.is-on .tile__r{background:var(--lime)}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input[type=range]{flex:1;accent-color:var(--lime)}
+.rng output{font-size:14px;font-weight:700;color:var(--lime);min-width:52px;text-align:right}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.sw input{accent-color:var(--lime);width:18px;height:18px}
+.sw em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:auto}
+
+#bigPrompt{
+  width:100%;min-height:300px;resize:vertical;background:#10160b;border:1px solid var(--line);
+  border-radius:12px;padding:13px;color:var(--text);font:inherit;font-size:15px;line-height:1.55;outline:none
+}
+#bigPrompt:focus{border-color:var(--lime-dim)}
+.pfoot{display:flex;align-items:center;gap:12px;margin-top:12px}
+.pfoot span{font-size:12.5px;color:var(--muted);margin-left:auto}
+
+/* футер (как на главной) */
+.ftr{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 40px;margin-top:40px}
+.ftr__top{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px}
+.ftr__links{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--muted)}
+.ftr__links a:hover{color:var(--lime)}
+.ftr__cols{display:flex;flex-wrap:wrap;gap:26px 48px;margin-top:26px;align-items:flex-start}
+.ftr__docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)}
+.ftr__docs a:hover{color:var(--lime)}
+.ftr__side{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ftr__max{font-size:13px;color:var(--lime);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.ftr__max:hover{border-color:var(--lime)}
+.ftr__pay{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.ftr__req{margin-top:22px;font-size:12px;color:#7d8a70}
+.ftr__disc{margin-top:10px;font-size:11.5px;color:#6b7860;line-height:1.6;max-width:760px}
+
+@media(max-width:980px){
+  .studio__grid{grid-template-columns:1fr}
+  .mpop{position:static;width:100%;max-height:none;margin-top:8px}
+  .mpop__list{max-height:300px}
+}
+@media(max-width:760px){
+  .modal--pair{flex-direction:column}
+  .modal--pair .modal__box--prompt{max-width:100%}
+  .mpanel,.mpanel--pair{
+    position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;z-index:90;
+    border-radius:16px 16px 0 0;max-height:72vh;box-shadow:0 -18px 40px rgba(0,0,0,.6)
+  }
+}
+@media(max-width:700px){
+  .hdr__in{gap:12px}
+  .logo span{display:none}
+  .nav{margin-left:0}
+  .nav__a,.nav summary{padding:9px 9px;font-size:14px}
+  .modal{padding:8px}
+  .modal__box{max-width:100%;max-height:94vh}
+  .modal__box--prompt{height:92vh;max-height:92vh}
+  #bigPrompt{min-height:44vh}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-body,.cat-fly.show,.cabinet.pulse .btn--cab{animation:none !important}
+  .set-cat--a,.set-cat--b,.set-cam,.set-reel{animation:none !important}
+  .stampfall b,.task__player{animation:none !important}
+  .bar i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG-спрайт кота: плоский вектор по референсу, 4 позы -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="cat-sit" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="50" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M33 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M67 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M37 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M63 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="50" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M44 21 l3 7 M50 19 l0 8 M56 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="42" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="58" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="43" cy="37" r="1" fill="#fff"/><circle cx="59" cy="37" r="1" fill="#fff"/>
+    <path d="M48 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M50 48 q-3 4 -6 2 M50 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M36 44 l-10 -2 M36 48 l-10 3 M64 44 l10 -2 M64 48 l10 3" stroke="#2a1a0a" stroke-width=".9" stroke-linecap="round"/>
+    <ellipse cx="42" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="58" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-jump" viewBox="0 0 100 100">
+    <path d="M20 68 q-8 -14 2 -22" fill="none" stroke="#e08e42" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="40" cy="64" rx="24" ry="14" transform="rotate(-18 40 64)" fill="#f2a54d"/>
+    <ellipse cx="44" cy="70" rx="13" ry="8" transform="rotate(-18 44 70)" fill="#fdf1dc"/>
+    <path d="M60 48 l4 -14 l12 8 z" fill="#f2a54d"/>
+    <path d="M78 46 l-1 -14 l-12 8 z" fill="#f2a54d"/>
+    <circle cx="70" cy="54" r="16" fill="#f2a54d"/>
+    <ellipse cx="74" cy="62" rx="8" ry="6" fill="#fdf1dc"/>
+    <circle cx="64" cy="52" r="3" fill="#2a1a0a"/><circle cx="76" cy="50" r="3" fill="#2a1a0a"/>
+    <circle cx="65" cy="51" r=".9" fill="#fff"/><circle cx="77" cy="49" r=".9" fill="#fff"/>
+    <path d="M71 59 h4 l-2 3 z" fill="#e8807c"/>
+    <ellipse cx="88" cy="40" rx="7" ry="6" transform="rotate(-28 88 40)" fill="#fdf1dc"/>
+    <ellipse cx="28" cy="84" rx="6" ry="4.5" transform="rotate(18 28 84)" fill="#fdf1dc"/>
+    <ellipse cx="52" cy="88" rx="6" ry="4.5" transform="rotate(18 52 88)" fill="#fdf1dc"/>
+  </symbol>
+
+  <symbol id="cat-sleep" viewBox="0 0 100 100">
+    <ellipse cx="52" cy="70" rx="30" ry="18" fill="#f2a54d"/>
+    <path d="M80 82 q12 -4 8 -18" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <path d="M22 58 l3 -13 l12 8 z" fill="#f2a54d"/>
+    <path d="M44 56 l-2 -12 l-11 8 z" fill="#f2a54d"/>
+    <circle cx="34" cy="68" r="14" fill="#f2a54d"/>
+    <ellipse cx="30" cy="74" rx="7" ry="5" fill="#fdf1dc"/>
+    <path d="M25 66 q4 3 8 0 M35 66 q4 3 8 0" stroke="#2a1a0a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M27 72 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M40 80 q10 6 22 2" stroke="#d5813a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="cat-invite" viewBox="0 0 100 100">
+    <path d="M74 88 q14 -2 12 -20" fill="none" stroke="#e08e42" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="46" cy="68" rx="17" ry="22" fill="#f2a54d"/>
+    <ellipse cx="46" cy="67" rx="10" ry="15" fill="#fdf1dc"/>
+    <path d="M29 30 l2 -17 l15 9 z" fill="#f2a54d"/>
+    <path d="M63 30 l-2 -17 l-15 9 z" fill="#f2a54d"/>
+    <path d="M33 27 l1 -11 l9 6 z" fill="#f0a9a2"/>
+    <path d="M59 27 l-1 -11 l-9 6 z" fill="#f0a9a2"/>
+    <circle cx="46" cy="38" r="19" fill="#f2a54d"/>
+    <path d="M40 21 l3 7 M46 19 l0 8 M52 21 l-3 7" stroke="#d5813a" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="46" cy="48" rx="10" ry="7" fill="#fdf1dc"/>
+    <circle cx="38" cy="38" r="3.2" fill="#2a1a0a"/><circle cx="54" cy="38" r="3.2" fill="#2a1a0a"/>
+    <circle cx="39" cy="37" r="1" fill="#fff"/><circle cx="55" cy="37" r="1" fill="#fff"/>
+    <path d="M44 45 h4 l-2 3 z" fill="#e8807c"/>
+    <path d="M46 48 q-3 4 -6 2 M46 48 q3 4 6 2" stroke="#2a1a0a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="76" cy="46" rx="6" ry="11" transform="rotate(22 76 46)" fill="#fdf1dc"/>
+    <circle cx="78" cy="44" r="1.6" fill="#e8807c"/>
+    <ellipse cx="38" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+    <ellipse cx="54" cy="88" rx="6" ry="4.5" fill="#fdf1dc"/>
+  </symbol>
+</svg>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l3 3M20 6l-3 3" stroke="#c6ff3d" stroke-width="1.6" stroke-linecap="round"/><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+      <span>Ёшкин кот</span>
+    </a>
+
+    <nav class="nav" aria-label="Основное меню">
+      <div class="nav__i">
+        <details>
+          <summary>Услуги</summary>
+          <ul class="drop-list">
+            <li><a href="/gen.html">Видео</a></li>
+            <li><a href="/images.html">Картинки</a></li>
+            <li><a href="/music.html">Музыка</a></li>
+            <li><a href="/chat.html">Чат</a></li>
+            <li><a href="/preview-upgrade.html">Улучшить видео</a></li>
+          </ul>
+        </details>
+      </div>
+      <a class="nav__a" href="/prices.html">Цены</a>
+      <a class="nav__a" href="/preview-help.html">Помощь</a>
+      <a class="nav__a" href="/examples.html">Витрина</a>
+    </nav>
+
+    <div class="hdr__right">
+      <div class="cabinet" id="cabinetBox">
+        <a class="cat-link" href="/account.html" id="cat" aria-label="Кабинет">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <g class="cat-body"><use id="catUse" href="#cat-sit"/></g>
+          </svg>
+          <svg class="cat-fly" id="catFly" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="11" r="3" fill="#c6ff3d"/>
+            <ellipse cx="6" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+            <ellipse cx="14" cy="7" rx="4" ry="2.4" fill="#eaffb0" opacity=".9"/>
+          </svg>
+        </a>
+        <span class="cat-tip" id="catTip">Новые мышки!</span>
+      </div>
+      <a class="btn btn--sm btn--ghost btn--cab" id="cabinetBtn" href="/account.html">Кабинет</a>
+    </div>
+  </div>
+</header>
+
+<main class="studio">
+  <div class="wrap">
+    <h1 class="studio__title">Студия видео</h1>
+
+    <div class="studio__grid">
+
+      <!-- ===== ЛЕВАЯ ПАНЕЛЬ ===== -->
+      <aside class="panel" id="panel">
+
+        <div>
+          <span class="plabel">Модель</span>
+          <div class="mfield">
+            <button class="msel" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="msel__ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M8 6l2 4M14 6l2 4" stroke-linecap="round"/></svg>
+              </span>
+              <span class="msel__txt">
+                <span class="msel__name" id="modelBtnName">—</span>
+                <span class="msel__sub" id="modelBtnSub"></span>
+              </span>
+              <svg class="msel__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <div class="mpop" id="modelPop" hidden>
+              <input class="mpop__search" id="modelSearch" type="search" placeholder="Поиск по названию" autocomplete="off">
+              <div class="mpop__list" id="modelList" role="listbox"></div>
+            </div>
+          </div>
+          <p class="mdesc" id="modelDesc"></p>
+        </div>
+
+        <div>
+          <div class="tabs" id="modeTabs" hidden>
+            <button class="tab is-on" data-mode="frames" type="button">Кадры</button>
+            <button class="tab" data-mode="refs" type="button">Референсы</button>
+          </div>
+
+          <p class="mnote mnote--warn" id="frameNote" hidden></p>
+
+          <div id="framesPanel">
+            <input type="file" accept="image/*" id="firstInput" hidden>
+            <input type="file" accept="image/*" id="lastInput" hidden>
+            <div class="frames" id="framesWrap"></div>
+          </div>
+
+          <div id="refsPanel" hidden>
+            <button class="pmedia__btn" id="refsPick" type="button">
+              <span class="pmedia__ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 3"/></svg>
+              </span>
+              <span>
+                <b>Выбрать медиа</b>
+                <i>Из загрузок и генераций или перетащите файл</i>
+              </span>
+            </button>
+            <div class="refs" id="refsList"></div>
+          </div>
+        </div>
+
+        <div>
+          <span class="plabel">Промпт</span>
+          <div class="prompt">
+            <textarea id="prompt" rows="5" maxlength="20000" placeholder="Опиши сцену: кто в кадре, что делает, какой свет и настроение"></textarea>
+            <button class="prompt__exp" id="promptExpand" type="button">Развернуть</button>
+          </div>
+          <p class="mnote" id="promptHint"></p>
+          <p class="mnote">Не знаете, как сформулировать задачу? Спросите в чате — подскажет сюжет, промпт и слова к песне</p>
+        </div>
+
+        <div>
+          <button class="params" id="paramsBtn" type="button">
+            <span>Параметры</span><b id="paramsSummary">—</b>
+          </button>
+        </div>
+
+        <div class="genbar">
+          <button class="btn btn--lime gen" id="genBtn" type="button">Сгенерировать</button>
+          <p class="mnote" id="genNote"></p>
+          <p class="balance">Демо-баланс: <b id="balance">1000</b> мышек · черновик, сеть и оплата не работают</p>
+        </div>
+
+      </aside>
+
+      <!-- ===== ХОЛСТ И БЛОКИ О МОДЕЛИ ===== -->
+      <div class="canvas-col">
+
+        <div class="canvas" id="canvas">
+          <div class="canvas__empty" id="canvasEmpty">
+            <p>Пока пусто — опиши сцену и нажми «Сгенерировать»</p>
+            <p class="canvas__hint">Тут поселятся твои ролики — сцена пока пустая.</p>
+            <a href="/account.html" id="canvasInvite">Войти в кабинет</a>
+          </div>
+          <div class="tasks" id="tasks"></div>
+        </div>
+
+        <section class="mblock">
+          <h2>Что это за модель</h2>
+          <p id="aboutText"></p>
+          <table class="facts" id="facts"></table>
+        </section>
+
+        <section class="mblock">
+          <h2>Примеры промптов</h2>
+          <div class="ex" id="examples"></div>
+        </section>
+
+        <!-- Гайды и статьи: место зарезервировано, блок появится с первым гайдом
+        <section class="mblock">
+          <h2>Гайды и статьи</h2>
+        </section>
+        -->
+
+        <section class="mblock">
+          <h2>Частые вопросы</h2>
+          <div class="faq" id="mfaq"></div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== МЕДИАТЕКА: панель поверх холста либо рядом с модалкой промпта ===== -->
+<aside class="mpanel" id="mediaPanel" hidden>
+  <div class="mpanel__head">
+    <b>Медиатека</b>
+    <button class="modal__x" id="mediaX" type="button" aria-label="Закрыть медиатеку">×</button>
+  </div>
+  <p class="mpanel__cnt" id="mediaCount">0 выбрано, до 50 фото / 10 видео / 10 аудио</p>
+
+  <div class="seg" id="mediaSrc">
+    <button class="seg__b is-on" type="button" data-src="loads">Загрузки</button>
+    <button class="seg__b" type="button" data-src="gens">Генерации</button>
+  </div>
+
+  <div class="seg seg--sm" id="mediaKind"></div>
+
+  <div class="mpanel__grid" id="mediaGrid"></div>
+  <p class="mpanel__empty" id="mediaEmpty" hidden></p>
+
+  <input type="file" id="mediaFile" hidden>
+</aside>
+
+<!-- ===== МОДАЛКА ПАРАМЕТРОВ ===== -->
+<div class="modal" id="modalParams" hidden>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-label="Параметры">
+    <div class="modal__head"><b>Параметры</b><button class="modal__x" id="paramsX" type="button" aria-label="Закрыть">×</button></div>
+    <div class="modal__body" id="pBody"></div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА ПРОМПТА ===== -->
+<div class="modal" id="modalPrompt" hidden>
+  <div class="modal__box modal__box--prompt" role="dialog" aria-modal="true" aria-label="Промпт">
+    <div class="modal__head">
+      <b id="promptModalTitle">ПРОМПТ</b>
+      <button class="modal__x" id="promptX" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal__body">
+      <div class="pmedia" id="pMediaWrap">
+        <button class="pmedia__btn" id="pMedia" type="button">
+          <span class="pmedia__ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 3"/></svg>
+          </span>
+          <span>
+            <b>Выбрать медиа</b>
+            <i>Из загрузок и генераций или перетащите файл</i>
+          </span>
+        </button>
+      </div>
+      <span class="fld__t">Текст промпта</span>
+      <textarea id="bigPrompt" rows="14" maxlength="20000" placeholder="Сцена и движение… Можно ссылаться на референсы: @Image1, @Video1, @Audio1"></textarea>
+      <div class="pfoot">
+        <button class="btn btn--sm btn--ghost" id="pClear" type="button">Очистить</button>
+        <span id="pCount">0/20000</span>
+        <button class="btn btn--sm btn--lime" id="pDone" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <a class="logo" href="/" aria-label="Ёшкин кот — на главную">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c0-2 3-4 7-4s7 2 7 4c0 6-3 11-7 11S5 15 5 9z" fill="#c6ff3d"/><circle cx="9.5" cy="11" r="1.2" fill="#0b0e08"/><circle cx="14.5" cy="11" r="1.2" fill="#0b0e08"/></svg>
+        <span>Ёшкин кот</span>
+      </a>
+      <nav class="ftr__links" aria-label="Футер">
+        <a href="/gen.html">Студии</a>
+        <a href="/prices.html">Цены</a>
+        <a href="/examples.html">Витрина</a>
+        <a href="/preview-help.html">Помощь</a>
+      </nav>
+    </div>
+
+    <div class="ftr__cols">
+      <ul class="ftr__docs">
+        <li><a href="/license.html">Оферта</a></li>
+        <li><a href="/privacy.html">Политика конфиденциальности</a></li>
+        <li><a href="/consent-pd.html">Согласие на обработку и публикацию данных</a></li>
+        <li><a href="/ai-content.html">Политика по ИИ-контенту</a></li>
+        <li><a href="/help.html#payback">Возврат</a></li>
+        <li><a href="/requisites.html">Реквизиты</a></li>
+        <li><a href="/cookies.html">Настройки cookie</a></li>
+      </ul>
+      <div class="ftr__side">
+        <a class="ftr__max" href="https://max.ru/u/f9LHodD0cOLVT33EzdM87gT2rXMhacEuGnyXMDxe_TZkooMD5I4tbbnCAZY" target="_blank" rel="noopener">Написать в MAX</a>
+        <span class="ftr__pay">Принимаем к оплате: МИР и СБП</span>
+      </div>
+    </div>
+
+    <p class="ftr__req">© 2026 Ёшкин кот · ИП Малков Аркадий Николаевич</p>
+    <p class="ftr__disc">Генерация выполняется через сторонних ИИ-провайдеров и владельцев моделей: мы даём интерфейс, файлы храним у себя 30 дней. Сервис не является официальным продуктом разработчиков моделей; названия моделей упоминаются для описания совместимости; доступ к моделям — через API; товарные знаки принадлежат их владельцам.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =====================================================================
+     ЦЕНЫ. Черновик без сети: котировка провайдера не запрашивается,
+     цены локальные. ВРЕМЕННО — у моделей без точных лимитов и у временных цен.
+     HappyWan / Wan 3.0 — 39 + секунды × 12/24/48 по качеству (решение владельца).
+     Seedance — 129/199 + (сек − 5) × 15/30 + надбавка 0/200/300.
+     ===================================================================== */
+  function perSec(map){
+    return function(q, sec){
+      var k = map[q] != null ? map[q] : map[Object.keys(map)[0]];
+      return k * sec;
+    };
+  }
+  function pWan(q, sec){
+    var k = q === '480p' ? 12 : q === '720p' ? 24 : 48;
+    return 39 + sec * k;
+  }
+  function pSeedance(q, sec){
+    var low = (q === '480p' || q === '720p');
+    var base = low ? 129 : 199;
+    var per  = low ? 15 : 30;
+    var sur  = q === '1080p' ? 200 : q === '4K' ? 300 : 0;
+    return base + Math.max(0, sec - 5) * per + sur;
+  }
+
+  /* =====================================================================
+     КАРТОЧКИ МОДЕЛЕЙ. Все 11 сразу.
+     Пометка ВРЕМЕННО — у моделей без точных лимитов и у временных цен.
+     ===================================================================== */
+  var MODELS = [
+    {
+      id:'kling45', name:'Kling 4.5', badge:true,
+      sub:'Ролики до 45 секунд со звуком, из первого и последнего кадра',
+      desc:'Пишет ролики за один проход, звук (диалоги, музыка, шумы) создаёт вместе с видео.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:45,step:1,def:5},
+      qualities:['480p','1080p'], qdef:'1080p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: perSec({'480p':55,'1080p':75})            /* ВРЕМЕННО */
+    },
+    {
+      id:'kling40', name:'Kling 4.0', badge:false,
+      sub:'Из первого кадра с последним, до 30 секунд',
+      desc:'Классика: собирает ролик из первого и последнего кадра, звук стерео всегда.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p','4K'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: perSec({'480p':50,'720p':65,'1080p':85,'4K':110})   /* ВРЕМЕННО */
+    },
+    {
+      id:'seedance26', name:'Seedance 2.6', badge:true,
+      sub:'Новое поколение: референсы, редактирование, до 4K',
+      desc:'Свежее поколение: референсы, правка и продление, качество до 4K.',
+      type:'Видео по тексту и референсам',
+      dur:{min:4,max:30,step:1,def:5},
+      qualities:['720p','1080p','4K'], qdef:'1080p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:false, last:false, refs:true, edit:true,    /* ВРЕМЕННО: кадры уточнить по каталогу провайдера */
+      sound:'toggle', speed:false,
+      price: pSeedance
+    },
+    {
+      id:'seedance25', name:'Seedance 2.5', badge:false,
+      sub:'Универсальное ИИ-видео по тексту и кадрам',
+      desc:'Универсальная модель: текст, кадры, референсы, правка и продление.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:3,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'always', speed:false,
+      price: pSeedance
+    },
+    {
+      id:'happywan', name:'HappyWan', badge:true,
+      sub:'Видео Alibaba со звуком и речью, до 45 секунд',
+      desc:'Видео Alibaba со звуком и речью, звук включён по умолчанию и на цену не влияет.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:2,max:45,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:true,
+      sound:'toggle', speed:false,
+      price: pWan
+    },
+    {
+      id:'pixverse', name:'PixVerse V7', badge:false,
+      sub:'Самый доступный: до 60 секунд, много форматов кадра',
+      desc:'Самый доступный: до 60 секунд, восемь форматов кадра. В промпте можно ставить метки времени.',
+      type:'Видео по тексту, кадру и референсам',
+      dur:{min:3,max:60,step:1,def:5},
+      qualities:['720p','1080p','2K'], qdef:'720p',
+      formats:['21:9','16:9','5:4','4:3','1:1','3:4','4:5','9:16'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,
+      sound:'toggle', speed:false,
+      price: perSec({'720p':8,'1080p':12,'2K':16})      /* ВРЕМЕННО */
+    },
+    {
+      id:'wan30', name:'Wan 3.0', badge:false,
+      sub:'Видео со звуком по тексту и кадрам',
+      desc:'Видео со звуком по тексту и кадрам, уверенная русская речь, шесть форматов кадра.',
+      type:'Видео по тексту, кадрам и референсам',
+      dur:{min:2,max:30,step:1,def:5},
+      qualities:['480p','720p','1080p'], qdef:'720p',
+      formats:['21:9','16:9','4:3','1:1','3:4','9:16'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,
+      sound:'always', speed:false,
+      price: pWan
+    },
+    {
+      id:'hailuo', name:'Hailuo H3', badge:false,
+      sub:'Живая анимация персонажей',
+      desc:'Живая анимация персонажей: мимика и движение получаются естественными.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'1080p',        /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,   /* ВРЕМЕННО */
+      sound:'toggle', speed:true,                      /* ВРЕМЕННО */
+      price: perSec({'720p':30,'1080p':45})            /* ВРЕМЕННО */
+    },
+    {
+      id:'magi2', name:'MAGI-2', badge:false,
+      sub:'Ролики в 1080p со звуком',
+      desc:'Ролики в 1080p со звуком: короткий кадр, аккуратная картинка.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['1080p'], qdef:'1080p',               /* ВРЕМЕННО */
+      formats:['16:9','9:16'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,    /* ВРЕМЕННО */
+      sound:'always', speed:false,
+      price: perSec({'1080p':60})                      /* ВРЕМЕННО */
+    },
+    {
+      id:'grok', name:'Grok Imagine', badge:false,
+      sub:'По тексту или по картинке, со звуком',
+      desc:'По тексту или по картинке, со звуком: быстрый черновой кадр.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:15,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'720p',         /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:false, refs:true, edit:false,   /* ВРЕМЕННО */
+      sound:'toggle', speed:true,                      /* ВРЕМЕННО */
+      price: perSec({'720p':28,'1080p':42})            /* ВРЕМЕННО */
+    },
+    {
+      id:'gemini', name:'Gemini Omni Flash', badge:false,
+      sub:'Быстрые ролики, правки и продление своего видео на 3–10 секунд',
+      desc:'Быстрые короткие ролики. Продление своего видео — отдельный сценарий, здесь снимаем с нуля.',
+      type:'Видео по тексту и кадру',
+      dur:{min:3,max:10,step:1,def:5},                 /* ВРЕМЕННО */
+      qualities:['720p','1080p'], qdef:'720p',         /* ВРЕМЕННО */
+      formats:['16:9','9:16','1:1'], fdef:'16:9',
+      first:true, last:true, refs:true, edit:false,    /* ВРЕМЕННО */
+      sound:'toggle', speed:false,
+      price: perSec({'720p':26,'1080p':40})            /* ВРЕМЕННО */
+    }
+  ];
+
+  var EXAMPLES = [
+    'Кот на подоконнике ловит солнечного зайчика',
+    'Котяра в шапке-невидимке крадётся за сосиской',
+    'Капли дождя по окну крупным планом'
+  ];
+
+  var MODEL_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M8 6l2 4M14 6l2 4" stroke-linecap="round"/></svg>';
+  var ICO_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-4 4 3 3-2 4 3"/></svg>';
+  var ICO_VID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 11l5-3v8l-5-3z"/></svg>';
+  var ICO_AUD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18V6l10-2v12" stroke-linecap="round"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>';
+
+  /* Единая фраза занятых камер — по слову владельца, другой в файле нет */
+  var BUSY_TEXT = 'Обе камеры заняты — дождись готовности';
+
+  /* Лимиты референсов по моделям (СТУДИО-ВИДЕО, раздел 4). Где не задано — 50/10/10. */
+  var REF_LIMITS = {
+    kling45:{Image:10,Video:5,Audio:5},
+    kling40:{Image:10,Video:5,Audio:5},
+    seedance26:{Image:30,Video:10,Audio:10},
+    seedance25:{Image:50,Video:10,Audio:10},
+    happywan:{Image:50,Video:10,Audio:10},
+    pixverse:{Image:30,Video:10,Audio:10},
+    wan30:{Image:10,Video:5,Audio:5},
+    hailuo:{Image:30,Video:10,Audio:10},
+    magi2:{Image:30,Video:10,Audio:10},
+    grok:{Image:30,Video:10,Audio:10},
+    gemini:{Image:30,Video:10,Audio:10}
+  };
+
+  /* =====================================================================
+     СОСТОЯНИЕ
+     ===================================================================== */
+  var state = {
+    modelId:'kling45',
+    mode:'frames',
+    prompt:'',
+    quality:'1080p',
+    duration:5,
+    format:'16:9',
+    sound:true,
+    speed:'fast',
+    firstFrame:null,
+    lastFrame:null,
+    refs:[],
+    library:{ Image:[], Video:[], Audio:[] },
+    tasks:[],
+    balance:1000
+  };
+  var taskSeq = 0;
+  var fileSeq = 0;
+  var labelSeq = { Image:0, Video:0, Audio:0 };
+
+  /* ВРЕМЕННО: задачи и баланс живут в памяти браузера (localStorage).
+     По-настоящему это серверный проход: задача доделывается без страницы. */
+  var STORE_KEY = 'yk_preview_video_v1';
+
+  function saveState(){
+    try{
+      var tasks = state.tasks.map(function(t){
+        return {
+          id:t.id, model:t.model, modelId:t.modelId, prompt:t.prompt, price:t.price,
+          progress:t.progress, status:t.status, quality:t.quality, duration:t.duration,
+          format:t.format, sound:t.sound, speed:t.speed, videoUrl:t.videoUrl || null
+        };
+      });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ balance:state.balance, tasks:tasks, seq:taskSeq }));
+    }catch(e){}
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (typeof data.balance === 'number') state.balance = data.balance;
+      if (typeof data.seq === 'number') taskSeq = data.seq;
+      if (Array.isArray(data.tasks)){
+        state.tasks = data.tasks.map(function(t){
+          var task = {
+            id:t.id, model:t.model, modelId:t.modelId, prompt:t.prompt, price:t.price,
+            progress: Math.max(0, Math.min(100, +t.progress || 0)),
+            status: (t.status === 'run' || t.status === 'stamp') ? t.status : 'done',
+            quality:t.quality, duration:t.duration, format:t.format,
+            sound:!!t.sound, speed:t.speed || null, videoUrl:t.videoUrl || null
+          };
+          /* вернулся на страницу — штамп уже отгремел, ролик готов */
+          if (task.status === 'stamp') task.status = 'done';
+          return task;
+        });
+      }
+    }catch(e){}
+  }
+
+  function cur(){
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === state.modelId) return MODELS[i];
+    return MODELS[0];
+  }
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function $(id){ return document.getElementById(id); }
+
+  function activeCount(){
+    var n = 0;
+    for (var i = 0; i < state.tasks.length; i++){
+      if (state.tasks[i].status === 'run' || state.tasks[i].status === 'stamp') n++;
+    }
+    return n;
+  }
+  function calcPrice(){
+    var m = cur();
+    return Math.max(1, Math.round(m.price(state.quality, state.duration)));
+  }
+  function summary(){
+    return state.quality + ', ' + state.duration + ' с';
+  }
+  function promptHint(m){
+    if (m.id === 'pixverse') return 'Можно расписать по времени: [2.5s] кот прыгает, [4s-6s] приземляется. Метки — с точностью до 0,1 с.';
+    if (m.id === 'gemini') return 'Продление своего видео — отдельный сценарий, здесь снимаем с нуля.';
+    return 'Опиши сцену: кто в кадре, что делает, какой свет и настроение.';
+  }
+  function refLimits(m){
+    return REF_LIMITS[m.id] || { Image:50, Video:10, Audio:10 };
+  }
+  /* Вкладка «Аудио» в медиатеке: у модели без звука (флаг audioRefs:false) скрыта.
+     Сейчас ни одна карточка его не ставит, флаг заведён на будущее. */
+  function hasAudioRefs(m){
+    return !!m.refs && m.audioRefs !== false && m.sound !== 'off';
+  }
+
+  /* Метки способностей для выпадашки моделей */
+  function capsOf(m){
+    var c = [];
+    if (m.first) c.push('первый кадр');
+    if (m.last) c.push('последний кадр');
+    if (m.refs) c.push('референсы');
+    if (m.edit) c.push('правка и продление');
+    if (m.sound === 'always') c.push('со звуком');
+    if (m.sound === 'toggle') c.push('звук по желанию');
+    c.push('до ' + m.dur.max + ' с');
+    if (m.qualities.indexOf('4K') >= 0) c.push('до 4K');
+    return c;
+  }
+
+  /* =====================================================================
+     ПАНЕЛЬ
+     ===================================================================== */
+  function selectModel(id){
+    var m = null;
+    for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) m = MODELS[i];
+    if (!m) return;
+    state.modelId = id;
+    state.quality = m.qdef;
+    state.duration = m.dur.def;
+    state.format = m.fdef;
+    state.sound = true;
+    state.speed = m.speed ? 'fast' : null;
+    if (!m.refs) state.mode = 'frames';
+    else if (!(m.first || m.last)) state.mode = 'refs';
+    else state.mode = 'frames';
+    closeFrameMenus();
+    renderAll();
+    if (!mediaPanel.hidden) renderMedia();
+  }
+
+  function frameHTML(kind, title, sub, data){
+    var filled = !!(data && data.url);
+    return '<div class="frame' + (filled ? ' is-filled' : '') + '" data-frame="' + kind + '">' +
+      '<button type="button" class="frame__add" data-act="pick">' +
+        '<span class="frame__plus">+</span>' +
+        '<span class="frame__t">' + title + '</span>' +
+        '<span class="frame__s">' + sub + '</span>' +
+        '<span class="frame__n">Необязательно</span>' +
+      '</button>' +
+      (filled ?
+        '<div class="frame__filled" data-act="open">' +
+          '<img src="' + data.url + '" alt="' + (kind === 'first' ? 'Первый кадр' : 'Последний кадр') + '">' +
+          '<div class="frame__menu">' +
+            '<button type="button" data-act="replace">Заменить</button>' +
+            '<button type="button" data-act="remove">Убрать</button>' +
+          '</div>' +
+        '</div>' : '') +
+    '</div>';
+  }
+
+  function renderFrames(){
+    var m = cur();
+    var h = '';
+    if (m.first) h += frameHTML('first', 'Первый кадр', 'с чего начнётся видео', state.firstFrame);
+    if (m.last)  h += frameHTML('last', 'Последний кадр', 'чем закончится', state.lastFrame);
+    $('framesWrap').innerHTML = h;
+    $('framesWrap').hidden = !h;
+  }
+
+  function updateFrameNote(m){
+    var note = $('frameNote');
+    var firstLost = state.firstFrame && !m.first;
+    var lastLost = state.lastFrame && !m.last;
+    if (!firstLost && !lastLost){ note.hidden = true; return; }
+    note.hidden = false;
+    if (!m.first && !m.last){
+      note.textContent = 'Эта модель кадры не использует — для неё они не нужны';
+    } else if (lastLost){
+      note.textContent = 'Последний кадр эта модель не использует — он вернётся, когда выберешь модель с ним';
+    } else {
+      note.textContent = 'Первый кадр эта модель не использует — он вернётся, когда выберешь модель с ним';
+    }
+  }
+
+  function renderPanel(){
+    var m = cur();
+
+    $('modelBtnName').textContent = m.name;
+    $('modelBtnSub').textContent = m.sub;
+    $('modelDesc').textContent = m.desc;
+
+    var hasFrames = m.first || m.last;
+    if (!m.refs) state.mode = 'frames';
+    else if (!hasFrames) state.mode = 'refs';
+
+    var tabs = $('modeTabs');
+    tabs.hidden = !(hasFrames && m.refs);
+    var tabEls = tabs.querySelectorAll('.tab');
+    for (var i = 0; i < tabEls.length; i++){
+      tabEls[i].classList.toggle('is-on', tabEls[i].dataset.mode === state.mode);
+    }
+
+    $('framesPanel').hidden = (state.mode !== 'frames') || !hasFrames;
+    $('refsPanel').hidden = (state.mode !== 'refs') || !m.refs;
+
+    renderFrames();
+    updateFrameNote(m);
+
+    $('promptHint').textContent = promptHint(m);
+    $('paramsSummary').textContent = summary();
+
+    var busy = activeCount() >= 2;
+    var btn = $('genBtn');
+    if (busy){
+      btn.disabled = true;
+      btn.textContent = BUSY_TEXT;
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Сгенерировать · ' + calcPrice() + ' мышек';
+    }
+    $('genNote').textContent = busy ? '' : 'Мышки списываются при запуске задачи.';
+    $('balance').textContent = state.balance;
+  }
+
+  function renderList(filter){
+    var box = $('modelList');
+    box.innerHTML = '';
+    var q = (filter || '').trim().toLowerCase();
+    var sorted = MODELS.map(function(m, i){ return { m:m, i:i }; }).sort(function(a, b){
+      return ((b.m.badge ? 1 : 0) - (a.m.badge ? 1 : 0)) || (a.i - b.i);
+    }).map(function(x){ return x.m; });
+
+    sorted.forEach(function(m){
+      if (q && m.name.toLowerCase().indexOf(q) < 0) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mitem' + (m.id === state.modelId ? ' is-on' : '');
+      b.setAttribute('role', 'option');
+
+      var caps = capsOf(m).map(function(c){
+        return '<span class="mchip">' + esc(c) + '</span>';
+      }).join('');
+
+      b.innerHTML =
+        '<span class="mitem__ico">' + MODEL_ICO + '</span>' +
+        '<span class="mitem__txt">' +
+          '<span class="mitem__n">' + esc(m.name) + (m.badge ? ' <em class="new">Новое</em>' : '') + '</span>' +
+          '<span class="mitem__s">' + esc(m.sub) + '</span>' +
+          '<span class="mchips">' + caps + '</span>' +
+        '</span>';
+      b.addEventListener('click', function(){
+        selectModel(m.id);
+        closePop();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* =====================================================================
+     РЕФЕРЕНСЫ: метки закреплены за файлом, миниатюры, крестики
+     ===================================================================== */
+  function refById(id){
+    for (var i = 0; i < state.refs.length; i++) if (state.refs[i].id === id) return state.refs[i];
+    return null;
+  }
+  function libItem(id){
+    var kinds = ['Image','Video','Audio'];
+    for (var k = 0; k < kinds.length; k++){
+      var arr = state.library[kinds[k]];
+      for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    }
+    return null;
+  }
+  function nextLabel(type){
+    labelSeq[type]++;
+    return type + labelSeq[type];
+  }
+  /* Метка выдаётся файлу один раз и остаётся за ним: удалил соседа — номера не сдвигаются */
+  function refAdd(item){
+    if (refById(item.id)) return;
+    if (!item.label) item.label = nextLabel(item.type);
+    state.refs.push({
+      id:item.id, type:item.type, label:item.label, name:item.name,
+      thumb:item.thumb || null, url:item.url || null
+    });
+  }
+  function refRemove(id){
+    state.refs = state.refs.filter(function(r){ return r.id !== id; });
+  }
+
+  function refThumbHTML(r){
+    if (r.thumb) return '<span class="ref__th"><img src="' + esc(r.thumb) + '" alt=""></span>';
+    if (r.type === 'Video') return '<span class="ref__th">' + ICO_VID + '</span>';
+    if (r.type === 'Audio') return '<span class="ref__th">' + ICO_AUD + '</span>';
+    return '<span class="ref__th">' + ICO_IMG + '</span>';
+  }
+
+  function renderRefs(){
+    var box = $('refsList');
+    box.innerHTML = '';
+    state.refs.forEach(function(r){
+      var el = document.createElement('span');
+      el.className = 'ref';
+      el.setAttribute('data-ref', r.id);
+      el.title = 'Клик — вставить упоминание в промпт';
+      el.innerHTML =
+        refThumbHTML(r) +
+        '<span class="ref__tx"><b>@' + esc(r.label) + '</b><i>' + esc(r.name) + '</i></span>' +
+        '<button class="ref__x" type="button" data-ref-x="' + r.id + '" aria-label="Убрать референс">×</button>';
+
+      el.addEventListener('click', function(e){
+        if (e.target.closest && e.target.closest('[data-ref-x]')) return;
+        var ta = $('prompt');
+        var ins = '@' + r.label + ' ';
+        ta.value = (ta.value + (ta.value && !/\s$/.test(ta.value) ? ' ' : '') + ins);
+        state.prompt = ta.value;
+        if (!$('modalPrompt').hidden) { $('bigPrompt').value = state.prompt; updateCount(); }
+        ta.focus();
+      });
+
+      var x = el.querySelector('[data-ref-x]');
+      x.addEventListener('click', function(e){
+        e.stopPropagation();
+        refRemove(r.id);
+        renderRefs();
+        if (!mediaPanel.hidden) renderMedia();
+      });
+
+      box.appendChild(el);
+    });
+  }
+
+  /* =====================================================================
+     МЕДИАТЕКА
+     ===================================================================== */
+  var media = { from:'panel', source:'loads', kind:'Image' };
+
+  function placeMediaFromPanel(){
+    if (mediaPanel.hidden || media.from !== 'panel') return;
+    if (window.innerWidth <= 760){ mediaPanel.style.left = ''; mediaPanel.style.top = ''; return; }
+    var r = $('panel').getBoundingClientRect();
+    var w = 340, gap = 16;
+    var left = r.right + gap;
+    if (left + w > window.innerWidth - 12) left = Math.max(12, window.innerWidth - w - 12);
+    var top = Math.max(76, Math.min(r.top, window.innerHeight - 560));
+    mediaPanel.style.left = left + 'px';
+    mediaPanel.style.top = top + 'px';
+  }
+
+  function openMedia(from){
+    media.from = from;
+    mediaPanel.hidden = false;
+    if (from === 'modal'){
+      mediaPanel.classList.add('mpanel--pair');
+      $('modalPrompt').classList.add('modal--pair');
+      if (mediaPanel.parentNode !== $('modalPrompt')) $('modalPrompt').insertBefore(mediaPanel, $('modalPrompt').firstChild);
+      mediaPanel.style.left = '';
+      mediaPanel.style.top = '';
+    } else {
+      mediaPanel.classList.remove('mpanel--pair');
+      $('modalPrompt').classList.remove('modal--pair');
+      if (mediaPanel.parentNode !== document.body) document.body.appendChild(mediaPanel);
+      placeMediaFromPanel();
+    }
+    renderMedia();
+  }
+
+  function closeMedia(){
+    mediaPanel.hidden = true;
+    mediaPanel.classList.remove('mpanel--pair');
+    $('modalPrompt').classList.remove('modal--pair');
+    if (mediaPanel.parentNode !== document.body) document.body.appendChild(mediaPanel);
+    mediaPanel.style.left = '';
+    mediaPanel.style.top = '';
+    media.from = null;
+  }
+
+  function emptyText(kind){
+    if (kind === 'Video') return 'Пока нет загрузок — нажмите «+», чтобы добавить видео.';
+    if (kind === 'Audio') return 'Пока нет загрузок — нажмите «+», чтобы добавить аудио.';
+    return 'Пока нет загрузок — нажмите «+», чтобы добавить изображение.';
+  }
+
+  function tileFor(it){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mtile' + (refById(it.id) ? ' is-on' : '');
+    b.title = it.name;
+
+    var inner = '';
+    if (it.thumb) inner += '<img src="' + esc(it.thumb) + '" alt="">';
+    else if (it.type === 'Video' && it.url) inner += '<video src="' + esc(it.url) + '" muted playsinline preload="metadata"></video>';
+    else inner += '<span class="mtile__ico">' + (it.type === 'Audio' ? ICO_AUD : it.type === 'Video' ? ICO_VID : ICO_IMG) + '</span>';
+    inner += '<span class="mtile__n">' + esc(it.label ? '@' + it.label : it.name) + '</span>';
+    if (refById(it.id)) inner += '<span class="mtile__ok">✓</span>';
+
+    b.innerHTML = inner;
+    b.addEventListener('click', function(){
+      if (refById(it.id)) refRemove(it.id); else refAdd(it);
+      renderRefs();
+      renderMedia();
+    });
+    return b;
+  }
+
+  function renderMedia(){
+    if (mediaPanel.hidden) return;
+    var m = cur();
+    var L = refLimits(m);
+
+    $('mediaCount').textContent = state.refs.length + ' выбрано, до ' + L.Image + ' фото / ' +
+      L.Video + ' видео / ' + L.Audio + ' аудио';
+
+    /* вкладки «Загрузки / Генерации» */
+    var sb = $('mediaSrc').querySelectorAll('.seg__b');
+    for (var i = 0; i < sb.length; i++){
+      sb[i].classList.toggle('is-on', sb[i].dataset.src === media.source);
+    }
+
+    /* вкладки «Картинки / Видео / Аудио» */
+    var kinds = ['Image','Video'];
+    if (hasAudioRefs(m)) kinds.push('Audio');
+    if (kinds.indexOf(media.kind) < 0) media.kind = kinds[0];
+    var names = { Image:'Картинки', Video:'Видео', Audio:'Аудио' };
+    var kb = $('mediaKind');
+    kb.innerHTML = '';
+    kinds.forEach(function(k){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'seg__b' + (k === media.kind ? ' is-on' : '');
+      b.textContent = names[k];
+      b.addEventListener('click', function(){ media.kind = k; renderMedia(); });
+      kb.appendChild(b);
+    });
+
+    var box = $('mediaGrid');
+    var empty = $('mediaEmpty');
+    box.innerHTML = '';
+
+    if (media.source === 'loads'){
+      var add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'mtile mtile--add';
+      add.innerHTML = '+';
+      add.title = 'Добавить файл';
+      add.addEventListener('click', function(){
+        $('mediaFile').accept = media.kind === 'Image' ? 'image/*' : media.kind === 'Video' ? 'video/*' : 'audio/*';
+        $('mediaFile').value = '';
+        $('mediaFile').click();
+      });
+      box.appendChild(add);
+
+      var arr = state.library[media.kind] || [];
+      arr.forEach(function(it){ box.appendChild(tileFor(it)); });
+
+      empty.hidden = arr.length > 0;
+      empty.textContent = emptyText(media.kind);
+    } else {
+      var done = state.tasks.filter(function(t){ return t.status === 'done'; });
+      done.forEach(function(t){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mtile';
+        b.title = 'Генерация #' + t.id + ' — подключится с настоящим бэкендом';
+        b.innerHTML = '<span class="mtile__ico">' + ICO_VID + '</span>' +
+                      '<span class="mtile__n">ролик #' + t.id + '</span>';
+        b.addEventListener('click', function(){
+          if (t.videoUrl) openNoteAdd(t);
+        });
+        box.appendChild(b);
+      });
+      empty.hidden = done.length > 0;
+      empty.textContent = 'Пока нет генераций — готовые ролики появятся здесь.';
+    }
+  }
+
+  /* Черновик: генерации без файла в референсы не добавляются, показываем подсказку */
+  function openNoteAdd(t){
+    if (!t.videoUrl) return;
+  }
+
+  /* Загрузка файла через «+»: файл попадает в библиотеку и сразу отмечается */
+  function addUpload(file){
+    if (!file) return;
+    var type = 'Image';
+    if (file.type.indexOf('video') === 0) type = 'Video';
+    else if (file.type.indexOf('audio') === 0) type = 'Audio';
+
+    var item = {
+      id:'f' + (++fileSeq),
+      type:type,
+      name:file.name || ('файл ' + fileSeq),
+      url: (type === 'Audio') ? null : URL.createObjectURL(file),
+      thumb:null,
+      label:null
+    };
+    if (type === 'Image') item.thumb = item.url;
+
+    state.library[type].push(item);
+    media.kind = type;
+    media.source = 'loads';
+    refAdd(item);
+
+    if (type === 'Video') grabVideoThumb(item);
+
+    renderRefs();
+    renderMedia();
+  }
+
+  /* Стоп-кадр для видео-плашки: тихий кадр на 0,1 с в dataURL */
+  function grabVideoThumb(item){
+    try{
+      var v = document.createElement('video');
+      var got = false;
+      v.muted = true;
+      v.preload = 'metadata';
+      v.playsInline = true;
+      v.src = item.url;
+      v.addEventListener('loadeddata', function(){ try{ v.currentTime = 0.1; }catch(e){} });
+      v.addEventListener('seeked', function(){
+        if (got) return;
+        got = true;
+        try{
+          var cv = document.createElement('canvas');
+          var w = 96, h = 96;
+          cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d');
+          var vw = v.videoWidth || w, vh = v.videoHeight || h;
+          var s = Math.min(vw / w, vh / h);
+          var sw = w * s, sh = h * s;
+          ctx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
+          item.thumb = cv.toDataURL('image/jpeg', 0.72);
+          var rr = refById(item.id);
+          if (rr) rr.thumb = item.thumb;
+          renderRefs();
+          if (!mediaPanel.hidden) renderMedia();
+        }catch(e){}
+      });
+      v.addEventListener('error', function(){});
+    }catch(e){}
+  }
+
+  /* =====================================================================
+     МОДАЛКА ПАРАМЕТРОВ
+     ===================================================================== */
+  function renderParams(){
+    var m = cur();
+    var b = $('pBody');
+    var h = '';
+
+    if (m.speed){
+      h += '<div class="fld"><span class="fld__t">Скорость</span><div class="chips">' +
+           '<button type="button" class="chip' + (state.speed === 'slow' ? ' is-on' : '') + '" data-k="speed" data-v="slow">Медленный</button>' +
+           '<button type="button" class="chip' + (state.speed === 'fast' ? ' is-on' : '') + '" data-k="speed" data-v="fast">Быстрый</button>' +
+           '</div></div>';
+    }
+
+    h += '<div class="fld"><span class="fld__t">Формат</span><div class="tiles">';
+    m.formats.forEach(function(f){
+      h += '<button type="button" class="tile' + (state.format === f ? ' is-on' : '') + '" data-k="format" data-v="' + f + '">' +
+           '<i class="tile__r" style="aspect-ratio:' + f.replace(':','/') + '"></i><span>' + f + '</span></button>';
+    });
+    h += '</div></div>';
+
+    h += '<div class="fld"><span class="fld__t">Качество</span><div class="chips">';
+    m.qualities.forEach(function(q){
+      h += '<button type="button" class="chip' + (state.quality === q ? ' is-on' : '') + '" data-k="quality" data-v="' + q + '">' + q + '</button>';
+    });
+    h += '</div></div>';
+
+    h += '<div class="fld"><span class="fld__t">Длина</span><div class="rng">' +
+         '<input type="range" id="pDur" min="' + m.dur.min + '" max="' + m.dur.max + '" step="' + m.dur.step + '" value="' + state.duration + '">' +
+         '<output id="pDurOut">' + state.duration + ' с</output></div></div>';
+
+    if (m.sound === 'toggle'){
+      h += '<div class="fld"><label class="sw"><input type="checkbox" id="pSound"' + (state.sound ? ' checked' : '') + '>' +
+           '<span>Со звуком</span><em>На цену не влияет</em></label></div>';
+    }
+
+    b.innerHTML = h;
+
+    b.onclick = function(e){
+      var el = e.target.closest ? e.target.closest('[data-k]') : null;
+      if (!el) return;
+      var k = el.getAttribute('data-k');
+      var v = el.getAttribute('data-v');
+      if (k === 'format') state.format = v;
+      else if (k === 'quality') state.quality = v;
+      else if (k === 'speed') state.speed = v;
+      renderParams();
+      renderPanel();
+    };
+
+    var rng = $('pDur');
+    if (rng){
+      rng.addEventListener('input', function(){
+        state.duration = +rng.value;
+        $('pDurOut').textContent = rng.value + ' с';
+        renderPanel();
+      });
+    }
+    var snd = $('pSound');
+    if (snd){
+      snd.addEventListener('change', function(){
+        state.sound = snd.checked;
+        renderPanel();
+      });
+    }
+  }
+
+  /* =====================================================================
+     ХОЛСТ: ОЧЕРЕДЬ И РЕЗУЛЬТАТ
+     ===================================================================== */
+  function setLoopFallbackHTML(){
+    return '<div class="setloop" aria-hidden="true">' +
+      '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">' +
+        '<rect width="320" height="180" fill="#0f140a"/>' +
+        '<path d="M230 0 L300 0 L210 180 L120 180 Z" fill="rgba(198,255,61,.07)"/>' +
+        '<rect x="0" y="150" width="320" height="30" fill="#12180c"/>' +
+        '<line x1="0" y1="150" x2="320" y2="150" stroke="#243019" stroke-width="2"/>' +
+        '<g class="set-cam">' +
+          '<rect x="238" y="98" width="46" height="30" rx="6" fill="#1d2713" stroke="#9dd62e" stroke-width="2"/>' +
+          '<circle cx="284" cy="113" r="10" fill="#0f140a" stroke="#c6ff3d" stroke-width="2"/>' +
+          '<circle cx="284" cy="113" r="4" fill="#c6ff3d" opacity=".7"/>' +
+          '<path d="M250 128 l-8 24 M272 128 l8 24 M261 128 v24" stroke="#243019" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="255" cy="103" r="3" fill="#c6ff3d"/>' +
+        '</g>' +
+        '<g class="set-cat set-cat--a">' +
+          '<path d="M52 142 q16 2 14 -14" fill="none" stroke="#e08e42" stroke-width="6" stroke-linecap="round"/>' +
+          '<ellipse cx="70" cy="138" rx="20" ry="12" fill="#f2a54d"/>' +
+          '<circle cx="92" cy="130" r="11" fill="#f2a54d"/>' +
+          '<path d="M84 122 l1 -8 l7 4 z M94 121 l5 -6 l3 7 z" fill="#f2a54d"/>' +
+          '<circle cx="97" cy="129" r="1.6" fill="#2a1a0a"/>' +
+          '<ellipse cx="90" cy="135" rx="5" ry="3.6" fill="#fdf1dc"/>' +
+          '<ellipse cx="64" cy="148" rx="5" ry="3.5" fill="#fdf1dc"/>' +
+          '<ellipse cx="80" cy="148" rx="5" ry="3.5" fill="#fdf1dc"/>' +
+        '</g>' +
+        '<g class="set-cat set-cat--b">' +
+          '<path d="M168 142 q-14 0 -10 -14" fill="none" stroke="#e08e42" stroke-width="6" stroke-linecap="round"/>' +
+          '<ellipse cx="160" cy="136" rx="18" ry="11" fill="#f2a54d"/>' +
+          '<circle cx="142" cy="128" r="10" fill="#f2a54d"/>' +
+          '<path d="M134 121 l-1 -8 l8 4 z M144 119 l4 -7 l4 7 z" fill="#f2a54d"/>' +
+          '<circle cx="138" cy="127" r="1.5" fill="#2a1a0a"/>' +
+          '<ellipse cx="146" cy="133" rx="4.6" ry="3.4" fill="#fdf1dc"/>' +
+          '<ellipse cx="154" cy="146" rx="5" ry="3.4" fill="#fdf1dc"/>' +
+          '<ellipse cx="170" cy="146" rx="5" ry="3.4" fill="#fdf1dc"/>' +
+        '</g>' +
+        '<g class="set-reel">' +
+          '<circle cx="30" cy="36" r="14" fill="none" stroke="#243019" stroke-width="3"/>' +
+          '<circle cx="30" cy="36" r="4" fill="#9dd62e"/>' +
+          '<path d="M30 22 v6 M30 44 v6 M16 36 h6 M38 36 h6" stroke="#243019" stroke-width="2"/>' +
+        '</g>' +
+      '</svg>' +
+      '<span class="setloop__cap">коты суетятся на съёмочной площадке</span>' +
+    '</div>';
+  }
+
+  function buildPlayerHTML(t){
+    var cap = esc(t.model) + ' · ' + t.duration + ' с · ' + esc(t.quality);
+    var media = '';
+    if (t.videoUrl){
+      media += '<video class="player__v" src="' + esc(t.videoUrl) + '" playsinline preload="metadata"></video>';
+    }
+    media += '<div class="player__play"><i>▶</i></div>';
+    return '<div class="player" data-act="play">' + media + '</div>' +
+      '<div class="player__row">' +
+        '<button class="btn btn--sm btn--lime" type="button" data-act="download">Скачать</button>' +
+        '<span class="player__cap">' + cap + '</span>' +
+      '</div>' +
+      '<p class="player__note" data-note="' + t.id + '"></p>';
+  }
+
+  function buildTaskCard(t){
+    var el = document.createElement('article');
+    el.className = 'task';
+    el.setAttribute('data-id', t.id);
+
+    var h = '<div class="task__top"><b>' + esc(t.model) + '</b><span class="task__m">' + t.price + ' мышек</span></div>' +
+            '<p class="task__p">' + esc(t.prompt) + '</p>';
+
+    if (t.status === 'run'){
+      h += '<div class="task__stage">' +
+             '<video class="task__loop" muted loop playsinline preload="auto" src="/cat-set-loop.webm"></video>' +
+             setLoopFallbackHTML() +
+           '</div>' +
+           '<div class="bar"><i data-bar="' + t.id + '" style="width:' + Math.round(t.progress) + '%"></i></div>' +
+           '<div class="task__st" data-st="' + t.id + '">снимается… ' + Math.round(t.progress) + '%</div>';
+    } else if (t.status === 'stamp'){
+      h += '<div class="task__stamp">' +
+             '<video class="task__stampv" muted playsinline preload="auto" src="/cat-set-stamp.webm"></video>' +
+             '<div class="stampfall"><b>Снято! Утверждено в монтаж</b></div>' +
+           '</div>';
+    } else {
+      h += '<div class="task__player">' + buildPlayerHTML(t) + '</div>';
+    }
+
+    el.innerHTML = h;
+
+    if (t.status === 'run') hookLoop(el);
+    else if (t.status === 'stamp') hookStamp(el, t);
+    else hookPlayer(el, t);
+
+    return el;
+  }
+
+  function hookLoop(el){
+    var stage = el.querySelector('.task__stage');
+    var v = el.querySelector('.task__loop');
+    if (!stage || !v) return;
+    v.muted = true;
+    v.loop = true;
+    var shown = false;
+    function show(){
+      if (shown) return;
+      shown = true;
+      stage.classList.add('is-video');
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){});
+    }
+    v.addEventListener('loadeddata', show);
+    v.addEventListener('canplay', show);
+    v.addEventListener('error', function(){ stage.classList.remove('is-video'); });
+  }
+
+  function hookStamp(el, t){
+    var stage = el.querySelector('.task__stamp');
+    var v = el.querySelector('.task__stampv');
+    if (!stage || !v) return;
+    v.muted = true;
+    v.loop = false;
+    var shown = false;
+    function show(){
+      if (shown) return;
+      shown = true;
+      stage.classList.add('is-video');
+      if (t.stampTimer){ clearTimeout(t.stampTimer); t.stampTimer = null; }
+      var p = v.play();
+      if (p && p.catch) p.catch(function(){});
+      /* предохранитель: если ролик замер, всё равно показываем готовый кадр */
+      t.stampTimer = setTimeout(function(){ if (t._finishStamp) t._finishStamp(); }, 6000);
+    }
+    v.addEventListener('loadeddata', show);
+    v.addEventListener('canplay', show);
+    v.addEventListener('ended', function(){ if (t._finishStamp) t._finishStamp(); });
+    v.addEventListener('error', function(){
+      if (t.stampTimer) clearTimeout(t.stampTimer);
+      t.stampTimer = setTimeout(function(){ if (t._finishStamp) t._finishStamp(); }, 1800);
+    });
+  }
+
+  function hookPlayer(el, t){
+    var player = el.querySelector('.player');
+    var video = el.querySelector('.player__v');
+    var note = el.querySelector('[data-note="' + t.id + '"]');
+    if (player){
+      player.addEventListener('click', function(){
+        if (video){
+          if (video.paused){
+            var p = video.play();
+            if (p && p.catch) p.catch(function(){});
+            player.classList.add('is-playing');
+          } else {
+            video.pause();
+            player.classList.remove('is-playing');
+          }
+        } else if (note){
+          note.textContent = 'Черновик: ролик пока заглушка — настоящая съёмка подключится на бэкенде.';
+        }
+      });
+    }
+    var dl = el.querySelector('[data-act="download"]');
+    if (dl){
+      dl.addEventListener('click', function(){
+        if (t.videoUrl){
+          var a = document.createElement('a');
+          a.href = t.videoUrl;
+          a.download = 'video-' + t.id + '.mp4';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else if (note){
+          note.textContent = 'Черновик: скачивать пока нечего — ролик появится после подключения съёмки.';
+        }
+      });
+    }
+  }
+
+  function updateTaskProgress(t){
+    var bar = document.querySelector('[data-bar="' + t.id + '"]');
+    if (bar) bar.style.width = Math.round(t.progress) + '%';
+    var st = document.querySelector('[data-st="' + t.id + '"]');
+    if (st) st.textContent = 'снимается… ' + Math.round(t.progress) + '%';
+  }
+
+  function renderCanvas(){
+    var box = $('tasks');
+    box.innerHTML = '';
+    $('canvasEmpty').hidden = state.tasks.length > 0;
+    state.tasks.forEach(function(t){
+      box.appendChild(buildTaskCard(t));
+    });
+    renderEmptyInvite();
+  }
+
+  function renderEmptyInvite(){
+    var invite = $('canvasInvite');
+    if (!invite) return;
+    var authorized = !!(window.YK_USER && typeof window.YK_USER.mice === 'number');
+    invite.hidden = authorized;
+  }
+
+  function startTimer(task){
+    if (task.timer) clearInterval(task.timer);
+    task.timer = setInterval(function(){
+      task.progress += 6 + Math.random() * 11;
+      if (task.progress >= 100){
+        task.progress = 100;
+        clearInterval(task.timer);
+        task.timer = null;
+        task.status = 'stamp';
+        saveState();
+        beginStamp(task);
+        return;
+      }
+      updateTaskProgress(task);
+      saveState();
+    }, 650);
+  }
+
+  function beginStamp(task){
+    var finished = false;
+    task._finishStamp = function(){
+      if (finished) return;
+      finished = true;
+      if (task.stampTimer){ clearTimeout(task.stampTimer); task.stampTimer = null; }
+      task.status = 'done';
+      task.progress = 100;
+      saveState();
+      renderCanvas();
+      renderPanel();
+    };
+    task.stampTimer = setTimeout(function(){ if (task._finishStamp) task._finishStamp(); }, 2600);
+    renderCanvas();
+  }
+
+  function generate(){
+    if (activeCount() >= 2) return;
+    if (!state.prompt.trim()){
+      $('genNote').textContent = 'Опиши сцену словами — хотя бы одну фразу.';
+      $('prompt').focus();
+      return;
+    }
+    var m = cur();
+    var price = calcPrice();
+    if (price > state.balance){
+      $('genNote').textContent = 'Не хватает мышек (демо-баланс черновика).';
+      return;
+    }
+
+    var task = {
+      id: ++taskSeq,
+      model: m.name,
+      modelId: m.id,
+      prompt: state.prompt.trim(),
+      price: price,
+      quality: state.quality,
+      duration: state.duration,
+      format: state.format,
+      sound: state.sound,
+      speed: state.speed,
+      progress: 0,
+      status: 'run',
+      videoUrl: null
+    };
+    state.tasks.unshift(task);
+    state.balance -= price;
+
+    /* ТОЧКА ПОДСТАНОВКИ: здесь будет настоящий вызов бэкенда.
+       В черновике — локальная имитация прогресса, сеть не трогаем. */
+    startTimer(task);
+    saveState();
+    renderCanvas();
+    renderPanel();
+  }
+
+  /* =====================================================================
+     БЛОКИ О МОДЕЛИ
+     ===================================================================== */
+  function inputText(m){
+    var parts = ['Текст'];
+    if (m.first) parts.push('первый кадр');
+    if (m.last) parts.push('последний кадр');
+    if (m.refs) parts.push('референсы');
+    return parts.join(', ');
+  }
+
+  function renderBlocks(){
+    var m = cur();
+
+    $('aboutText').textContent = m.desc + ' Длина ' + m.dur.min + '–' + m.dur.max +
+      ' с, качество: ' + m.qualities.join(', ') + '.';
+
+    var rows = [
+      ['Тип', m.type],
+      ['Что на входе', inputText(m)],
+      ['Форматы кадра', m.formats.join(', ')],
+      ['Качество', m.qualities.join(', ')],
+      ['Длительность', m.dur.min + '–' + m.dur.max + ' с']
+    ];
+    var ft = $('facts');
+    ft.innerHTML = '';
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td>';
+      ft.appendChild(tr);
+    });
+
+    var ex = $('examples');
+    ex.innerHTML = '';
+    EXAMPLES.forEach(function(p){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = p;
+      b.addEventListener('click', function(){
+        state.prompt = p;
+        $('prompt').value = p;
+        $('prompt').focus();
+      });
+      ex.appendChild(b);
+    });
+
+    var faq = $('mfaq');
+    faq.innerHTML = '';
+
+    var a1 = m.desc + ' Длина ' + m.dur.min + '–' + m.dur.max + ' с, качество: ' + m.qualities.join(', ') + '.';
+    var a2;
+    if (m.id === 'gemini'){
+      a2 = 'Продление своего видео — отдельный сценарий, в студии пока не выведен. Здесь снимаем с нуля.';
+    } else if (m.edit){
+      a2 = 'Модель умеет править и продлевать готовый ролик — это отдельный сценарий, в студии пока не выведен.';
+    } else {
+      a2 = 'Эта модель не умеет продолжать или править готовый ролик. Можно снять заново с другим промптом.';
+    }
+    var a3 = 'Цена видна на кнопке и пересчитывается при смене настроек. Для примера: ' +
+      m.dur.def + ' с в качестве ' + m.qdef + ' — ' + Math.round(m.price(m.qdef, m.dur.def)) +
+      ' мышек. В черновике цены временные.';
+
+    [
+      ['Что умеет эта модель?', a1],
+      ['Как продолжить или поправить своё видео?', a2],
+      ['Сколько мышек стоит?', a3]
+    ].forEach(function(qa){
+      var d = document.createElement('details');
+      d.innerHTML = '<summary>' + esc(qa[0]) + '</summary><div class="faq__a">' + esc(qa[1]) + '</div>';
+      faq.appendChild(d);
+    });
+  }
+
+  function renderAll(){
+    renderPanel();
+    renderRefs();
+    renderBlocks();
+    renderList($('modelSearch') ? $('modelSearch').value : '');
+  }
+
+  /* =====================================================================
+     СОБЫТИЯ ПАНЕЛИ
+     ===================================================================== */
+  function placePop(){
+    var pop = $('modelPop');
+    if (pop.hidden) return;
+    if (window.innerWidth <= 980){ pop.style.left = ''; pop.style.top = ''; return; }
+    var r = $('modelBtn').getBoundingClientRect();
+    var w = 290;
+    var left = r.right + 10;
+    if (left + w > window.innerWidth - 12) left = Math.max(12, r.left - w - 10);
+    var top = r.top;
+    if (top + 460 > window.innerHeight - 12) top = Math.max(76, window.innerHeight - 472);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function openPop(){
+    $('modelPop').hidden = false;
+    $('modelBtn').setAttribute('aria-expanded', 'true');
+    placePop();
+  }
+  function closePop(){
+    $('modelPop').hidden = true;
+    $('modelBtn').setAttribute('aria-expanded', 'false');
+    $('modelPop').style.left = '';
+    $('modelPop').style.top = '';
+  }
+  function closeFrameMenus(){
+    var open = document.querySelectorAll('.frame.is-open');
+    for (var i = 0; i < open.length; i++) open[i].classList.remove('is-open');
+  }
+
+  $('modelBtn').addEventListener('click', function(){
+    if ($('modelPop').hidden){
+      renderList('');
+      openPop();
+      $('modelSearch').focus();
+    } else {
+      closePop();
+    }
+  });
+  $('modelSearch').addEventListener('input', function(){ renderList(this.value); });
+
+  $('panel').addEventListener('scroll', function(){ if (!$('modelPop').hidden) placePop(); });
+  window.addEventListener('resize', function(){
+    if (!$('modelPop').hidden) placePop();
+    placeMediaFromPanel();
+  });
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!$('modelPop').hidden){
+      if (!(t.closest && (t.closest('#modelPop') || t.closest('#modelBtn')))) closePop();
+    }
+    if (!(t.closest && t.closest('.frame'))) closeFrameMenus();
+    if (!mediaPanel.hidden){
+      var inPanel = t.closest && (t.closest('#mediaPanel') || t.closest('#pMedia') || t.closest('#refsPick'));
+      var inModal = media.from === 'modal' && t.closest && t.closest('#modalPrompt');
+      if (!inPanel && !inModal) closeMedia();
+    }
+  });
+
+  var tabEls = $('modeTabs').querySelectorAll('.tab');
+  for (var ti = 0; ti < tabEls.length; ti++){
+    tabEls[ti].addEventListener('click', function(){
+      state.mode = this.getAttribute('data-mode');
+      closeFrameMenus();
+      renderPanel();
+    });
+  }
+
+  function openFramePicker(kind){
+    var inp = kind === 'first' ? $('firstInput') : $('lastInput');
+    inp.value = '';
+    inp.click();
+  }
+
+  function setFrame(kind, data){
+    if (kind === 'first') state.firstFrame = data;
+    else state.lastFrame = data;
+    renderPanel();
+  }
+
+  function readFrame(kind, input){
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      setFrame(kind, { name:f.name, url:String(reader.result) });
+    };
+    reader.readAsDataURL(f);
+    input.value = '';
+  }
+
+  $('firstInput').addEventListener('change', function(){ readFrame('first', this); });
+  $('lastInput').addEventListener('change', function(){ readFrame('last', this); });
+
+  $('framesWrap').addEventListener('click', function(e){
+    var frame = e.target.closest ? e.target.closest('.frame') : null;
+    if (!frame) return;
+    var kind = frame.getAttribute('data-frame');
+    var actEl = e.target.closest('[data-act]');
+    var act = actEl ? actEl.getAttribute('data-act') : null;
+
+    if (act === 'pick' || act === 'replace'){
+      e.stopPropagation();
+      closeFrameMenus();
+      openFramePicker(kind);
+      return;
+    }
+    if (act === 'remove'){
+      e.stopPropagation();
+      setFrame(kind, null);
+      return;
+    }
+    if (act === 'open'){
+      e.stopPropagation();
+      var wasOpen = frame.classList.contains('is-open');
+      closeFrameMenus();
+      if (!wasOpen) frame.classList.add('is-open');
+      return;
+    }
+  });
+
+  /* ---- медиатека: кнопки и вкладки ---- */
+  $('refsPick').addEventListener('click', function(e){
+    e.stopPropagation();
+    if (!mediaPanel.hidden && media.from === 'panel') closeMedia();
+    else openMedia('panel');
+  });
+  $('pMedia').addEventListener('click', function(e){
+    e.stopPropagation();
+    if (!mediaPanel.hidden && media.from === 'modal') closeMedia();
+    else openMedia('modal');
+  });
+  $('mediaX').addEventListener('click', function(){ closeMedia(); });
+
+  var srcBtns = $('mediaSrc').querySelectorAll('.seg__b');
+  for (var si = 0; si < srcBtns.length; si++){
+    srcBtns[si].addEventListener('click', function(){
+      media.source = this.dataset.src;
+      renderMedia();
+    });
+  }
+
+  $('mediaFile').addEventListener('change', function(){
+    var files = this.files || [];
+    for (var i = 0; i < files.length; i++) addUpload(files[i]);
+    this.value = '';
+    if (!mediaPanel.hidden) renderMedia();
+  });
+
+  $('prompt').addEventListener('input', function(){ state.prompt = this.value; });
+
+  function updateCount(){
+    $('pCount').textContent = state.prompt.length + '/20000';
+  }
+
+  function openPrompt(){
+    var m = cur();
+    $('promptModalTitle').textContent = 'ПРОМПТ / ' + m.name;
+    $('pMediaWrap').hidden = !m.refs;
+    $('bigPrompt').value = state.prompt;
+    updateCount();
+    $('modalPrompt').hidden = false;
+    $('bigPrompt').focus();
+  }
+  function closePrompt(){
+    $('modalPrompt').hidden = true;
+    if (media.from === 'modal') closeMedia();
+  }
+
+  $('promptExpand').addEventListener('click', openPrompt);
+
+  $('bigPrompt').addEventListener('input', function(){
+    state.prompt = this.value;
+    $('prompt').value = this.value;
+    updateCount();
+  });
+  $('pClear').addEventListener('click', function(){
+    state.prompt = '';
+    $('bigPrompt').value = '';
+    $('prompt').value = '';
+    updateCount();
+  });
+  $('pDone').addEventListener('click', function(){ closePrompt(); });
+  $('promptX').addEventListener('click', function(){ closePrompt(); });
+
+  $('paramsBtn').addEventListener('click', function(){
+    renderParams();
+    $('modalParams').hidden = false;
+  });
+  $('paramsX').addEventListener('click', function(){ $('modalParams').hidden = true; });
+
+  $('modalParams').addEventListener('click', function(e){
+    if (e.target === this) this.hidden = true;
+  });
+  $('modalPrompt').addEventListener('click', function(e){
+    if (e.target === this) closePrompt();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      closePop();
+      closeFrameMenus();
+      $('modalParams').hidden = true;
+      closePrompt();
+      closeMedia();
+    }
+  });
+
+  $('genBtn').addEventListener('click', generate);
+
+  /* =====================================================================
+     СТАРТ
+     ===================================================================== */
+  loadState();
+  state.tasks.forEach(function(t){ if (t.id > taskSeq) taskSeq = t.id; });
+  selectModel(state.modelId);
+  renderCanvas();
+  state.tasks.forEach(function(t){ if (t.status === 'run') startTimer(t); });
+
+  /* ===== КОТ-МАСКОТ (как на главной) ===== */
+  (function(){
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var catUse = document.getElementById('catUse');
+    var cat = document.getElementById('cat');
+    var fly = document.getElementById('catFly');
+    var cabBtn = document.getElementById('cabinetBtn');
+    var tip = document.getElementById('catTip');
+    if (!catUse || !cat) return;
+
+    /* ТОЧКА ПОДСТАНОВКИ: признак авторизации кладёт кабинет: window.YK_USER = { mice: 120 } */
+    var authorized = !!(window.YK_USER && typeof window.YK_USER.mice === 'number');
+
+    function pose(name){ catUse.setAttribute('href', '#cat-' + name); }
+
+    if (reduced){
+      pose(authorized ? 'sleep' : 'sit');
+      cat.classList.add('is-static');
+      return;
+    }
+
+    var catches = 0, timer = null;
+    pose(authorized ? 'sleep' : 'sit');
+
+    function schedule(){
+      clearTimeout(timer);
+      if (document.hidden) return;
+      timer = setTimeout(catchFly, 8000 + Math.random() * 7000);
+    }
+
+    function catchFly(){
+      if (authorized){ schedule(); return; }
+      pose('jump');
+      cat.classList.add('is-jumping');
+      fly.classList.add('show');
+      setTimeout(function(){
+        fly.classList.remove('show');
+        cat.classList.remove('is-jumping');
+        pose('invite');
+        catches++;
+        setTimeout(function(){
+          pose('sit');
+          if (catches >= 3) cabBtn.classList.add('pulse');
+          schedule();
+        }, 2200);
+      }, 950);
+    }
+
+    document.addEventListener('visibilitychange', function(){
+      if (document.hidden) clearTimeout(timer); else schedule();
+    });
+
+    schedule();
+
+    window.jarvisCatNewMice = function(){
+      if (reduced) return;
+      pose('invite');
+      tip.classList.add('show');
+      setTimeout(function(){
+        tip.classList.remove('show');
+        pose(authorized ? 'sleep' : 'sit');
+      }, 4000);
+    };
+  })();
+
+})();
+</script>
+</body>
+</html>
